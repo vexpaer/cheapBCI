@@ -53,6 +53,7 @@ cheapBCI/
 ├── docs/
 │   ├── ARCHITECTURE.md           # 系统架构、引脚定义、4 层堆叠与全部 LCSC 物料清单
 │   ├── JLCPCB_ORDER_GUIDE.md     # 嘉立创/JLCPCB 下单、3D 预览核对、机械装配与安全指南
+│   ├── pdf/                      # 完整 PDF 审阅包（三板矢量原理图/PCB 分层图 + 文档/BOM/Gerber 合订本）
 │   └── renders/                  # gerbv 渲染的三板顶层/底层/内电层 Gerber 预览图
 ├── hardware/
 │   ├── lib/cheapBCI.kicad_sym    # 自包含 KiCad 7 原理图符号库 (35 个器件)
