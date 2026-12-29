@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """
-Genuine ngspice-42 Analog, RF-EMI, RLD Stability & Power-Path Simulation Suite for cheapBCI v1.0.
-Verifies all critical analog and power circuits mathematically and saves a structured report.
+Bench regressions for simplified circuits. No compliance or hardware validation.
 """
 import json
 import math
@@ -79,8 +78,8 @@ quit
     return res
 
 
-def sim_2_rld_stability_and_safety():
-    """Verify RLD loop gain, phase margin across 8-layer parasitic loading, and IEC 60601 fault limit."""
+def sim_2_rld_response():
+    """Check closed-loop response with assumed parasitics and a separate resistor model."""
     cir = """* cheapBCI Shared RLD Loop Stability (Baseboard 1M||1.5nF + 100k + 8-Layer Stack Parasitics)
 * Model ADS1299 BIAS op-amp: Aol=100dB (1e5), GBW=1MHz (pole at 10Hz), Rout=50 Ohm
 Vtest v_in 0 AC 1
@@ -126,20 +125,20 @@ quit
     gain_60 = parse_meas(out, "rld_gain_60hz")
     bw = parse_meas(out, "rld_bw_hz")
     ph_rad = parse_meas(out, "rld_phase_at_0db")
-    # Convert phase (radians in ngspice vp()!) to degrees and compute phase margin
+    # Convert phase (radians in ngspice vp()!) to degrees
     ph_deg = math.degrees(ph_rad) % 360.0
-    # Inverting feedback loop has 180 deg nominal inversion; margin to 0/360 deg instability:
+    # Distance to zero phase at closed-loop unity gain. This is not loop phase margin.
     pm_deg = min(ph_deg, 360.0 - ph_deg)
     res = {
-        "iec60601_fault_current_uA": round(fault_ua, 3),
+        "resistor_model_current_uA": round(fault_ua, 3),
         "rld_gain_50hz_dB": round(gain_50, 2),
         "rld_gain_60hz_dB": round(gain_60, 2),
         "rld_unity_bw_Hz": round(bw, 1),
-        "rld_phase_margin_deg": round(pm_deg, 1),
+        "closed_loop_phase_distance_deg": round(pm_deg, 1),
     }
     assert fault_ua <= 50.0, f"Fault current exceeds 50 uA limit: {fault_ua} uA"
     assert gain_50 > 20.0 and gain_60 > 20.0, f"RLD 50/60Hz rejection too low: {res}"
-    assert pm_deg > 45.0, f"RLD phase margin unstable: {pm_deg} deg"
+    assert pm_deg > 45.0, f"Closed-loop phase outside regression bounds: {pm_deg} deg"
     return res
 
 
@@ -298,17 +297,17 @@ quit
 
 
 def main():
-    print("=== Running ngspice-42 Analog & Power Verification Suite ===")
+    print("=== Running ngspice Analog & Power Verification Suite ===")
     report = {
         "eeg_and_ref8_filter": sim_1_eeg_input_and_ref_filter(),
-        "rld_stability_and_iec60601": sim_2_rld_stability_and_safety(),
+        "rld_closed_loop_and_resistor": sim_2_rld_response(),
         "opa333_shield_driver": sim_3_opa333_shield_driver(),
         "power_tree_and_pi_filter": sim_4_power_tree_and_ripple(),
         "power_path_oring": sim_5_power_path_oring(),
     }
     REPORT_PATH.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2))
-    print("\n[PASS] ALL 5 ngspice-42 SIMULATIONS PASSED!")
+    print("\n[PASS] ALL 5 ngspice SIMULATIONS PASSED!")
 
 
 if __name__ == "__main__":

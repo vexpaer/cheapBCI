@@ -1,0 +1,32 @@
+name: Bench checks
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/bench.yml'
+      - 'firmware/**'
+      - 'software/**'
+      - 'tests/software/**'
+      - 'tests/hardware/run_spice_sims.py'
+permissions:
+  contents: read
+jobs:
+  models:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: make -C firmware/tests clean test
+      - run: python3 tests/software/test_receiver.py
+      - run: sudo apt-get update && sudo apt-get install -y ngspice
+      - run: python3 tests/hardware/run_spice_sims.py
+  esp32s3:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: docker run --rm -v "$GITHUB_WORKSPACE:/project" -w /project/firmware espressif/idf:v5.4.2 idf.py -DIDF_TARGET=esp32s3 build

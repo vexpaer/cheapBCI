@@ -121,7 +121,7 @@ static void send_stack_info_json(void) {
     char buf[256];
     int n = snprintf(
         buf, sizeof(buf),
-        "{\"board\":\"cheapBCI-v1.0\",\"layers\":%u,\"channels\":%u,\"sr_hz\":%u,\"vbat_mv\":%u,\"mode\":\"%s\"}\r\n",
+        "{\"board\":\"cheapBCI-v1.1\",\"layers\":%u,\"channels\":%u,\"sr_hz\":%u,\"vbat_mv\":%u,\"mode\":\"%s\"}\r\n",
         (unsigned)s_stack.num_layers,
         (unsigned)(s_stack.num_layers * CHEAPBCI_CH_PER_LAYER),
         (unsigned)cheapbci_sample_rate_hz(s_stack.sample_rate),
