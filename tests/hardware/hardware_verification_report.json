@@ -1,0 +1,65 @@
+{
+  "boards": {
+    "cheapBCI-Base": {
+      "components": 76,
+      "connected_pins": 247,
+      "sch_pcb_equivalence": "100.0% EXACT MATCH",
+      "drc_errors": 0,
+      "unconnected_pads": 0,
+      "footprint_errors": 0,
+      "top_components": 76,
+      "bottom_components": 0
+    },
+    "cheapBCI-AFE8": {
+      "components": 51,
+      "connected_pins": 204,
+      "sch_pcb_equivalence": "100.0% EXACT MATCH",
+      "drc_errors": 0,
+      "unconnected_pads": 0,
+      "footprint_errors": 0,
+      "top_components": 49,
+      "bottom_components": 2
+    }
+  },
+  "datasheet_and_safety_audit": {
+    "passed": true,
+    "checks": [
+      "ADS1299IPAG 64-pin datasheet & EMI filter audit: PASS",
+      "ESP32-S3-WROOM-1-N16R8 PSRAM/strapping/GPIO audit: PASS",
+      "USB-C 5.1k CC, AO3401A power-path, ME6211 CE gating & single star-ground audit: PASS",
+      "Baseboard 1-sided PCBA & 4-layer RF antenna keepout (X>=81.5 copper-free) audit: PASS"
+    ]
+  },
+  "stacking_and_8layer_cs_simulation": {
+    "xy_alignment_error_mm": 0.0,
+    "z_standoff_mm": 7.0,
+    "z_housing_air_gap_mm": 0.7,
+    "z_pin_wipe_mm": 3.3,
+    "total_64ch_height_mm": 70.4,
+    "cs_pin_shift_verified": {
+      "CS0": "Layer 1 U1.~CS (Pin 39)",
+      "CS1": "Layer 2 U1.~CS (Pin 39)",
+      "CS2": "Layer 3 U1.~CS (Pin 39)",
+      "CS3": "Layer 4 U1.~CS (Pin 39)",
+      "CS4": "Layer 5 U1.~CS (Pin 39)",
+      "CS5": "Layer 6 U1.~CS (Pin 39)",
+      "CS6": "Layer 7 U1.~CS (Pin 39)",
+      "CS7": "Layer 8 U1.~CS (Pin 39)"
+    },
+    "layer9_overflow_safe": "Pulled HIGH via Layer 1 R15 (CS_TERM_HIGH)",
+    "drdy_isolation_verified": "Layer 1 ONLY (Layers 2..8 isolated)",
+    "shared_buses_verified": 15
+  },
+  "jlcpcb_manufacturing_audit": {
+    "cheapBCI-Base": {
+      "gerber_zip_files": 14,
+      "bom_unique_lcsc": 36,
+      "assembled_parts": 72
+    },
+    "cheapBCI-AFE8": {
+      "gerber_zip_files": 14,
+      "bom_unique_lcsc": 14,
+      "assembled_parts": 47
+    }
+  }
+}

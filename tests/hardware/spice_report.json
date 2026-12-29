@@ -1,0 +1,39 @@
+{
+  "eeg_and_ref8_filter": {
+    "ch_gain_250hz_dB": -3.33703e-05,
+    "ch_f3db_Hz": 90009.65,
+    "ch_atten_2g4_dB": -88.4949,
+    "ref8_gain_250hz_dB": -0.002135181,
+    "ref8_f3db_Hz": 11251.21,
+    "ref8_atten_2g4_dB": -106.5567
+  },
+  "rld_stability_and_iec60601": {
+    "iec60601_fault_current_uA": 49.505,
+    "rld_gain_50hz_dB": 33.1,
+    "rld_gain_60hz_dB": 32.76,
+    "rld_unity_bw_Hz": 5276.8,
+    "rld_phase_margin_deg": 90.8
+  },
+  "opa333_shield_driver": {
+    "cable_cap_nF": 2.0,
+    "ac_peaking_dB": -0.0,
+    "step_overshoot_pct": 0.0,
+    "bandwidth_Hz": 80034.0
+  },
+  "power_tree_and_pi_filter": {
+    "mt3608_vout_V": 5.52,
+    "mt3608_vfb_at_5v52_V": 0.6,
+    "ldo5_headroom_V": 0.52,
+    "pi_filter_atten_1p2MHz_dB": -64.77,
+    "bat_adc_at_4v2_V": 2.1,
+    "bat_adc_at_3v0_V": 1.5,
+    "bat_divider_quiescent_uA": 21.0
+  },
+  "power_path_oring": {
+    "vsys_battery_mode_V": 3.651,
+    "vsys_usb_mode_V": 4.708,
+    "ibat_battery_mode_mA": 304.3,
+    "ibat_usb_reverse_leak_uA": 19.999,
+    "vsys_min_switchover_V": 3.63
+  }
+}

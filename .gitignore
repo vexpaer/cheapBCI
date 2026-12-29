@@ -1,0 +1,14 @@
+# Build artifacts & caches
+__pycache__/
+*.pyc
+*.pyo
+firmware/build/
+firmware/sdkconfig
+firmware/sdkconfig.old
+firmware/tests/build/
+*.bak
+*-backups/
+*.kicad_pcb-bak
+*.kicad_sch-bak
+*.lck
+.DS_Store
