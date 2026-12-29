@@ -9,7 +9,9 @@
       "drc_errors": 0,
       "unconnected_pads": 0,
       "erc_errors": 0,
-      "drc_warnings": 3,
+      "erc_warnings": 0,
+      "schematic_parity_issues": 0,
+      "drc_warnings": 0,
       "dimensions_mm": [
         70.0,
         40.0
@@ -26,7 +28,9 @@
       "drc_errors": 0,
       "unconnected_pads": 0,
       "erc_errors": 0,
-      "drc_warnings": 1,
+      "erc_warnings": 0,
+      "schematic_parity_issues": 0,
+      "drc_warnings": 0,
       "dimensions_mm": [
         40.0,
         40.0
@@ -70,12 +74,16 @@
     "cheapBCI-Base8": {
       "gerber_zip_files": 12,
       "bom_unique_lcsc": 38,
-      "assembled_parts": 106
+      "assembled_parts": 106,
+      "stack_smd_parts": 105,
+      "verified_order_archives": 2
     },
     "cheapBCI-AFE8": {
       "gerber_zip_files": 12,
       "bom_unique_lcsc": 14,
-      "assembled_parts": 47
+      "assembled_parts": 47,
+      "stack_smd_parts": 46,
+      "verified_order_archives": 2
     }
   }
 }

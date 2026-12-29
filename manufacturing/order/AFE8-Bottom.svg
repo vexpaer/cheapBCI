@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 -6 42 52" width="840" height="1040">
+<rect x="-1" y="-6" width="100%" height="100%" fill="#f6f8fa"/>
+<g font-family="sans-serif" fill="#152e46">
+<text y="-2.1" font-size="2" font-weight="bold">AFE8   /   Bottom   ·   front projection</text>
+<rect width="40" height="40" fill="#163b44" rx=".08"/>
+<text y="43.5" font-size="1.2">Orange = pin 1 or A1    ·    K on D    ·    + on tantalum</text>
+<circle cx="6.45" cy="2.6" r="1.1" fill="#f6f8fa"/>
+<circle cx="37.4" cy="3.0" r="1.1" fill="#f6f8fa"/>
+<circle cx="6.45" cy="37.4" r="1.1" fill="#f6f8fa"/>
+<circle cx="37.0" cy="37.0" r="1.1" fill="#f6f8fa"/>
+<rect x="10.0500" y="6.2950" width="1.0000" height="2.5800" rx=".05" fill="#89b5bc"/>
+<rect x="12.0500" y="2.1250" width="1.0000" height="2.5800" rx=".05" fill="#89b5bc"/>
+<rect x="12.0500" y="6.2950" width="1.0000" height="2.5800" rx=".05" fill="#89b5bc"/>
+<rect x="14.0500" y="2.1250" width="1.0000" height="2.5800" rx=".05" fill="#89b5bc"/>
+<rect x="14.0500" y="6.2950" width="1.0000" height="2.5800" rx=".05" fill="#89b5bc"/>
+<rect x="16.0500" y="2.1250" width="1.0000" height="2.5800" rx=".05" fill="#89b5bc"/>
+<rect x="16.0500" y="6.2950" width="1.0000" height="2.5800" rx=".05" fill="#89b5bc"/>
+<rect x="18.0500" y="2.1250" width="1.0000" height="2.5800" rx=".05" fill="#89b5bc"/>
+<rect x="18.0500" y="6.2950" width="1.0000" height="2.5800" rx=".05" fill="#89b5bc"/>
+<rect x="20.0500" y="2.1250" width="1.0000" height="2.5800" rx=".05" fill="#89b5bc"/>
+<rect x="20.0500" y="6.2950" width="1.0000" height="2.5800" rx=".05" fill="#89b5bc"/>
+<rect x="10.0500" y="2.1250" width="1.0000" height="2.5800" rx=".05" fill="#ffa13a"/>
+<circle cx="10.55" cy="3.415" r=".23" fill="#ff7826"/>
+<text x="15.55" y="5.782" font-size="0.88" text-anchor="middle" fill="white" stroke="#163b44" stroke-width=".22" paint-order="stroke" font-weight="bold">J3</text>
+<rect x="31.1250" y="10.5000" width="2.5800" height="1.0000" rx=".05" fill="#89b5bc"/>
+<rect x="35.2950" y="12.5000" width="2.5800" height="1.0000" rx=".05" fill="#89b5bc"/>
+<rect x="31.1250" y="12.5000" width="2.5800" height="1.0000" rx=".05" fill="#89b5bc"/>
+<rect x="35.2950" y="14.5000" width="2.5800" height="1.0000" rx=".05" fill="#89b5bc"/>
+<rect x="31.1250" y="14.5000" width="2.5800" height="1.0000" rx=".05" fill="#89b5bc"/>
+<rect x="35.2950" y="16.5000" width="2.5800" height="1.0000" rx=".05" fill="#89b5bc"/>
+<rect x="31.1250" y="16.5000" width="2.5800" height="1.0000" rx=".05" fill="#89b5bc"/>
+<rect x="35.2950" y="18.5000" width="2.5800" height="1.0000" rx=".05" fill="#89b5bc"/>
+<rect x="31.1250" y="18.5000" width="2.5800" height="1.0000" rx=".05" fill="#89b5bc"/>
+<rect x="35.2950" y="20.5000" width="2.5800" height="1.0000" rx=".05" fill="#89b5bc"/>
+<rect x="31.1250" y="20.5000" width="2.5800" height="1.0000" rx=".05" fill="#89b5bc"/>
+<rect x="35.2950" y="22.5000" width="2.5800" height="1.0000" rx=".05" fill="#89b5bc"/>
+<rect x="31.1250" y="22.5000" width="2.5800" height="1.0000" rx=".05" fill="#89b5bc"/>
+<rect x="35.2950" y="24.5000" width="2.5800" height="1.0000" rx=".05" fill="#89b5bc"/>
+<rect x="31.1250" y="24.5000" width="2.5800" height="1.0000" rx=".05" fill="#89b5bc"/>
+<rect x="35.2950" y="26.5000" width="2.5800" height="1.0000" rx=".05" fill="#89b5bc"/>
+<rect x="31.1250" y="26.5000" width="2.5800" height="1.0000" rx=".05" fill="#89b5bc"/>
+<rect x="35.2950" y="28.5000" width="2.5800" height="1.0000" rx=".05" fill="#89b5bc"/>
+<rect x="31.1250" y="28.5000" width="2.5800" height="1.0000" rx=".05" fill="#89b5bc"/>
+<rect x="35.2950" y="10.5000" width="2.5800" height="1.0000" rx=".05" fill="#ffa13a"/>
+<circle cx="36.585" cy="11.0" r=".23" fill="#ff7826"/>
+<text x="34.5" y="20.282" font-size="0.88" text-anchor="middle" fill="white" stroke="#163b44" stroke-width=".22" paint-order="stroke" font-weight="bold">J5</text>
+</g></svg>

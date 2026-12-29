@@ -34,7 +34,7 @@ def build_afe8_schematic():
     # ------------------------------------------------------------------
     j1 = sb.add_component(
         "Conn_01x12", "J1", "ELEC_1x12", 26, 98,
-        footprint="Connector_PinHeader_2.54mm:PinHeader_1x12_P2.54mm_Horizontal",
+        footprint="cheapBCI:PinHeader_1x12_P2.54mm_Horizontal",
         lcsc="C725243",
     )
     elec_nets = [

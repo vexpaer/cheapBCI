@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Export draft JLCPCB manufacturing packages for both `cheapBCI-Base8` and `cheapBCI-AFE8`:
+Export bench prototype JLCPCB manufacturing packages for both `cheapBCI-Base8` and `cheapBCI-AFE8`:
   - Gerbers (F.Cu, In1.Cu, In2.Cu, B.Cu, F.SilkS, B.SilkS, F.Mask, B.Mask, Edge.Cuts)
   - Excellon Drill files (PTH + NPTH)
   - Zipped Gerber archive (`Gerber_<board>_v1.1.zip`)
@@ -129,6 +129,12 @@ def export_board(board_name: str, top_only_variant: bool = False):
             layer = "Top" if side_raw == "top" else "Bottom"
             mid_x = float(row["PosX"])
             mid_y = float(row["PosY"])
+            # The horizontal THT header is anchored at pad 1, not the drill row center.
+            # It overhangs the edge. Use the insertion axis for manual placement.
+            if fp_short == "PinHeader_1x12_P2.54mm_Horizontal":
+                if float(row["Rot"]) % 360 != 180 or layer != "Top":
+                    raise ValueError("Recalculate electrode header insertion axis")
+                mid_y += 11 * 2.54 / 2
             kicad_rot = float(row["Rot"])
             offset = rot_offset_for(fp_short)
             if layer == "Top":
@@ -176,6 +182,19 @@ def export_board(board_name: str, top_only_variant: bool = False):
     bom_full = out_dir / f"BOM_{board_name}_v1.1.csv"
     cpl_full = out_dir / f"CPL_{board_name}_v1.1.csv"
     write_bom_and_cpl(pos_rows, bom_full, cpl_full)
+
+    # Both boards can also be assembled without ordering THT insertion.
+    tht = "J5" if board_name.endswith("Base8") else "J1"
+    smd = [r for r in pos_rows if r["Designator"] != tht]
+    write_bom_and_cpl(smd, out_dir/f"BOM_{board_name}_v1.1_StackSMD.csv",
+                      out_dir/f"CPL_{board_name}_v1.1_StackSMD.csv")
+    orders = MFG_DIR / "order"
+    orders.mkdir(exist_ok=True)
+    for suffix in ("", "_StackSMD"):
+        stem = f"{board_name}_v1.1{suffix}"
+        with zipfile.ZipFile(orders / f"{stem}.zip", "w", zipfile.ZIP_DEFLATED) as zf:
+            for file in (zip_path, out_dir/f"BOM_{stem}.csv", out_dir/f"CPL_{stem}.csv"):
+                zf.write(file, file.name)
 
     n_top = sum(1 for r in pos_rows if r["Layer"] == "Top")
     n_bot = sum(1 for r in pos_rows if r["Layer"] == "Bottom")

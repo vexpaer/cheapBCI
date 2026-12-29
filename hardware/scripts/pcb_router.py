@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """KiCad 10 geometry adapter for the compact board router."""
 import math
+import subprocess
+import tempfile
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Dict, List, Optional, Set, Tuple
 
@@ -24,10 +27,10 @@ def vec(x: float, y: float) -> pcbnew.VECTOR2I:
 def load_footprint(board: pcbnew.BOARD, lib_fp: str, ref: str, value: str,
                    x: float, y: float, rot: float = 0.0, bottom: bool = False,
                    lcsc: str = "", hide_val: bool = True,
-                   ref_offset: Optional[Tuple[float, float]] = None,
-                   min_drill_mm: float = 0.30) -> pcbnew.FOOTPRINT:
+                   ref_offset: Optional[Tuple[float, float]] = None) -> pcbnew.FOOTPRINT:
     lib, name = lib_fp.split(":")
-    pretty_dir = str(FP_ROOT / f"{lib}.pretty")
+    root = Path(__file__).resolve().parents[1] / "lib" if lib == "cheapBCI" else FP_ROOT
+    pretty_dir = str(root / f"{lib}.pretty")
     fp = pcbnew.FootprintLoad(pretty_dir, name)
     if fp is None:
         raise RuntimeError(f"Failed to load footprint {lib_fp} from {pretty_dir}")
@@ -36,9 +39,8 @@ def load_footprint(board: pcbnew.BOARD, lib_fp: str, ref: str, value: str,
     board.Add(fp)
     fp.SetReference(ref)
     fp.SetValue(value)
-    if lcsc:
-        fp.SetField("LCSC", lcsc)
-        fp.GetField("LCSC").SetVisible(False)
+    fp.SetField("LCSC", lcsc)
+    fp.GetField("LCSC").SetVisible(False)
 
     pos = vec(x, y)
     fp.SetPosition(pos)
@@ -47,16 +49,6 @@ def load_footprint(board: pcbnew.BOARD, lib_fp: str, ref: str, value: str,
         # aFlipLeftRight=True mirrors X and preserves Y, matching physical bottom-side PCB mounting
         # so bottom PinHeader Pin k aligns 1:1 with top PinSocket Pin k!
         fp.Flip(pos, pcbnew.FLIP_DIRECTION_LEFT_RIGHT)
-
-    # Upgrade any micro thermal-via drills (<0.30mm, e.g., ESP32-S3 EP 0.20mm) to JLCPCB free standard 0.30mm!
-    for pad in fp.Pads():
-        if pad.GetAttribute() == pcbnew.PAD_ATTRIB_PTH:
-            dsz = pad.GetDrillSize()
-            if 0 < dsz.x < mm(min_drill_mm):
-                pad.SetDrillSize(pcbnew.VECTOR2I(mm(min_drill_mm), mm(min_drill_mm)))
-                ps = pad.GetSize()
-                min_pad = mm(min_drill_mm + 0.28)
-                pad.SetSize(pcbnew.VECTOR2I(max(ps.x, min_pad), max(ps.y, min_pad)))
 
     # Clean silkscreen typography (>= 0.85 mm height >= 0.80 mm DRC rule!)
     ref_obj = fp.Reference()
@@ -165,31 +157,45 @@ def add_zone(board: pcbnew.BOARD, net_name: str, layer: int,
     return zone
 
 
-def assign_nets_from_spec(board: pcbnew.BOARD, spec: dict):
-    net_names: Set[str] = set()
-    for ref, pmap in spec["netlist"].items():
-        for n in pmap.values():
-            net_names.add(n)
-
-    net_map: Dict[str, pcbnew.NETINFO_ITEM] = {}
-    code = 1
-    for n in sorted(net_names):
-        ni = pcbnew.NETINFO_ITEM(board, n, code)
-        board.Add(ni)
-        net_map[n] = ni
-        code += 1
-
+def assign_nets_from_spec(board, spec, schematic):
+    """Keep native KiCad sheet paths and explicit NC nets. Route by logical name."""
+    with tempfile.TemporaryDirectory() as td:
+        path = Path(td) / "nets.xml"
+        subprocess.run(["kicad-cli", "sch", "export", "netlist", "--format", "kicadxml",
+                        "-o", str(path), str(schematic)], check=True)
+        nets = ET.parse(path).findall("./nets/net")
+    pins = {}
+    net_map = {}
+    for net in sorted(nets, key=lambda n: n.get("name").lstrip("/")):
+        name = net.attrib["name"]
+        key = name.lstrip("/")
+        if key in net_map:
+            raise ValueError(f"Ambiguous sheet net {name}")
+        item = pcbnew.NETINFO_ITEM(board, name, len(net_map) + 1)
+        board.Add(item)
+        net_map[key] = item
+        for node in net.findall("node"):
+            pins[node.attrib["ref"], node.attrib["pin"]] = (key, node.attrib)
+    expected = {(r, p): n for r, m in spec["netlist"].items() for p, n in m.items()}
+    if {pin: n for pin, (n, _) in pins.items() if not n.startswith("unconnected-")} != expected:
+        raise ValueError("Connectivity differs from design spec")
+    seen = set()
     for fp in board.GetFootprints():
-        ref = fp.GetReference()
-        pmap = spec["netlist"].get(ref, {})
-        missing = set(pmap) - {p.GetNumber() for p in fp.Pads()}
-        if missing:
-            raise ValueError(f"{ref} missing schematic pads {missing}")
         for pad in fp.Pads():
-            pnum = pad.GetNumber()
-            if pnum in pmap:
-                pad.SetNet(net_map[pmap[pnum]])
-    return net_map
+            pin = (fp.GetReference(), pad.GetNumber())
+            if not pin[1]:
+                continue
+            name, node = pins[pin]
+            if not name.startswith("unconnected-"):
+                pad.SetNet(net_map[name])
+            pad.SetPinFunction(node.get("pinfunction", ""))
+            pad.SetPinType(node.get("pintype", ""))
+            seen.add(pin)
+    if set(pins) != seen:
+        raise ValueError(f"Missing schematic pads: {set(pins) - seen}")
+    # Isolated lands stay obstacles, never route targets. Attach NC metadata after routing.
+    nc = {pin: net_map[name] for pin, (name, _) in pins.items() if name.startswith("unconnected-")}
+    return net_map, nc
 
 
 def _seg_rect_dist(x1: float, y1: float, x2: float, y2: float,
@@ -366,8 +372,7 @@ def finalize_and_drc(board: pcbnew.BOARD, pcb_path: Path, drc_path: Path) -> Tup
 def check_drc(pcb_path, drc_path):
     """Run KiCad's DRC. Missing fields or a failed invocation must fail the build."""
     import json
-    import subprocess
-    subprocess.run(["kicad-cli", "pcb", "drc", "--format", "json", "--refill-zones",
+    subprocess.run(["kicad-cli", "pcb", "drc", "--schematic-parity", "--format", "json", "--refill-zones",
                     "-o", str(drc_path), str(pcb_path)], check=True)
     report = json.loads(drc_path.read_text())
     items = report["violations"] + report["schematic_parity"]

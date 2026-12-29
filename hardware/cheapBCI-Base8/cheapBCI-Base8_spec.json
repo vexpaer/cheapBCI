@@ -6,7 +6,7 @@
     "J1": {
       "ref": "J1",
       "value": "USB_C_16P",
-      "footprint": "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12",
+      "footprint": "cheapBCI:USB_C_Receptacle_HRO_TYPE-C-31-M-12",
       "lcsc": "C165948",
       "sym_name": "USB_C_16P",
       "in_bom": true,
@@ -51,7 +51,7 @@
     "J2": {
       "ref": "J2",
       "value": "LIPO_1S_3V7",
-      "footprint": "Connector_JST:JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal",
+      "footprint": "cheapBCI:JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal",
       "lcsc": "C295747",
       "sym_name": "JST_PH_2P",
       "in_bom": true,
@@ -357,7 +357,7 @@
     "U8": {
       "ref": "U8",
       "value": "ESP32-S3-WROOM-1-N16R8",
-      "footprint": "RF_Module:ESP32-S3-WROOM-1",
+      "footprint": "cheapBCI:ESP32-S3-WROOM-1",
       "lcsc": "C2913202",
       "sym_name": "ESP32-S3-WROOM-1",
       "in_bom": true,
@@ -546,7 +546,7 @@
     "J5": {
       "ref": "J5",
       "value": "ELEC_1x12",
-      "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x12_P2.54mm_Horizontal",
+      "footprint": "cheapBCI:PinHeader_1x12_P2.54mm_Horizontal",
       "lcsc": "C725243",
       "sym_name": "Conn_01x12",
       "in_bom": true,

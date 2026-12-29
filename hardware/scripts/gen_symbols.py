@@ -339,7 +339,7 @@ def build_library():
     assert len(esp_left) + len(esp_right) == 41
     assert sorted(int(p[0]) for p in esp_left + esp_right) == list(range(1, 42))
     syms.append(_box_symbol(
-        "ESP32-S3-WROOM-1", "U", "RF_Module:ESP32-S3-WROOM-1", "C2913202",
+        "ESP32-S3-WROOM-1", "U", "cheapBCI:ESP32-S3-WROOM-1", "C2913202",
         "Espressif ESP32-S3-WROOM-1-N16R8 Dual-Core BLE 5.0 + Wi-Fi Module",
         left_pins=esp_left, right_pins=esp_right, width=25.4
     ))
@@ -430,7 +430,7 @@ def build_library():
 
     # USB-C 16-pin Receptacle HRO TYPE-C-31-M-12 (exact pad names from KiCad footprint!)
     syms.append(_box_symbol(
-        "USB_C_16P", "J", "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12", "C165948",
+        "USB_C_16P", "J", "cheapBCI:USB_C_Receptacle_HRO_TYPE-C-31-M-12", "C165948",
         "HRO TYPE-C-31-M-12 16-Pin USB 2.0 Type-C Receptacle",
         left_pins=[
             ("A4", "VBUS_A4", "passive"), ("B4", "VBUS_B4", "passive"),
@@ -448,17 +448,18 @@ def build_library():
         width=20.32
     ))
 
-    # JST PH 2-pin Battery Header (1, 2, MP)
+    # JST PH 2-pin Battery Header (two isolated mounting tabs)
     syms.append(_box_symbol(
-        "JST_PH_2P", "J", "Connector_JST:JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal", "C295747",
+        "JST_PH_2P", "J", "cheapBCI:JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal", "C295747",
         "JST S2B-PH-SM4-TB 2-Pin 2.0mm SMD Right-Angle Battery Header",
-        left_pins=[("1", "BAT+", "passive"), ("2", "GND", "passive"), ("MP", "MOUNT", "passive")],
+        left_pins=[("1", "BAT+", "passive"), ("2", "GND", "passive"), ("MP1", "MOUNT1", "passive"),
+                   ("MP2", "MOUNT2", "passive")],
         right_pins=[], width=12.7
     ))
 
     # Electrode 1x12 Header
     syms.append(_box_symbol(
-        "Conn_01x12", "J", "Connector_PinHeader_2.54mm:PinHeader_1x12_P2.54mm_Horizontal", "C725243",
+        "Conn_01x12", "J", "cheapBCI:PinHeader_1x12_P2.54mm_Horizontal", "C725243",
         "1x12 2.54mm Right-Angle Electrode Header",
         left_pins=[],
         right_pins=[(str(i), f"P{i}", "passive") for i in range(1, 13)],

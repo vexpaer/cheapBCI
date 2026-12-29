@@ -121,8 +121,8 @@ def extract_pcb_netlist(board: pcbnew.BOARD) -> Tuple[Dict[str, dict], Dict[Tupl
         comps[ref] = {"value": fp.GetValue(), "footprint": fpid, "side": "Bottom" if fp.IsFlipped() else "Top"}
         for pad in fp.Pads():
             pnum = pad.GetNumber()
-            nname = pad.GetNetname()
-            if pnum and nname:
+            nname = pad.GetNetname().lstrip("/")
+            if pnum and nname and not nname.startswith("unconnected-"):
                 pin_to_net[(ref, pnum)] = nname
     return comps, pin_to_net
 
@@ -162,6 +162,18 @@ def verify_board_sch_pcb_drc(board_name: str) -> dict:
         for key in ("value", "footprint"):
             assert pcb_comps[ref][key] == sch_comps[ref][key] == spec["components"][ref][key], ref
         assert fp.IsDNP() == spec["components"][ref].get("dnp", False), ref
+    if board_name.endswith("Base8"):
+        thermal = [p for p in board.FindFootprintByReference("U8").Pads()
+                   if p.GetAttribute() == pcbnew.PAD_ATTRIB_PTH]
+        assert len(thermal) == 12
+        for pad in thermal:
+            assert pad.GetNumber() == "41" and pad.GetNetname() == "DGND"
+            assert tuple(pad.GetDrillSize()) == (300000, 300000)
+            assert min(pad.GetSize()) >= 580000
+        tabs = [p for p in board.FindFootprintByReference("J2").Pads()
+                if p.GetNumber().startswith("MP")]
+        assert len({p.GetNetname() for p in tabs}) == 2
+        assert all(p.GetNetname().startswith("unconnected-") for p in tabs)
     # Same-net via holes can wick paste even when the electrical DRC is clean.
     pads = [(fp.GetReference(), pad.GetNumber(), pad.GetBoundingBox())
             for fp in board.GetFootprints() for pad in fp.Pads()]
@@ -176,13 +188,13 @@ def verify_board_sch_pcb_drc(board_name: str) -> dict:
                 dy = max(bb.GetTop() - pos.y, pos.y - bb.GetBottom(), 0)
                 assert math.hypot(dx, dy) >= via_radius, (board_name, ref, pin, pos)
 
-        if re.fullmatch(r"IN[1-8]P_F", t.GetNetname()):
+        if re.fullmatch(r"IN[1-8]P_F", t.GetNetname().lstrip("/")):
             assert not isinstance(t, pcbnew.PCB_VIA) and t.GetLayer() == pcbnew.F_Cu
     with tempfile.TemporaryDirectory() as td:
-        subprocess.run(["kicad-cli", "sch", "erc", "--severity-error", "--exit-code-violations",
+        subprocess.run(["kicad-cli", "sch", "erc", "--exit-code-violations",
                         "-o", str(Path(td) / "erc.rpt"), str(sch_path)], check=True)
         n_err, n_unc, n_total = check_drc(pcb_path, Path(td) / "drc.json")
-    assert n_err == n_unc == 0, (board_name, n_err, n_unc)
+    assert n_err == n_unc == n_total == 0, (board_name, n_err, n_unc, n_total)
     return {
         "routing_vias": via_count, "via_pad_overlaps": 0,
         "components": len(pcb_comps),
@@ -190,7 +202,7 @@ def verify_board_sch_pcb_drc(board_name: str) -> dict:
         "sch_pcb_equivalence": "100.0% EXACT MATCH",
         "drc_errors": n_err,
         "unconnected_pads": n_unc,
-        "erc_errors": 0, "drc_warnings": n_total, "dimensions_mm": dims,
+        "erc_errors": 0, "erc_warnings": 0, "schematic_parity_issues": 0, "drc_warnings": n_total, "dimensions_mm": dims,
         "top_components": sum(1 for c in pcb_comps.values() if c["side"] == "Top"),
         "bottom_components": sum(1 for c in pcb_comps.values() if c["side"] == "Bottom"),
     }
@@ -422,6 +434,10 @@ def verify_stacking_and_cs_graph() -> dict:
 # ---------------------------------------------------------------------------
 def verify_jlcpcb_packages() -> dict:
     results = {}
+    with (MFG_DIR / "parts.csv").open() as f:
+        catalog = {(r["LCSC"], r["Value"], r["Footprint"]) for r in csv.DictReader(f)
+                   if r["MPN"] and r["Source"].startswith("https://")}
+    used = set()
     required_patterns = [
         r"-F_Cu\.gtl$", r"-In1_Cu\.g1$", r"-In2_Cu\.g2$", r"-B_Cu\.gbl$",
         r"-F_Silkscreen\.gto$", r"-B_Silkscreen\.gbo$",
@@ -470,6 +486,7 @@ def verify_jlcpcb_packages() -> dict:
             assert rdr.fieldnames == ["Designator", "Mid X", "Mid Y", "Layer", "Rotation"]
             for row in rdr:
                 r = row["Designator"].strip()
+                assert r not in cpl_refs, r
                 cpl_refs.add(r)
                 mx = float(row["Mid X"].replace("mm", ""))
                 my = float(row["Mid Y"].replace("mm", ""))
@@ -488,9 +505,33 @@ def verify_jlcpcb_packages() -> dict:
         board = pcbnew.LoadBoard(str(HW_DIR/bname/f"{bname}.kicad_pcb"))
         coords = {fp.GetReference(): (pcbnew.ToMM(fp.GetPosition().x), -pcbnew.ToMM(fp.GetPosition().y),
                   "Bottom" if fp.IsFlipped() else "Top") for fp in board.GetFootprints()}
+        tht = "J5" if bname.endswith("Base8") else "J1"
+        variants["StackSMD"] = bom_refs - {tht}
+        ends = [p.GetPosition() for p in board.FindFootprintByReference(tht).Pads()
+                if p.GetNumber() in ("1", "12")]
+        assert len(ends) == 2
+        coords[tht] = (pcbnew.ToMM(sum(p.x for p in ends)) / 2,
+                       -pcbnew.ToMM(sum(p.y for p in ends)) / 2, "Top")
+        for suffix in ("", "_StackSMD"):
+            stem = f"{bname}_v1.1{suffix}"
+            with zipfile.ZipFile(MFG_DIR/"order"/f"{stem}.zip") as archive:
+                files = [zpath.name, f"BOM_{stem}.csv", f"CPL_{stem}.csv"]
+                assert sorted(archive.namelist()) == sorted(files)
+                for file in files:
+                    assert archive.read(file) == (odir/file).read_bytes()
+        for path in odir.glob(f"BOM_{bname}_v1.1*.csv"):
+            with path.open() as f:
+                for row in csv.DictReader(f):
+                    part = (row["LCSC Part #"], row["Comment"], row["Footprint"])
+                    assert part in catalog, (path, part)
+                    used.add(part)
+                    for ref in row["Designator"].split(","):
+                        c = spec["components"][ref]
+                        assert part == (c["lcsc"], c["value"], c["footprint"].split(":")[-1]), ref
         for path in odir.glob(f"CPL_{bname}_v1.1*.csv"):
             with path.open() as f:
                 for row in csv.DictReader(f):
+                    assert 0 <= float(row["Rotation"]) < 360
                     x, y, layer = coords[row["Designator"]]
                     assert layer == row["Layer"] and abs(x - float(row["Mid X"][:-2])) < 0.0001
                     assert abs(y - float(row["Mid Y"][:-2])) < 0.0001
@@ -504,7 +545,10 @@ def verify_jlcpcb_packages() -> dict:
             "gerber_zip_files": len(names),
             "bom_unique_lcsc": len(lcsc_codes),
             "assembled_parts": len(cpl_refs),
+            "stack_smd_parts": len(variants["StackSMD"]),
+            "verified_order_archives": 2,
         }
+    assert catalog == used
     return results
 
 

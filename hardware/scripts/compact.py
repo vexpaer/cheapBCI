@@ -75,13 +75,6 @@ def build(base):
             path.push_back(pcbnew.KIID(_uid(key)))
         fp.SetPath(path)
         fp.SetDNP(c.get("dnp", False))
-        # Move overhanging connector outlines only on silk, keep the full Fab contours.
-        for item in list(fp.GraphicalItems()):
-            if item.GetLayer() == pcbnew.F_SilkS:
-                bb = item.GetBoundingBox()
-                if min(to_mm(bb.GetLeft()), to_mm(bb.GetTop()),
-                       width-to_mm(bb.GetRight()), HEIGHT-to_mm(bb.GetBottom())) < 0.12:
-                    item.SetLayer(pcbnew.Dwgs_User)
         return fp
 
     layout(place, base)
@@ -89,7 +82,7 @@ def build(base):
         controller(place)
     add_silk_text(board, name + " 1.1  BENCH ONLY", 21.3, 37.7, size=0.85,
                   layer=pcbnew.B_SilkS, mirrored=True)
-    net_map = assign_nets_from_spec(board, spec)
+    net_map, nc = assign_nets_from_spec(board, spec, folder / (name + ".kicad_sch"))
     fp_by_ref = {fp.GetReference(): fp for fp in board.GetFootprints()}
     assert set(fp_by_ref) == set(spec['components'])
     right = width - 0.4
@@ -147,9 +140,14 @@ def build(base):
     for net, xs in [('AGND', [5, 10, 15, 20]), ('DGND', range(26, width-1, 5))]:
         router.add_stitching_vias(net, [(x, y) for x in xs for y in (1, 8, 31, 39)])
 
+    for fp in board.GetFootprints():
+        for pad in fp.Pads():
+            pin = (fp.GetReference(), pad.GetNumber())
+            if pin in nc:
+                pad.SetNet(nc[pin])
     errors, opens, count = finalize_and_drc(board, folder/(name+".kicad_pcb"), folder/(name+"_drc.json"))
     print(name, errors, "errors,", opens, "unconnected,", count, "DRC items")
-    if errors or opens:
+    if errors or opens or count:
         raise SystemExit(1)
 
 
@@ -263,8 +261,8 @@ def negotiate(router, planes, net_map, skip):
     for fp in router.board.GetFootprints():
         for p in fp.Pads():
             ref = fp.GetReference()
-            name = p.GetNetname()
-            if not name or (ref, p.GetNumber()) in skip:
+            name = p.GetNetname().lstrip("/")
+            if not name or name.startswith("unconnected-") or (ref, p.GetNumber()) in skip:
                 continue
             if name.startswith('IN') and name.endswith('P_F'):
                 continue

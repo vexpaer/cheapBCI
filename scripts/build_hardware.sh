@@ -9,6 +9,7 @@ for board in base8 afe8; do
     "$py" "hardware/scripts/gen_${board}_pcb.py"
 done
 "$py" hardware/scripts/export_jlcpcb.py
+"$py" hardware/scripts/assembly_map.py
 "$py" tests/hardware/verify_hardware.py
 "$py" hardware/scripts/export_pdfs.py
 for name in cheapBCI-Base8 cheapBCI-AFE8; do

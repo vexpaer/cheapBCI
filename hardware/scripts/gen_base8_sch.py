@@ -45,7 +45,7 @@ def build_base8_schematic():
     # ==================================================================
     j1 = sb.add_component(
         "USB_C_16P", "J1", "USB_C_16P", 42, 66,
-        footprint="Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12", lcsc="C165948",
+        footprint="cheapBCI:USB_C_Receptacle_HRO_TYPE-C-31-M-12", lcsc="C165948",
     )
     sb.connect_power_bus(j1, ["A4", "B4", "A9", "B9"], "VBUS_5V", bus_offset=5.08)
     sb.connect_net(j1, "A5", "USB_CC1", stub=3.81)
@@ -83,8 +83,9 @@ def build_base8_schematic():
     sb.connect_net(c1, "2", "DGND", stub=2.54)
 
     j2 = sb.add_component("JST_PH_2P", "J2", "LIPO_1S_3V7", 40, 146,
-                          footprint="Connector_JST:JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal", lcsc="C295747")
-    sb.connect_nc(j2, "MP")
+                          footprint="cheapBCI:JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal", lcsc="C295747")
+    sb.connect_nc(j2, "MP1")
+    sb.connect_nc(j2, "MP2")
     sb.connect_net(j2, "1", "VBAT", stub=3.81)
     sb.connect_net(j2, "2", "DGND", stub=3.81)
 
@@ -249,7 +250,7 @@ def build_base8_schematic():
     # ==================================================================
     u8 = sb.add_component(
         "ESP32-S3-WROOM-1", "U8", "ESP32-S3-WROOM-1-N16R8", 552, 118,
-        footprint="RF_Module:ESP32-S3-WROOM-1", lcsc="C2913202",
+        footprint="cheapBCI:ESP32-S3-WROOM-1", lcsc="C2913202",
     )
     sb.connect_net(u8, "2", "3V3_DIG", stub=3.81)
     sb.connect_net(u8, "3", "ESP_EN", stub=3.81)
@@ -399,7 +400,7 @@ def build_base8_schematic():
     # ==================================================================
     j5 = sb.add_component(
         "Conn_01x12", "J5", "ELEC_1x12", 42, 376,
-        footprint="Connector_PinHeader_2.54mm:PinHeader_1x12_P2.54mm_Horizontal", lcsc="C725243",
+        footprint="cheapBCI:PinHeader_1x12_P2.54mm_Horizontal", lcsc="C725243",
     )
     sb.connect_net(j5, "1",  "AGND", stub=3.81)
     sb.connect_net(j5, "2",  "REF_EXT", stub=3.81)
