@@ -724,7 +724,7 @@ class GridRouter:
                    goal: Tuple[int, int, int, float, float, float, float],
                    net_code: int, track_w: float,
                    tr_blk: np.ndarray, via_blk: np.ndarray,
-                   allow_vias: bool = True, max_iters: int = 160000) -> bool:
+                   allow_vias: bool = True, max_iters: int = 350000) -> bool:
         sli, sgx, sgy, spx, spy, smx, smy = start
         gli, ggx, ggy, gpx, gpy, gmx, gmy = goal
 

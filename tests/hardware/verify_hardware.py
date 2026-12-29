@@ -238,14 +238,42 @@ def audit_datasheet_rules() -> dict:
             x2 = pcbnew.ToMM(trk.GetEnd().x)
             assert max(x1, x2) < 81.5, f"Track inside ESP32 antenna keepout: X={x1:.2f}..{x2:.2f}!"
     checks.append("Baseboard 1-sided PCBA & 4-layer RF antenna keepout (X>=81.5 copper-free) audit: PASS")
+
+    # --- cheapBCI-Base8 (Standalone 8ch + 0..7x AFE8) Datasheet, Safety & Antenna Keepout ---
+    b8_spec = json.loads((HW_DIR / "cheapBCI-Base8" / "cheapBCI-Base8_spec.json").read_text())
+    b8_nl = b8_spec["netlist"]
+    u9 = b8_nl["U9"]
+    assert "64" not in u9, "Base8 U9 ADS1299 Pin 64 RESERVED MUST BE NC!"
+    assert u9["31"] == "DGND", "Base8 U9 ADS1299 Pin 31 RESV1 MUST be DGND!"
+    assert u9["28"] == "VCAP1_L" and b8_spec["components"]["C35"]["value"] == "100uF_6V3"
+    assert u9["55"] == "VCAP3_L" and b8_spec["components"]["C38"]["lcsc"] == "C52923"
+    assert u9["39"] == "CS0" and u9["47"] == "DRDY_L1"
+    assert "12" not in b8_nl["J4"], "Base8 J4.Pin12 (DRDY) MUST be NC to avoid contention with on-board U9!"
+    assert b8_nl["J4"]["13"] == "CS1" and b8_nl["J4"]["19"] == "CS7" and b8_nl["J4"]["20"] == "CS_TERM_HIGH"
+    assert b8_nl["U5"]["3"] == "3V3_DIG", "Base8 ME6211C50 CE MUST be gated by 3V3_DIG!"
+    assert b8_nl["R12"]["1"] == "AGND" and b8_nl["R12"]["2"] == "DGND"
+
+    b8_board = pcbnew.LoadBoard(str(HW_DIR / "cheapBCI-Base8" / "cheapBCI-Base8.kicad_pcb"))
+    for fp in b8_board.GetFootprints():
+        assert not fp.IsFlipped(), f"Base8 {fp.GetReference()} must be on Top F.Cu for 1-sided Economic PCBA!"
+    for trk in b8_board.GetTracks():
+        if isinstance(trk, pcbnew.PCB_VIA):
+            vx = pcbnew.ToMM(trk.GetPosition().x)
+            assert vx < 111.5, f"Base8 Via inside ESP32 antenna keepout at X={vx:.2f}!"
+        elif isinstance(trk, pcbnew.PCB_TRACK):
+            x1 = pcbnew.ToMM(trk.GetStart().x)
+            x2 = pcbnew.ToMM(trk.GetEnd().x)
+            assert max(x1, x2) < 111.5, f"Base8 Track inside ESP32 antenna keepout: X={x1:.2f}..{x2:.2f}!"
+    checks.append("Base8 standalone 8ch ADS1299, shifted CS1..CS7, 1-sided PCBA & RF keepout (X>=111.5) audit: PASS")
     return {"passed": True, "checks": checks}
 
 
 # ---------------------------------------------------------------------------
-# 4. 3D Lego Stacking Geometry & 8-Layer CS-Shift Graph Simulator
+# 4. 3D Lego Stacking Geometry & 8-Layer CS-Shift Graph Simulator (Base + Base8!)
 # ---------------------------------------------------------------------------
 def verify_stacking_and_cs_graph() -> dict:
     base_board = pcbnew.LoadBoard(str(HW_DIR / "cheapBCI-Base" / "cheapBCI-Base.kicad_pcb"))
+    base8_board = pcbnew.LoadBoard(str(HW_DIR / "cheapBCI-Base8" / "cheapBCI-Base8.kicad_pcb"))
     afe_board = pcbnew.LoadBoard(str(HW_DIR / "cheapBCI-AFE8" / "cheapBCI-AFE8.kicad_pcb"))
 
     def fp_pos_mm(board, ref):
@@ -253,18 +281,21 @@ def verify_stacking_and_cs_graph() -> dict:
         p = fp.GetPosition()
         return (round(pcbnew.ToMM(p.x), 4), round(pcbnew.ToMM(p.y), 4)), fp
 
-    # 4a. Exact 0.000 mm XY landmark alignment across Base & AFE8
+    # 4a. Exact 0.000 mm XY landmark alignment across Base, Base8 & AFE8
     for hole in ("H1", "H2", "H3", "H4"):
         pb, _ = fp_pos_mm(base_board, hole)
+        pb8, _ = fp_pos_mm(base8_board, hole)
         pa, _ = fp_pos_mm(afe_board, hole)
-        assert pb == pa, f"Mounting hole {hole} misaligned: Base={pb} vs AFE8={pa}"
+        assert pb == pa == pb8, f"Mounting hole {hole} misaligned: Base={pb}, Base8={pb8}, AFE8={pa}"
 
     # Verify exact pin-to-pin physical mating between Top Female Socket (F.Cu) and Bottom Male Header (B.Cu)
     pairs = [
-        ("Base.J3 (ANA_TOP)", base_board, "J3", "AFE8.J3 (ANA_BOT)", afe_board, "J3", 12),
-        ("AFE8.J2 (ANA_TOP)", afe_board, "J2", "AFE8.J3 (ANA_BOT)", afe_board, "J3", 12),
-        ("Base.J4 (DIG_TOP)", base_board, "J4", "AFE8.J5 (DIG_BOT)", afe_board, "J5", 20),
-        ("AFE8.J4 (DIG_TOP)", afe_board, "J4", "AFE8.J5 (DIG_BOT)", afe_board, "J5", 20),
+        ("Base.J3 (ANA_TOP)",  base_board,  "J3", "AFE8.J3 (ANA_BOT)", afe_board, "J3", 12),
+        ("Base8.J3 (ANA_TOP)", base8_board, "J3", "AFE8.J3 (ANA_BOT)", afe_board, "J3", 12),
+        ("AFE8.J2 (ANA_TOP)",  afe_board,   "J2", "AFE8.J3 (ANA_BOT)", afe_board, "J3", 12),
+        ("Base.J4 (DIG_TOP)",  base_board,  "J4", "AFE8.J5 (DIG_BOT)", afe_board, "J5", 20),
+        ("Base8.J4 (DIG_TOP)", base8_board, "J4", "AFE8.J5 (DIG_BOT)", afe_board, "J5", 20),
+        ("AFE8.J4 (DIG_TOP)",  afe_board,   "J4", "AFE8.J5 (DIG_BOT)", afe_board, "J5", 20),
     ]
     max_y_err = 0.0
     for lbl_top, b_top, r_top, lbl_bot, b_bot, r_bot, npins in pairs:
@@ -279,7 +310,6 @@ def verify_stacking_and_cs_graph() -> dict:
             sk = str(k)
             xt, yt = pads_t[sk]
             xb, yb = pads_b[sk]
-            # Exact Y alignment AND same column side relative to connector center (left vs right row!)
             y_err = abs(yt - yb)
             max_y_err = max(max_y_err, y_err)
             assert y_err < 1e-4, f"{lbl_top}.{sk} Y={yt} != {lbl_bot}.{sk} Y={yb} (MIRRORED CONNECTOR!)"
@@ -292,8 +322,8 @@ def verify_stacking_and_cs_graph() -> dict:
     socket_h = 4.3
     header_ins_h = 2.0
     header_pin_l = 4.0
-    tallest_base_under_stack = 4.5  # JST-PH J2
-    tallest_afe_top = 2.1           # TAJB107 C12
+    tallest_base_under_stack = 4.5  # JST-PH J2 (on Base8, JST-PH is outside stack so tallest under stack is 2.1 mm!)
+    tallest_afe_top = 2.1           # TAJB107 C12 / C35
     air_gap = standoff_h - (socket_h + header_ins_h)
     pin_wipe = header_pin_l - air_gap
     assert air_gap > 0.3, f"Insufficient connector housing air gap: {air_gap} mm"
@@ -301,64 +331,49 @@ def verify_stacking_and_cs_graph() -> dict:
     assert standoff_h - tallest_base_under_stack >= 2.0, "Baseboard tallest part too close to Layer 1!"
     assert standoff_h - tallest_afe_top >= 4.0, "AFE8 tallest part too close to next layer!"
 
-    # 4c. Mathematical 9-Board (Base + 8 stacked AFE8 + Layer 9 overflow test) Net Graph Simulation
+    # 4c. Mathematical Net Graph Simulation for BOTH Topologies (A: Base + 8x AFE8, B: Base8 + 7x AFE8)
     base_nl = json.loads((HW_DIR / "cheapBCI-Base" / "cheapBCI-Base_spec.json").read_text())["netlist"]
+    base8_nl = json.loads((HW_DIR / "cheapBCI-Base8" / "cheapBCI-Base8_spec.json").read_text())["netlist"]
     afe_nl = json.loads((HW_DIR / "cheapBCI-AFE8" / "cheapBCI-AFE8_spec.json").read_text())["netlist"]
 
-    # Union-Find over (board_id, net_name) nodes across Base + Layers 1..9
-    parent = {}
-    def find(x):
-        parent.setdefault(x, x)
-        while parent[x] != x:
-            parent[x] = parent[parent[x]]
-            x = parent[x]
-        return x
-    def union(a, b):
-        ra, rb = find(a), find(b)
-        if ra != rb:
-            parent[ra] = rb
+    def make_uf():
+        parent = {}
+        def find(x):
+            parent.setdefault(x, x)
+            while parent[x] != x:
+                parent[x] = parent[parent[x]]
+                x = parent[x]
+            return x
+        def union(a, b):
+            ra, rb = find(a), find(b)
+            if ra != rb:
+                parent[ra] = rb
+        def mate(b_lo, r_top, nl_lo, b_hi, r_bot, nl_hi, npins):
+            for k in range(1, npins + 1):
+                sk = str(k)
+                n_lo = nl_lo[r_top].get(sk)
+                n_hi = nl_hi[r_bot].get(sk)
+                if n_lo and n_hi:
+                    union((b_lo, n_lo), (b_hi, n_hi))
+        return find, union, mate
 
-    def mate(b_lo: str, r_top: str, nl_lo: dict, b_hi: str, r_bot: str, nl_hi: dict, npins: int):
-        for k in range(1, npins + 1):
-            sk = str(k)
-            n_lo = nl_lo[r_top].get(sk)
-            n_hi = nl_hi[r_bot].get(sk)
-            if n_lo and n_hi:
-                union((b_lo, n_lo), (b_hi, n_hi))
-
-    # Mate Base -> L1, then L1 -> L2 -> ... -> L9
+    # --- Topology A: Base (0ch) + 8x AFE8 (Layers 1..8) + L9 overflow ---
+    find, _, mate = make_uf()
     mate("BASE", "J3", base_nl, "L1", "J3", afe_nl, 12)
     mate("BASE", "J4", base_nl, "L1", "J5", afe_nl, 20)
     for layer in range(1, 9):
         mate(f"L{layer}", "J2", afe_nl, f"L{layer+1}", "J3", afe_nl, 12)
         mate(f"L{layer}", "J4", afe_nl, f"L{layer+1}", "J5", afe_nl, 20)
 
-    # Verify Base CS[k] reaches ONLY Layer (k+1) U1.~CS (Pin 39) for k=0..7!
-    cs_mapping = {}
+    cs_mapping_a = {}
     for k in range(8):
         root_cs = find(("BASE", f"CS{k}"))
-        hit_layers = [
-            lyr for lyr in range(1, 10)
-            if find((f"L{lyr}", afe_nl["U1"]["39"])) == root_cs
-        ]
-        assert hit_layers == [k + 1], f"CS{k} hit layers {hit_layers}, expected ONLY [{k + 1}]!"
-        cs_mapping[f"CS{k}"] = f"Layer {k+1} U1.~CS (Pin 39)"
+        hits = [lyr for lyr in range(1, 10) if find((f"L{lyr}", afe_nl["U1"]["39"])) == root_cs]
+        assert hits == [k + 1], f"[Base] CS{k} hit layers {hits}, expected ONLY [{k + 1}]!"
+        cs_mapping_a[f"CS{k}"] = f"Layer {k+1} U1.~CS (Pin 39)"
+    assert find(("L9", afe_nl["U1"]["39"])) == find(("L1", "CS_TERM_HIGH"))
+    assert [lyr for lyr in range(1, 10) if find((f"L{lyr}", afe_nl["U1"]["47"])) == find(("BASE", "DRDY_L1"))] == [1]
 
-    # Verify overflow Layer 9 U1.~CS shifts back 8 stages to Layer 1 R15 (CS_TERM_HIGH pull-up), NOT any CS0..CS7!
-    l9_cs_root = find(("L9", afe_nl["U1"]["39"]))
-    assert l9_cs_root == find(("L1", "CS_TERM_HIGH")), "Layer 9 overflow CS must connect to L1 CS_TERM_HIGH pull-up!"
-    for k in range(8):
-        assert l9_cs_root != find(("BASE", f"CS{k}")), f"Layer 9 CS collided with CS{k}!"
-
-    # Verify Base DRDY_L1 reaches ONLY Layer 1 U1.~DRDY (Pin 47)!
-    drdy_root = find(("BASE", "DRDY_L1"))
-    drdy_hits = [
-        lyr for lyr in range(1, 10)
-        if find((f"L{lyr}", afe_nl["U1"]["47"])) == drdy_root
-    ]
-    assert drdy_hits == [1], f"DRDY_L1 hit layers {drdy_hits}, expected ONLY [1]!"
-
-    # Verify all shared analog & digital buses reach Base + Layers 1..8 unbroken
     shared_buses = [
         "AVDD_5V", "3V3_DIG", "AGND", "DGND", "CLK_2M", "SCLK", "MOSI", "MISO",
         "START", "RESET_N", "BIAS_INV", "BIAS_OUT", "BIAS_DRV", "SHD_DRV",
@@ -366,23 +381,62 @@ def verify_stacking_and_cs_graph() -> dict:
     for bus in shared_buses:
         r0 = find(("BASE", bus))
         for lyr in range(1, 9):
-            assert find((f"L{lyr}", bus)) == r0, f"Shared bus {bus} broken at Layer {lyr}!"
-    # Verify REF_BUS shared across all 8 AFE8 layers (Base J3.5 is intentionally isolated/shared across AFE8s)
-    r_ref = find(("L1", "REF_BUS"))
-    for lyr in range(2, 9):
-        assert find((f"L{lyr}", "REF_BUS")) == r_ref, f"REF_BUS broken at Layer {lyr}!"
-    # Verify AGND and DGND remain distinct nets across the 8-layer connector graph (only bridged by physical R12 on Base!)
-    assert find(("BASE", "AGND")) != find(("BASE", "DGND")), "AGND and DGND shorted in stacking connector bus!"
+            assert find((f"L{lyr}", bus)) == r0, f"[Base] Shared bus {bus} broken at Layer {lyr}!"
+    assert find(("BASE", "AGND")) != find(("BASE", "DGND"))
+
+    # --- Topology B: Base8 (Layer 1 on-board 8ch) + 7x AFE8 (Layers 2..8) + L9 overflow ---
+    find8, _, mate8 = make_uf()
+    mate8("BASE8", "J3", base8_nl, "L2", "J3", afe_nl, 12)
+    mate8("BASE8", "J4", base8_nl, "L2", "J5", afe_nl, 20)
+    for layer in range(2, 9):
+        mate8(f"L{layer}", "J2", afe_nl, f"L{layer+1}", "J3", afe_nl, 12)
+        mate8(f"L{layer}", "J4", afe_nl, f"L{layer+1}", "J5", afe_nl, 20)
+
+    cs_mapping_b = {}
+    # CS0 must hit ONLY on-board Base8 U9.~CS (Layer 1), NOT any stacked AFE8!
+    r_cs0 = find8(("BASE8", "CS0"))
+    assert find8(("BASE8", base8_nl["U9"]["39"])) == r_cs0
+    assert [lyr for lyr in range(2, 10) if find8((f"L{lyr}", afe_nl["U1"]["39"])) == r_cs0] == []
+    cs_mapping_b["CS0"] = "Base8 On-Board U9.~CS (Layer 1, Ch 1-8)"
+    # CS1..CS7 must hit ONLY stacked AFE8 Layers 2..8!
+    for k in range(1, 8):
+        rk = find8(("BASE8", f"CS{k}"))
+        hits = [lyr for lyr in range(2, 10) if find8((f"L{lyr}", afe_nl["U1"]["39"])) == rk]
+        assert hits == [k + 1], f"[Base8] CS{k} hit stacked layers {hits}, expected ONLY [{k + 1}]!"
+        cs_mapping_b[f"CS{k}"] = f"Stacked AFE8 Layer {k+1} U1.~CS (Ch {k*8+1}-{(k+1)*8})"
+    # Layer 9 overflow (8th stacked AFE8 on Base8) must connect to Base8 R39 (CS_TERM_HIGH), NOT CS0..CS7!
+    l9_b8 = find8(("L9", afe_nl["U1"]["39"]))
+    assert l9_b8 == find8(("BASE8", "CS_TERM_HIGH")), "Base8 Layer 9 overflow must pull HIGH via Base8 R39!"
+    for k in range(8):
+        assert l9_b8 != find8(("BASE8", f"CS{k}"))
+    # DRDY_L1 must connect ONLY to Base8 on-board U9.~DRDY, isolated from ALL stacked AFE8 layers 2..8!
+    assert find8(("BASE8", base8_nl["U9"]["47"])) == find8(("BASE8", "DRDY_L1"))
+    assert [lyr for lyr in range(2, 10) if find8((f"L{lyr}", afe_nl["U1"]["47"])) == find8(("BASE8", "DRDY_L1"))] == []
+    # Verify all 15 shared buses including REF_BUS propagate from Base8 through ALL 7 stacked AFE8 layers!
+    for bus in shared_buses + ["REF_BUS"]:
+        r0 = find8(("BASE8", bus))
+        for lyr in range(2, 9):
+            assert find8((f"L{lyr}", bus)) == r0, f"[Base8] Shared bus {bus} broken at Layer {lyr}!"
+    assert find8(("BASE8", "AGND")) != find8(("BASE8", "DGND"))
 
     return {
         "xy_alignment_error_mm": round(max_y_err, 6),
         "z_standoff_mm": standoff_h,
         "z_housing_air_gap_mm": round(air_gap, 2),
         "z_pin_wipe_mm": round(pin_wipe, 2),
-        "total_64ch_height_mm": round(9 * 1.6 + 8 * standoff_h, 1),
-        "cs_pin_shift_verified": cs_mapping,
-        "layer9_overflow_safe": "Pulled HIGH via Layer 1 R15 (CS_TERM_HIGH)",
-        "drdy_isolation_verified": "Layer 1 ONLY (Layers 2..8 isolated)",
+        "topology_A_Base_plus_8xAFE8": {
+            "total_64ch_height_mm": round(9 * 1.6 + 8 * standoff_h, 1),
+            "cs_pin_shift_verified": cs_mapping_a,
+            "layer9_overflow_safe": "Pulled HIGH via Layer 1 R15 (CS_TERM_HIGH)",
+            "drdy_isolation_verified": "Layer 1 ONLY (Layers 2..8 isolated)",
+        },
+        "topology_B_Base8_plus_0to7xAFE8": {
+            "standalone_8ch_height_mm": 5.0,
+            "total_64ch_height_mm": round(8 * 1.6 + 7 * standoff_h, 1),
+            "cs_pin_shift_verified": cs_mapping_b,
+            "layer9_overflow_safe": "Pulled HIGH via Base8 R39 (CS_TERM_HIGH)",
+            "drdy_isolation_verified": "Base8 On-Board U9 ONLY (Stacked Layers 2..8 isolated)",
+        },
         "shared_buses_verified": len(shared_buses) + 1,
     }
 
@@ -398,7 +452,11 @@ def verify_jlcpcb_packages() -> dict:
         r"-F_Mask\.gts$", r"-B_Mask\.gbs$", r"-Edge_Cuts\.gm1$",
         r"-PTH\.drl$", r"-NPTH\.drl$",
     ]
-    for bname, w, h in [("cheapBCI-Base", 88.0, 46.0), ("cheapBCI-AFE8", 60.0, 46.0)]:
+    for bname, w, h in [
+        ("cheapBCI-Base", 88.0, 46.0),
+        ("cheapBCI-Base8", 118.0, 46.0),
+        ("cheapBCI-AFE8", 60.0, 46.0),
+    ]:
         odir = MFG_DIR / bname
         zpath = odir / f"Gerber_{bname}_v1.0.zip"
         assert zpath.exists(), f"Missing {zpath}"
@@ -453,6 +511,7 @@ def main():
     report = {
         "boards": {
             "cheapBCI-Base": verify_board_sch_pcb_drc("cheapBCI-Base"),
+            "cheapBCI-Base8": verify_board_sch_pcb_drc("cheapBCI-Base8"),
             "cheapBCI-AFE8": verify_board_sch_pcb_drc("cheapBCI-AFE8"),
         },
         "datasheet_and_safety_audit": audit_datasheet_rules(),

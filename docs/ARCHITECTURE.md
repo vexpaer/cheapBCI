@@ -33,16 +33,18 @@
 ### 2.2 Coordinate System & Mating Alignment (0.000 mm Offset)
 Origin `(0, 0)` is the top-left corner of the PCB outline (`+X` right, `+Y` down):
 
-| Feature | `cheapBCI-Base` (`88.0 × 46.0 mm`) | `cheapBCI-AFE8` (`60.0 × 46.0 mm`) |
-|---|---|---|
-| Stack Footprint Overlap | `X ∈ [0.0, 60.0], Y ∈ [0.0, 46.0]` | `X ∈ [0.0, 60.0], Y ∈ [0.0, 46.0]` |
-| Exposed RF / UI Terrace | `X ∈ [60.0, 88.0], Y ∈ [0.0, 46.0]` (Antenna keepout `X ∈ [81.5, 88.0]`) | *(Open air — zero overhang over ESP32 antenna)* |
-| Mounting Holes `H1..H4` (M2.5 NPTH Ø2.7 mm, isolated) | `(4,4), (56,4), (4,42), (56,42)` | `(4,4), (56,4), (4,42), (56,42)` |
-| Analog Bus Top Socket `J_ANA_TOP` (`2×6`, 2.0 mm SMD Female) | `F.Cu` @ `(13.0, 23.0)`, rot `0°` | `F.Cu` @ `(13.0, 23.0)`, rot `0°` |
-| Analog Bus Bottom Header `J_ANA_BOT` (`2×6`, 2.0 mm SMD Male) | *(None)* | `B.Cu` (flipped) @ `(13.0, 23.0)`, rot `0°` |
-| Digital Bus Top Socket `J_DIG_TOP` (`2×10`, 2.0 mm SMD Female) | `F.Cu` @ `(52.0, 23.0)`, rot `0°` | `F.Cu` @ `(52.0, 23.0)`, rot `0°` |
-| Digital Bus Bottom Header `J_DIG_BOT` (`2×10`, 2.0 mm SMD Male) | *(None)* | `B.Cu` (flipped) @ `(52.0, 23.0)`, rot `0°` |
-| Electrode Header `J_ELEC` (`1×12`, 2.54 mm R/A THT) | *(None)* | `F.Cu` @ `(2.0, 36.97)`, rot `180°` (pins exit `-X`) |
+| Feature | `cheapBCI-Base8` (**Option B**, `118.0 × 46.0 mm`) | `cheapBCI-Base` (Option A, `88.0 × 46.0 mm`) | `cheapBCI-AFE8` (`60.0 × 46.0 mm`) |
+|---|---|---|---|
+| On-Board Channels | **8 ch (`U9` ADS1299, `CS0` + `DRDY_L1`) — 0-stack standalone!** | 0 ch (decoupled MCU/power base) | 8 ch (`U1` ADS1299) |
+| Stack Expansion | **+ 0 to 7× `cheapBCI-AFE8` = 8–64 ch** (`J4` outputs shifted `CS1..CS7`, `Pin12=NC`) | + 1 to 8× `cheapBCI-AFE8` = 8–64 ch (`J4` outputs `CS0..CS7`, `Pin12=DRDY_L1`) | Stackable identically up to 8 layers |
+| Stack Footprint Overlap | `X ∈ [0.0, 60.0], Y ∈ [0.0, 46.0]` | `X ∈ [0.0, 60.0], Y ∈ [0.0, 46.0]` | `X ∈ [0.0, 60.0], Y ∈ [0.0, 46.0]` |
+| Exposed Terrace & RF Keepout | `X ∈ [60.0, 118.0]` (Antenna keepout `X ∈ [111.5, 118.0]`, > 111 mm from electrodes) | `X ∈ [60.0, 88.0]` (Antenna keepout `X ∈ [81.5, 88.0]`) | *(Open air — zero overhang)* |
+| Mounting Holes `H1..H4` (M2.5 NPTH Ø2.7 mm) | `(4,4), (56,4), (4,42), (56,42)` | `(4,4), (56,4), (4,42), (56,42)` | `(4,4), (56,4), (4,42), (56,42)` |
+| Analog Top Socket `J_ANA_TOP` (`2×6`, 2.0 mm SMD Female) | `F.Cu` @ `(13.0, 23.0)`, rot `0°` *(DNP for pure 8ch)* | `F.Cu` @ `(13.0, 23.0)`, rot `0°` | `F.Cu` @ `(13.0, 23.0)`, rot `0°` |
+| Analog Bottom Header `J_ANA_BOT` (`2×6`, 2.0 mm SMD Male) | *(None — 1-sided PCBA!)* | *(None — 1-sided PCBA!)* | `B.Cu` (flipped) @ `(13.0, 23.0)`, rot `0°` |
+| Digital Top Socket `J_DIG_TOP` (`2×10`, 2.0 mm SMD Female) | `F.Cu` @ `(52.0, 23.0)`, rot `0°` *(DNP for pure 8ch)* | `F.Cu` @ `(52.0, 23.0)`, rot `0°` | `F.Cu` @ `(52.0, 23.0)`, rot `0°` |
+| Digital Bottom Header `J_DIG_BOT` (`2×10`, 2.0 mm SMD Male) | *(None — 1-sided PCBA!)* | *(None — 1-sided PCBA!)* | `B.Cu` (flipped) @ `(52.0, 23.0)`, rot `0°` |
+| Electrode Header `J_ELEC` (`1×12`, 2.54 mm R/A THT) | `F.Cu` @ `(2.0, 36.97)`, rot `180°` (pins exit `-X`) | *(None)* | `F.Cu` @ `(2.0, 36.97)`, rot `180°` (pins exit `-X`) |
 
 ### 2.3 Z-Axis Mated Height & Standoff Selection
 - Top Female Sockets (`KH-2FH-2X10P-H4.3-SMT` `C2938449` & `HC-PM200-4.3H-2x6PS` `C22373874`): insulator height **`4.3 mm`**.
@@ -50,8 +52,8 @@ Origin `(0, 0)` is the top-left corner of the PCB outline (`+X` right, `+Y` down
 - **Recommended Standoffs**: Standard **M2.5 × 7.0 mm** Nylon (or Brass) Male-Female hex standoffs (`4 pcs` per layer):
   - Inter-housing clearance: `7.0 - (4.3 + 2.0) = 0.70 mm` (zero compressive stress on SMD pads).
   - Contact engagement wipe: `4.0 - 0.7 = 3.30 mm` inside the `4.3 mm` socket (`1.0 mm` bottom clearance).
-  - Component clearance under stacked AFE8: tallest component on Baseboard under the stack is `J_BAT` JST-PH (`4.5 mm`), giving **`2.5 mm` vertical air clearance**; tallest on AFE8 is `TAJB107` (`2.1 mm`), giving **`4.9 mm` clearance**.
-  - Total 64-channel (Base + 8 AFE8) stack height: `9 × 1.6 + 8 × 7.0 = 70.4 mm`.
+  - Standalone 8-channel (`cheapBCI-Base8` alone, 0 layers stacked): total height **`~5.0 mm`**!
+  - Total 64-channel height: `Base8 + 7× AFE8 = 8 × 1.6 + 7 × 7.0 = 61.8 mm` (`Base + 8× AFE8 = 70.4 mm`).
 - **Poka-Yoke Reverse Insertion Prevention**: `J_ANA` is `2×6` at `X = 13.0 mm` while `J_DIG` is `2×10` at `X = 52.0 mm` — physically impossible to mate rotated 180°.
 
 ---

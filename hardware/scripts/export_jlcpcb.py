@@ -180,16 +180,25 @@ def export_board(board_name: str, top_only_variant: bool = False):
           f"BOM+CPL: {len(pos_rows)} parts (Top={n_top}, Bot={n_bot})")
 
     if top_only_variant:
-        # Economic 1-sided PCBA option: only Top SMD components (exclude J3/J5 bottom male headers & J1 THT)
+        # Economic 1-sided PCBA option for AFE8: only Top SMD components (exclude J3/J5 bottom male headers & J1 THT)
         top_smd = [r for r in pos_rows if r["Layer"] == "Top" and r["Designator"] != "J1"]
         bom_eco = out_dir / f"BOM_{board_name}_v1.0_EconomicTopOnly.csv"
         cpl_eco = out_dir / f"CPL_{board_name}_v1.0_EconomicTopOnly.csv"
         write_bom_and_cpl(top_smd, bom_eco, cpl_eco)
         print(f"[{board_name}] Economic Top-Only PCBA variant: {len(top_smd)} SMD parts (hand-solder J1, J3, J5)")
 
+    if board_name == "cheapBCI-Base8":
+        # Pure 0-stack 8-channel standalone SMD variant (omits J3/J4 stacking sockets & THT J5 header)
+        standalone_smd = [r for r in pos_rows if r["Designator"] not in {"J3", "J4", "J5"}]
+        bom_s8 = out_dir / f"BOM_{board_name}_v1.0_Standalone8ch_SMDOnly.csv"
+        cpl_s8 = out_dir / f"CPL_{board_name}_v1.0_Standalone8ch_SMDOnly.csv"
+        write_bom_and_cpl(standalone_smd, bom_s8, cpl_s8)
+        print(f"[{board_name}] Standalone 8ch SMD-Only variant: {len(standalone_smd)} SMD parts (0 stacking sockets; hand-solder J5 1x12)")
+
 
 def main():
     export_board("cheapBCI-Base", top_only_variant=False)
+    export_board("cheapBCI-Base8", top_only_variant=False)
     export_board("cheapBCI-AFE8", top_only_variant=True)
 
 
