@@ -2,7 +2,6 @@
 """
 Reusable KiCad 7 Schematic (.kicad_sch) & Project (.kicad_pro) builder
 with exact symbol pin coordinate extraction from hardware/lib/cheapBCI.kicad_sym.
-Guarantees 0 ERC errors and 100% netlist equivalence between schematic and PCB.
 """
 import json
 import math
@@ -85,7 +84,7 @@ def _transform_pin(lx: float, ly: float, sx: float, sy: float, rot_deg: float) -
 
 
 class SchematicBuilder:
-    def __init__(self, project_name: str, title: str, rev: str = "1.0", paper: str = "A3"):
+    def __init__(self, project_name: str, title: str, rev: str = "1.1", paper: str = "A3"):
         self.project_name = project_name
         self.title = title
         self.rev = rev
@@ -96,6 +95,7 @@ class SchematicBuilder:
         self.wires: List[Tuple[float, float, float, float]] = []
         self.junctions: List[Tuple[float, float]] = []
         self.labels: List[Tuple[str, float, float, float]] = []
+        self.dnp = set()
         self.no_connects: List[Tuple[float, float]] = []
         self.texts: List[Tuple[str, float, float, float]] = []
         self.boxes: List[Tuple[float, float, float, float, str]] = []
@@ -219,7 +219,6 @@ class SchematicBuilder:
         x = round(x / 1.27) * 1.27
         y = round(y / 1.27) * 1.27
         self._use_sym("PWR_FLAG")
-        self._use_sym(net_name)
         fref = f"#FLG{self.flg_idx:03d}"
         self.flg_idx += 1
         pref = f"#PWR{self.pwr_idx:03d}"
@@ -239,6 +238,10 @@ class SchematicBuilder:
             "uuid": _uid(f"{self.project_name}.flg.{fref}"),
             "is_power": True,
         })
+        if net_name not in self.blocks:
+            self.labels.append((net_name, x, y, 0.0))
+            return
+        self._use_sym(net_name)
         self.instances.append({
             "lib_id": f"cheapBCI:{net_name}",
             "sym_name": net_name,
@@ -449,6 +452,9 @@ class SchematicBuilder:
             )
 
         for inst in self.instances:
+            dnp = "yes" if inst["ref"] in self.dnp else "no"
+            if dnp == "yes":
+                self.comp_meta[inst["ref"]]["dnp"] = True
             ib = "yes" if inst["in_bom"] else "no"
             ob = "yes" if inst["on_board"] else "no"
             sx, sy, srot = inst["x"], inst["y"], inst["rot"]
@@ -474,7 +480,7 @@ class SchematicBuilder:
                 vx_off, vy_off = sx + 2.54, sy + 1.2
             lines.append(
                 f'  (symbol (lib_id "{inst["lib_id"]}") (at {sx:.4f} {sy:.4f} {srot:.0f}) (unit 1)\n'
-                f'    (in_bom {ib}) (on_board {ob}) (dnp no)\n'
+                f'    (in_bom {ib}) (on_board {ob}) (dnp {dnp})\n'
                 f'    (uuid "{inst["uuid"]}")\n'
                 f'    (property "Reference" "{inst["ref"]}" (at {rx_off:.2f} {ry_off:.2f} 0) (effects (font (size 1.1 1.1)){ref_hide}))\n'
                 f'    (property "Value" "{inst["value"]}" (at {vx_off:.2f} {vy_off:.2f} 0) (effects (font (size 1.0 1.0)){val_hide}))\n'

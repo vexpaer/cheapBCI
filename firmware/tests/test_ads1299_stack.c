@@ -162,8 +162,8 @@ static void test_auto_enumeration_all_stack_depths(void) {
     cheapbci_hal_t hal0 = make_vhal(&bus0);
     assert(ads1299_stack_init(&stk0, &hal0) == -4);
 
-    /* Test 1, 2, 4, and full 8-layer (64-channel) stacks */
-    const uint8_t depths[] = { 1, 2, 4, 8 };
+    /* Test each supported stack depth */
+    const uint8_t depths[] = { 1, 2, 3, 4, 5, 6, 7, 8 };
     for (size_t d = 0; d < sizeof(depths); d++) {
         uint8_t n = depths[d];
         virtual_bus_t bus;
@@ -186,7 +186,7 @@ static void test_auto_enumeration_all_stack_depths(void) {
         }
         /* Verify SRB1=1, CLK_EN=0 (external 2.048MHz osc), DAISY_EN=1 on all layers */
         for (uint8_t i = 0; i < n; i++) {
-            assert(bus.chips[i].regs[ADS_REG_CONFIG1] == (ADS_CONFIG1_BASE | ADS_DR_500SPS));
+            assert(bus.chips[i].regs[ADS_REG_CONFIG1] == 0xD5u);
             assert(bus.chips[i].regs[ADS_REG_MISC1] == ADS_MISC1_SRB1_ON);
             assert(bus.chips[i].regs[ADS_REG_BIAS_SENSP] == 0xFF);
             for (uint8_t ch = 0; ch < 8; ch++) {
@@ -194,7 +194,7 @@ static void test_auto_enumeration_all_stack_depths(void) {
             }
         }
     }
-    printf("[PASS] test_auto_enumeration_all_stack_depths (0, 1, 2, 4, 8 layers & single-master RLD)\n");
+    printf("[PASS] test_auto_enumeration_all_stack_depths (0, 1, 2, 3, 4, 5, 6, 7, 8 layers & single-master RLD)\n");
 }
 
 static void test_64ch_acquisition_sign_extension_and_lead_off(void) {
@@ -243,7 +243,7 @@ static void test_64ch_acquisition_sign_extension_and_lead_off(void) {
     /* Toggle per-channel impedance test on Ch 0 (Layer 0) and Ch 63 (Layer 7) */
     assert(ads1299_stack_set_impedance_test(&stk, 0, true) == 0);
     assert(ads1299_stack_set_impedance_test(&stk, 63, true) == 0);
-    assert(bus.chips[0].regs[ADS_REG_LOFF] == ADS_LOFF_AC_6NA);
+    assert(bus.chips[0].regs[ADS_REG_LOFF] == 0x03u);
     assert(bus.chips[0].regs[ADS_REG_LOFF_SENSP] == 0x01);
     assert(bus.chips[7].regs[ADS_REG_LOFF_SENSP] == 0x80);
     assert(ads1299_stack_set_impedance_test(&stk, 63, false) == 0);

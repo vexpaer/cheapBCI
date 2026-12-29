@@ -443,7 +443,7 @@ def build_library():
             ("A1", "GND_A1", "passive"), ("B1", "GND_B1", "passive"),
             ("A12", "GND_A12", "passive"), ("B12", "GND_B12", "passive"),
             ("A8", "SBU1", "bidirectional"), ("B8", "SBU2", "bidirectional"),
-            ("S1", "SHIELD", "passive"),
+            ("SH", "SHIELD", "passive"),
         ],
         width=20.32
     ))

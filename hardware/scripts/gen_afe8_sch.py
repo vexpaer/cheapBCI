@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Generate complete KiCad 7 Schematic & Project for `cheapBCI-AFE8`
-(Stackable 8-Channel ADS1299 Acquisition Layer — stack 1 to 8 identical boards for 8–64 ch).
+Generate KiCad Schematic & Project for `cheapBCI-AFE8`
+(Stackable 8-Channel ADS1299 Acquisition Layer — stack 1 to 7 identical boards for 8–64 ch).
 """
 from pathlib import Path
 from kicad_builder import SchematicBuilder
@@ -12,15 +12,15 @@ OUT_DIR = Path(__file__).resolve().parent.parent / "cheapBCI-AFE8"
 def build_afe8_schematic():
     sb = SchematicBuilder(
         project_name="cheapBCI-AFE8",
-        title="cheapBCI-AFE8: Stackable 8-Ch ADS1299 AFE (1..8 Layers)",
-        rev="1.0",
+        title="cheapBCI-AFE8: Stackable 8-Ch ADS1299 AFE (1..7 above Base8)",
+        rev="1.1",
         paper="A3",
     )
 
     # Visual section boxes on A3 sheet (420 x 297 mm)
     sb.add_section_box(12, 18, 132, 206, "1. ELECTRODE HEADER (J1) & RF/EMI INPUT FILTERS (4.7k + 100pF C0G)")
     sb.add_section_box(138, 18, 276, 272, "2. ADS1299IPAG 8-CH 24-BIT AFE (U1) & DECOUPLING")
-    sb.add_section_box(12, 212, 132, 272, "3. ANALOG STACKING BUS (J2 TOP / J3 BOT 2x6) & M2.5 HOLES")
+    sb.add_section_box(12, 212, 132, 272, "3. ANALOG STACKING BUS (J2 TOP / J3 BOT 2x6) & M2 HOLES")
     sb.add_section_box(282, 18, 408, 272, "4. DIGITAL STACKING BUS (J4 TOP / J5 BOT 2x10) — CS SHIFT & L1 DRDY")
 
     # Power flags (on AFE8, rails arrive via stacking connectors J3 & J5)
@@ -196,8 +196,8 @@ def build_afe8_schematic():
 
     for idx in range(1, 5):
         sb.add_component(
-            "MountingHole", f"H{idx}", "M2.5_NPTH", 58 + idx * 15.24, 263,
-            footprint="MountingHole:MountingHole_2.7mm_M2.5", lcsc="", in_bom=False, on_board=True,
+            "MountingHole", f"H{idx}", "M2_NPTH", 58 + idx * 15.24, 263,
+            footprint="MountingHole:MountingHole_2.2mm_M2", lcsc="", in_bom=False, on_board=True,
         )
 
     # ------------------------------------------------------------------

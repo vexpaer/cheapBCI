@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-Export turnkey JLCPCB manufacturing packages for BOTH `cheapBCI-Base` and `cheapBCI-AFE8`:
+Export draft JLCPCB manufacturing packages for both `cheapBCI-Base8` and `cheapBCI-AFE8`:
   - Gerbers (F.Cu, In1.Cu, In2.Cu, B.Cu, F.SilkS, B.SilkS, F.Mask, B.Mask, Edge.Cuts)
   - Excellon Drill files (PTH + NPTH)
-  - Zipped Gerber archive (`Gerber_<board>_v1.0.zip`)
+  - Zipped Gerber archive (`Gerber_<board>_v1.1.zip`)
   - JLCPCB BOM CSV (`Comment,Designator,Footprint,LCSC Part #`)
-  - JLCPCB CPL CSV (`Designator,Mid X,Mid Y,Layer,Rotation`) with verified JLCPCB rotation offsets
+  - JLCPCB CPL CSV (`Designator,Mid X,Mid Y,Layer,Rotation`) with candidate JLCPCB rotation offsets
   - Bonus for `cheapBCI-AFE8`: Top-only Economic PCBA BOM/CPL variant (excludes J3/J5 bottom male headers)
 """
 import csv
@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 HW_DIR = ROOT / "hardware"
 MFG_DIR = ROOT / "manufacturing"
 
-# Verified KiCad-7-to-JLCPCB CPL rotation offsets (degrees CCW, cross-checked against
+# Inherited KiCad-to-JLCPCB CPL rotation offsets (degrees CCW, cross-checked against
 # JLCKicadTools cpl_rotations_db.csv & JLCPCB Fabrication Toolkit transformations.csv)
 JLCPCB_ROT_RULES: List[Tuple[str, float]] = [
     (r"^TQFP-", 270.0),
@@ -92,13 +92,11 @@ def export_board(board_name: str, top_only_variant: bool = False):
         "--excellon-units", "mm",
         "--excellon-zeros-format", "decimal",
         "--excellon-separate-th",
-        "--generate-map",
-        "--map-format", "gerberx2",
         str(pcb_path),
     ])
 
-    # 3. Create JLCPCB-ready Gerber ZIP
-    zip_path = out_dir / f"Gerber_{board_name}_v1.0.zip"
+    # 3. Create Gerber ZIP
+    zip_path = out_dir / f"Gerber_{board_name}_v1.1.zip"
     with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
         for f in sorted(gerber_dir.iterdir()):
             if f.is_file():
@@ -170,8 +168,13 @@ def export_board(board_name: str, top_only_variant: bool = False):
                 refs_sorted = sorted(refs, key=lambda s: (re.sub(r"\d+", "", s), int(re.sub(r"\D+", "", s) or "0")))
                 w.writerow([val, ",".join(refs_sorted), fp_short, lcsc])
 
-    bom_full = out_dir / f"BOM_{board_name}_v1.0.csv"
-    cpl_full = out_dir / f"CPL_{board_name}_v1.0.csv"
+    if board_name == "cheapBCI-Base8":
+        write_bom_and_cpl(pos_rows, out_dir/f"BOM_{board_name}_v1.1_WithShield.csv",
+                          out_dir/f"CPL_{board_name}_v1.1_WithShield.csv")
+        pos_rows = [r for r in pos_rows if not comps[r["Designator"]].get("dnp")]
+
+    bom_full = out_dir / f"BOM_{board_name}_v1.1.csv"
+    cpl_full = out_dir / f"CPL_{board_name}_v1.1.csv"
     write_bom_and_cpl(pos_rows, bom_full, cpl_full)
 
     n_top = sum(1 for r in pos_rows if r["Layer"] == "Top")
@@ -182,22 +185,21 @@ def export_board(board_name: str, top_only_variant: bool = False):
     if top_only_variant:
         # Economic 1-sided PCBA option for AFE8: only Top SMD components (exclude J3/J5 bottom male headers & J1 THT)
         top_smd = [r for r in pos_rows if r["Layer"] == "Top" and r["Designator"] != "J1"]
-        bom_eco = out_dir / f"BOM_{board_name}_v1.0_EconomicTopOnly.csv"
-        cpl_eco = out_dir / f"CPL_{board_name}_v1.0_EconomicTopOnly.csv"
+        bom_eco = out_dir / f"BOM_{board_name}_v1.1_EconomicTopOnly.csv"
+        cpl_eco = out_dir / f"CPL_{board_name}_v1.1_EconomicTopOnly.csv"
         write_bom_and_cpl(top_smd, bom_eco, cpl_eco)
         print(f"[{board_name}] Economic Top-Only PCBA variant: {len(top_smd)} SMD parts (hand-solder J1, J3, J5)")
 
     if board_name == "cheapBCI-Base8":
         # Pure 0-stack 8-channel standalone SMD variant (omits J3/J4 stacking sockets & THT J5 header)
         standalone_smd = [r for r in pos_rows if r["Designator"] not in {"J3", "J4", "J5"}]
-        bom_s8 = out_dir / f"BOM_{board_name}_v1.0_Standalone8ch_SMDOnly.csv"
-        cpl_s8 = out_dir / f"CPL_{board_name}_v1.0_Standalone8ch_SMDOnly.csv"
+        bom_s8 = out_dir / f"BOM_{board_name}_v1.1_Standalone8ch_SMDOnly.csv"
+        cpl_s8 = out_dir / f"CPL_{board_name}_v1.1_Standalone8ch_SMDOnly.csv"
         write_bom_and_cpl(standalone_smd, bom_s8, cpl_s8)
         print(f"[{board_name}] Standalone 8ch SMD-Only variant: {len(standalone_smd)} SMD parts (0 stacking sockets; hand-solder J5 1x12)")
 
 
 def main():
-    export_board("cheapBCI-Base", top_only_variant=False)
     export_board("cheapBCI-Base8", top_only_variant=False)
     export_board("cheapBCI-AFE8", top_only_variant=True)
 

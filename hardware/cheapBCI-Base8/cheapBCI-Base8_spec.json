@@ -1,7 +1,7 @@
 {
   "project": "cheapBCI-Base8",
-  "title": "cheapBCI-Base8 v1.0 \u2014 Standalone 8ch ESP32-S3 + ADS1299 Baseboard (0..7x AFE8 -> 64ch)",
-  "rev": "1.0",
+  "title": "cheapBCI-Base8 v1.1 \u2014 Standalone 8ch ESP32-S3 + ADS1299 Baseboard (0..7x AFE8 -> 64ch)",
+  "rev": "1.1",
   "components": {
     "J1": {
       "ref": "J1",
@@ -117,42 +117,6 @@
       "footprint": "Resistor_SMD:R_0402_1005Metric",
       "lcsc": "C25741",
       "sym_name": "R",
-      "in_bom": true,
-      "on_board": true
-    },
-    "R4": {
-      "ref": "R4",
-      "value": "1k",
-      "footprint": "Resistor_SMD:R_0402_1005Metric",
-      "lcsc": "C11702",
-      "sym_name": "R",
-      "in_bom": true,
-      "on_board": true
-    },
-    "D3": {
-      "ref": "D3",
-      "value": "LED_RED_CHG",
-      "footprint": "LED_SMD:LED_0603_1608Metric",
-      "lcsc": "C2286",
-      "sym_name": "LED",
-      "in_bom": true,
-      "on_board": true
-    },
-    "R5": {
-      "ref": "R5",
-      "value": "1k",
-      "footprint": "Resistor_SMD:R_0402_1005Metric",
-      "lcsc": "C11702",
-      "sym_name": "R",
-      "in_bom": true,
-      "on_board": true
-    },
-    "D4": {
-      "ref": "D4",
-      "value": "LED_GRN_FULL",
-      "footprint": "LED_SMD:LED_0603_1608Metric",
-      "lcsc": "C72043",
-      "sym_name": "LED",
       "in_bom": true,
       "on_board": true
     },
@@ -450,24 +414,6 @@
       "footprint": "Button_Switch_SMD:SW_SPST_B3U-1000P",
       "lcsc": "C231329",
       "sym_name": "SW_Push",
-      "in_bom": true,
-      "on_board": true
-    },
-    "R23": {
-      "ref": "R23",
-      "value": "1k",
-      "footprint": "Resistor_SMD:R_0402_1005Metric",
-      "lcsc": "C11702",
-      "sym_name": "R",
-      "in_bom": true,
-      "on_board": true
-    },
-    "D5": {
-      "ref": "D5",
-      "value": "LED_GRN_PWR",
-      "footprint": "LED_SMD:LED_0603_1608Metric",
-      "lcsc": "C72043",
-      "sym_name": "LED",
       "in_bom": true,
       "on_board": true
     },
@@ -1009,7 +955,8 @@
       "lcsc": "C30878",
       "sym_name": "OPA333AIDBVR",
       "in_bom": true,
-      "on_board": true
+      "on_board": true,
+      "dnp": true
     },
     "C18": {
       "ref": "C18",
@@ -1018,7 +965,8 @@
       "lcsc": "C1525",
       "sym_name": "C",
       "in_bom": true,
-      "on_board": true
+      "on_board": true,
+      "dnp": true
     },
     "R15": {
       "ref": "R15",
@@ -1027,7 +975,8 @@
       "lcsc": "C11702",
       "sym_name": "R",
       "in_bom": true,
-      "on_board": true
+      "on_board": true,
+      "dnp": true
     },
     "J3": {
       "ref": "J3",
@@ -1040,8 +989,8 @@
     },
     "H1": {
       "ref": "H1",
-      "value": "M2.5_NPTH",
-      "footprint": "MountingHole:MountingHole_2.7mm_M2.5",
+      "value": "M2_NPTH",
+      "footprint": "MountingHole:MountingHole_2.2mm_M2",
       "lcsc": "",
       "sym_name": "MountingHole",
       "in_bom": false,
@@ -1049,8 +998,8 @@
     },
     "H2": {
       "ref": "H2",
-      "value": "M2.5_NPTH",
-      "footprint": "MountingHole:MountingHole_2.7mm_M2.5",
+      "value": "M2_NPTH",
+      "footprint": "MountingHole:MountingHole_2.2mm_M2",
       "lcsc": "",
       "sym_name": "MountingHole",
       "in_bom": false,
@@ -1058,8 +1007,8 @@
     },
     "H3": {
       "ref": "H3",
-      "value": "M2.5_NPTH",
-      "footprint": "MountingHole:MountingHole_2.7mm_M2.5",
+      "value": "M2_NPTH",
+      "footprint": "MountingHole:MountingHole_2.2mm_M2",
       "lcsc": "",
       "sym_name": "MountingHole",
       "in_bom": false,
@@ -1067,8 +1016,8 @@
     },
     "H4": {
       "ref": "H4",
-      "value": "M2.5_NPTH",
-      "footprint": "MountingHole:MountingHole_2.7mm_M2.5",
+      "value": "M2_NPTH",
+      "footprint": "MountingHole:MountingHole_2.2mm_M2",
       "lcsc": "",
       "sym_name": "MountingHole",
       "in_bom": false,
@@ -1091,7 +1040,7 @@
       "B12": "DGND",
       "B1": "DGND",
       "A12": "DGND",
-      "S1": "DGND"
+      "SH": "DGND"
     },
     "R1": {
       "1": "USB_CC1",
@@ -1123,8 +1072,6 @@
       "3": "DGND",
       "4": "VBUS_5V",
       "5": "VBAT",
-      "6": "LED_FULL_K",
-      "7": "LED_CHG_K",
       "8": "VBUS_5V",
       "9": "DGND"
     },
@@ -1152,22 +1099,6 @@
     "R6": {
       "1": "VBUS_5V",
       "2": "DGND"
-    },
-    "R4": {
-      "1": "VBUS_5V",
-      "2": "LED_CHG_A"
-    },
-    "D3": {
-      "2": "LED_CHG_A",
-      "1": "LED_CHG_K"
-    },
-    "R5": {
-      "1": "VBUS_5V",
-      "2": "LED_FULL_A"
-    },
-    "D4": {
-      "2": "LED_FULL_A",
-      "1": "LED_FULL_K"
     },
     "R7": {
       "1": "VBAT",
@@ -1300,8 +1231,8 @@
       "21": "MISO",
       "22": "ESP_START",
       "23": "ESP_RESET_N",
-      "25": "LED_STAT_DRV",
       "27": "ESP_BOOT",
+      "38": "LED_STAT_DRV",
       "39": "VBAT_ADC",
       "1": "DGND",
       "40": "DGND",
@@ -1330,14 +1261,6 @@
     "SW3": {
       "1": "ESP_BOOT",
       "2": "DGND"
-    },
-    "R23": {
-      "1": "3V3_DIG",
-      "2": "LED_PWR_A"
-    },
-    "D5": {
-      "2": "LED_PWR_A",
-      "1": "DGND"
     },
     "R24": {
       "1": "LED_STAT_DRV",

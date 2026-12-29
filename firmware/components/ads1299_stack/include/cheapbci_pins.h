@@ -1,7 +1,7 @@
 /**
  * @file cheapbci_pins.h
- * @brief Hardware pin definitions for cheapBCI-Base v1.0 (ESP32-S3-WROOM-1-N16R8).
- *        100% synchronized with hardware/cheapBCI-Base/cheapBCI-Base.kicad_sch.
+ * @brief Hardware pin definitions for cheapBCI-Base8 v1.1 (ESP32-S3-WROOM-1-N16R8).
+ *        See hardware/cheapBCI-Base8/cheapBCI-Base8.kicad_sch.
  */
 #pragma once
 
@@ -15,7 +15,7 @@ extern "C" {
 #define CHEAPBCI_CH_PER_LAYER      8
 #define CHEAPBCI_MAX_CHANNELS      (CHEAPBCI_MAX_LAYERS * CHEAPBCI_CH_PER_LAYER)
 
-/* 8x Direct Chip-Select lines -> J4.Pin13..20 -> Hardware CS Pin-Shift Bus */
+/* CS0 selects U9. CS1..CS7 reach J4.13..19. J4.20 is pulled high. */
 #define CHEAPBCI_PIN_CS0           4   /* WROOM Pin 4  -> Layer 1 (Ch 1-8)   */
 #define CHEAPBCI_PIN_CS1           5   /* WROOM Pin 5  -> Layer 2 (Ch 9-16)  */
 #define CHEAPBCI_PIN_CS2           6   /* WROOM Pin 6  -> Layer 3 (Ch 17-24) */
@@ -44,6 +44,7 @@ static const int CHEAPBCI_CS_PINS[CHEAPBCI_MAX_LAYERS] = {
 #define CHEAPBCI_PIN_BOOT_BTN      0   /* WROOM Pin 27: Boot/user tactile button (active LOW) */
 
 /* ADS1299 SPI Timing Parameters (SPI Mode 1: CPOL=0, CPHA=1, f_CLK = 2.048 MHz) */
+#define CHEAPBCI_REG_CLOCK_HZ      2000000  /* 4 us per byte > 4 / 2.048 MHz */
 #define CHEAPBCI_SPI_CLOCK_HZ      8000000  /* 8 MHz SCLK -> 64ch burst read in ~260 us (< 1000 us @ 1 kSPS!) */
 #define CHEAPBCI_ADS_VREF_UV       4500000.0 /* Internal 4.5 V reference in microvolts */
 

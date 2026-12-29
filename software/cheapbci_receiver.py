@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-cheapBCI v1.0 Host Receiver, Streaming Frame Decoder, Impedance Estimator & LSL Bridge.
+cheapBCI v1.1 Host Receiver, Streaming Frame Decoder, Impedance Estimator & LSL Bridge.
 
 Supports:
   - cheapBCI v1 binary framed protocol (1..8 layers / 8..64 ch @ 250..2000 SPS, CRC16-CCITT)
@@ -186,7 +186,7 @@ class StreamParser:
 
 
 def main():
-    ap = argparse.ArgumentParser(description="cheapBCI v1.0 8-64ch EEG Receiver & CSV/LSL Bridge")
+    ap = argparse.ArgumentParser(description="cheapBCI v1.1 8-64ch EEG Receiver & CSV/LSL Bridge")
     ap.add_argument("--udp-port", type=int, default=0, help="Listen for cheapBCI Wi-Fi UDP packets on port")
     ap.add_argument("--serial", type=str, default="", help="USB-C serial port (e.g., /dev/ttyACM0 or COM3)")
     ap.add_argument("--baud", type=int, default=921600, help="Serial baud rate")

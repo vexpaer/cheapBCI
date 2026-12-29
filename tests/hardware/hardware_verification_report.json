@@ -1,68 +1,55 @@
 {
   "boards": {
-    "cheapBCI-Base": {
-      "components": 76,
-      "connected_pins": 247,
-      "sch_pcb_equivalence": "100.0% EXACT MATCH",
-      "drc_errors": 0,
-      "unconnected_pads": 0,
-      "footprint_errors": 0,
-      "top_components": 76,
-      "bottom_components": 0
-    },
     "cheapBCI-Base8": {
-      "components": 119,
-      "connected_pins": 387,
+      "routing_vias": 243,
+      "via_pad_overlaps": 0,
+      "components": 113,
+      "connected_pins": 373,
       "sch_pcb_equivalence": "100.0% EXACT MATCH",
       "drc_errors": 0,
       "unconnected_pads": 0,
-      "footprint_errors": 0,
-      "top_components": 119,
+      "erc_errors": 0,
+      "drc_warnings": 3,
+      "dimensions_mm": [
+        70.0,
+        40.0
+      ],
+      "top_components": 113,
       "bottom_components": 0
     },
     "cheapBCI-AFE8": {
+      "routing_vias": 126,
+      "via_pad_overlaps": 0,
       "components": 51,
       "connected_pins": 204,
       "sch_pcb_equivalence": "100.0% EXACT MATCH",
       "drc_errors": 0,
       "unconnected_pads": 0,
-      "footprint_errors": 0,
+      "erc_errors": 0,
+      "drc_warnings": 1,
+      "dimensions_mm": [
+        40.0,
+        40.0
+      ],
       "top_components": 49,
       "bottom_components": 2
     }
   },
-  "datasheet_and_safety_audit": {
+  "selected_pin_and_layout_checks": {
     "passed": true,
     "checks": [
       "ADS1299IPAG 64-pin datasheet & EMI filter audit: PASS",
       "ESP32-S3-WROOM-1-N16R8 PSRAM/strapping/GPIO audit: PASS",
       "USB-C 5.1k CC, AO3401A power-path, ME6211 CE gating & single star-ground audit: PASS",
-      "Baseboard 1-sided PCBA & 4-layer RF antenna keepout (X>=81.5 copper-free) audit: PASS",
-      "Base8 standalone 8ch ADS1299, shifted CS1..CS7, 1-sided PCBA & RF keepout (X>=111.5) audit: PASS"
+      "Base8 shifted CS, top assembly, GPIO2 status and antenna overhang: PASS"
     ]
   },
   "stacking_and_8layer_cs_simulation": {
-    "xy_alignment_error_mm": 0.0,
+    "max_header_pitch_axis_error_mm": 0.0,
     "z_standoff_mm": 7.0,
     "z_housing_air_gap_mm": 0.7,
     "z_pin_wipe_mm": 3.3,
-    "topology_A_Base_plus_8xAFE8": {
-      "total_64ch_height_mm": 70.4,
-      "cs_pin_shift_verified": {
-        "CS0": "Layer 1 U1.~CS (Pin 39)",
-        "CS1": "Layer 2 U1.~CS (Pin 39)",
-        "CS2": "Layer 3 U1.~CS (Pin 39)",
-        "CS3": "Layer 4 U1.~CS (Pin 39)",
-        "CS4": "Layer 5 U1.~CS (Pin 39)",
-        "CS5": "Layer 6 U1.~CS (Pin 39)",
-        "CS6": "Layer 7 U1.~CS (Pin 39)",
-        "CS7": "Layer 8 U1.~CS (Pin 39)"
-      },
-      "layer9_overflow_safe": "Pulled HIGH via Layer 1 R15 (CS_TERM_HIGH)",
-      "drdy_isolation_verified": "Layer 1 ONLY (Layers 2..8 isolated)"
-    },
     "topology_B_Base8_plus_0to7xAFE8": {
-      "standalone_8ch_height_mm": 5.0,
       "total_64ch_height_mm": 61.8,
       "cs_pin_shift_verified": {
         "CS0": "Base8 On-Board U9.~CS (Layer 1, Ch 1-8)",
@@ -80,18 +67,13 @@
     "shared_buses_verified": 15
   },
   "jlcpcb_manufacturing_audit": {
-    "cheapBCI-Base": {
-      "gerber_zip_files": 14,
-      "bom_unique_lcsc": 36,
-      "assembled_parts": 72
-    },
     "cheapBCI-Base8": {
-      "gerber_zip_files": 14,
-      "bom_unique_lcsc": 41,
-      "assembled_parts": 115
+      "gerber_zip_files": 12,
+      "bom_unique_lcsc": 38,
+      "assembled_parts": 106
     },
     "cheapBCI-AFE8": {
-      "gerber_zip_files": 14,
+      "gerber_zip_files": 12,
       "bom_unique_lcsc": 14,
       "assembled_parts": 47
     }

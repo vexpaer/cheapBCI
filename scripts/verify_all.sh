@@ -5,7 +5,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
 echo "================================================================"
-echo " cheapBCI v1.0 — End-to-End Automated Verification Suite"
+echo " cheapBCI v1.1 — End-to-End Automated Verification Suite"
 echo "================================================================"
 
 echo ""
@@ -13,7 +13,7 @@ echo "[1/4] Running 5x ngspice Analog & Power SPICE Simulations..."
 python3 tests/hardware/run_spice_sims.py
 
 echo ""
-echo "[2/4] Running KiCad 7 Schematic-PCB Netlist, DRC, Datasheet, 8-Layer Stacking & JLCPCB Package Audit..."
+echo "[2/4] Running KiCad 10 Schematic-PCB Netlist, DRC, Datasheet, 8-Layer Stacking & JLCPCB Package Audit..."
 /usr/bin/python3 tests/hardware/verify_hardware.py
 
 echo ""
@@ -26,5 +26,5 @@ python3 tests/software/test_receiver.py
 
 echo ""
 echo "================================================================"
-echo " ALL cheapBCI v1.0 HARDWARE, SPICE, STACKING, FIRMWARE & HOST TESTS PASSED!"
+echo " ALL cheapBCI v1.1 HARDWARE, SPICE, STACKING, FIRMWARE & HOST TESTS PASSED!"
 echo "================================================================"

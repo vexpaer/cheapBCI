@@ -1633,7 +1633,7 @@
       )
       (pin passive line (at 12.70 -7.62 180) (length 2.54)
         (name "SHIELD" (effects (font (size 1.016 1.016))))
-        (number "S1" (effects (font (size 1.016 1.016))))
+        (number "SH" (effects (font (size 1.016 1.016))))
       )
     )
   )

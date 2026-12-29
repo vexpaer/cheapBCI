@@ -55,7 +55,7 @@ extern "C" {
 #define ADS_ID_TYPICAL_8CH  0x3E
 
 /* CONFIG1 (0x01): [7]=1, [6]=DAISY_EN(1=disabled), [5]=CLK_EN(0=ext 2.048MHz), [4:3]=10, [2:0]=DR */
-#define ADS_CONFIG1_BASE    0x90  /* DAISY_EN=1 (non-daisy parallel CS), CLK_EN=0 (external master osc) */
+#define ADS_CONFIG1_BASE    0xD0  /* DAISY_EN=1 (multiple readback), CLK_EN=0 (external master osc) */
 #define ADS_DR_250SPS       0x06
 #define ADS_DR_500SPS       0x05
 #define ADS_DR_1000SPS      0x04
@@ -71,7 +71,7 @@ extern "C" {
 
 /* LOFF (0x04): 6 nA AC lead-off at fDR/4 for continuous/on-demand impedance check */
 #define ADS_LOFF_OFF            0x00
-#define ADS_LOFF_AC_6NA         0x02  /* COMP_TH=95%, ILEAD_OFF=6 nA, FLEAD_OFF=10 (AC fDR/4) */
+#define ADS_LOFF_AC_6NA         0x03  /* COMP_TH=95%, ILEAD_OFF=6 nA, FLEAD_OFF=11 (AC fDR/4) */
 #define ADS_LOFF_DC_6NA         0x00  /* COMP_TH=95%, ILEAD_OFF=6 nA, DC */
 
 /* CHnSET (0x05..0x0C): [7]=PD, [6:4]=GAIN, [3]=SRB2, [2:0]=MUX */

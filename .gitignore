@@ -12,3 +12,6 @@ firmware/tests/build/
 *.kicad_sch-bak
 *.lck
 .DS_Store
+*.kicad_prl
+.codex/
+manufacturing/*/gerbers/

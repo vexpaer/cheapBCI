@@ -1,6 +1,6 @@
 /**
  * @file main.c
- * @brief cheapBCI v1.0 ESP32-S3-WROOM-1-N16R8 ESP-IDF v5.x Firmware.
+ * @brief cheapBCI v1.1 ESP32-S3-WROOM-1-N16R8 ESP-IDF v5.x Firmware.
  *
  * Dual-core architecture:
  *   - Core 1 (PRO/APP isolated): Layer-1 /DRDY ISR (GPIO10) -> 8 MHz FSPI Mode-1 DMA burst read
@@ -33,12 +33,14 @@ static const char *TAG = "cheapBCI";
 
 typedef struct {
     spi_device_handle_t spi;
+    spi_device_handle_t registers;
 } esp32_hal_ctx_t;
 
 static ads1299_stack_t s_stack;
 static esp32_hal_ctx_t s_hal_ctx;
 static adc_oneshot_unit_handle_t s_adc1;
 static SemaphoreHandle_t s_drdy_sem;
+static SemaphoreHandle_t s_stack_lock;
 static QueueHandle_t s_frame_q;
 static volatile bool s_openbci_mode = false;
 static volatile bool s_impedance_on = false;
@@ -78,7 +80,11 @@ static int hal_spi_transfer(void *ctx, const uint8_t *tx, uint8_t *rx, size_t le
     t.length = len * 8;
     t.tx_buffer = tx;
     t.rx_buffer = rx;
-    return (spi_device_polling_transmit(h->spi, &t) == ESP_OK) ? 0 : -1;
+    /* SBAS499C 9.5.3. RREG and WREG need four master clocks per byte.
+     * Both handles use the same manually asserted CS. RDATA stays at 8 MHz. */
+    const uint8_t opcode = tx[0] & 0xE0u;
+    bool reg = opcode == ADS_CMD_RREG || opcode == ADS_CMD_WREG;
+    return (spi_device_polling_transmit(reg ? h->registers : h->spi, &t) == ESP_OK) ? 0 : -1;
 }
 
 /* ---------------- Layer-1 /DRDY Falling-Edge ISR ---------------- */
@@ -97,14 +103,15 @@ static void acquisition_task(void *arg) {
     cheapbci_frame_t frame;
     while (1) {
         if (xSemaphoreTake(s_drdy_sem, pdMS_TO_TICKS(50)) == pdTRUE) {
-            if (!s_stack.streaming) continue;
             uint32_t ts = (uint32_t)(esp_timer_get_time() & 0xFFFFFFFFu);
-            if (ads1299_stack_read_frame(&s_stack, ts, s_vbat_mv, &frame) == 0) {
+            xSemaphoreTake(s_stack_lock, portMAX_DELAY);
+            if (s_stack.streaming && ads1299_stack_read_frame(&s_stack, ts, s_vbat_mv, &frame) == 0) {
                 if (s_impedance_on) {
                     frame.status_flags |= CHEAPBCI_FLAG_IMPEDANCE;
                 }
                 xQueueSend(s_frame_q, &frame, 0);
             }
+            xSemaphoreGive(s_stack_lock);
         }
     }
 }
@@ -170,7 +177,9 @@ static void transport_task(void *arg) {
         /* Non-blocking command poll over native USB-C */
         uint8_t cmd = 0;
         if (usb_serial_jtag_read_bytes(&cmd, 1, 0) == 1) {
+            xSemaphoreTake(s_stack_lock, portMAX_DELAY);
             handle_command(cmd);
+            xSemaphoreGive(s_stack_lock);
         }
 
         /* Periodic battery voltage read every 1 s (100k/100k divider -> VBAT = 2 * V_ADC) */
@@ -249,7 +258,12 @@ void app_main(void) {
     };
     ESP_ERROR_CHECK(spi_bus_add_device(SPI2_HOST, &devcfg, &s_hal_ctx.spi));
 
-    /* 5. Auto-detect 1..8 stacked cheapBCI-AFE8 boards and configure single-master RLD */
+    devcfg.clock_speed_hz = CHEAPBCI_REG_CLOCK_HZ;
+    ESP_ERROR_CHECK(spi_bus_add_device(SPI2_HOST, &devcfg, &s_hal_ctx.registers));
+    s_stack_lock = xSemaphoreCreateMutex();
+    ESP_ERROR_CHECK(s_stack_lock ? ESP_OK : ESP_ERR_NO_MEM);
+
+    /* 5. Discover U9 and up to seven AFE8 boards. */
     cheapbci_hal_t hal = {
         .ctx = &s_hal_ctx,
         .cs_set = hal_cs_set,
@@ -259,8 +273,8 @@ void app_main(void) {
         .spi_transfer = hal_spi_transfer,
     };
     int n_layers = ads1299_stack_init(&s_stack, &hal);
-    if (n_layers <= 0) {
-        ESP_LOGE(TAG, "No cheapBCI-AFE8 layers detected (rc=%d)! Check stacking connectors.", n_layers);
+    if (n_layers <= 0 || !s_stack.layer_present[0]) {
+        ESP_LOGE(TAG, "Base8 U9 missing (rc=%d). Check SPI and power.", n_layers);
         return;
     }
     ESP_LOGI(TAG, "Detected %d cheapBCI-AFE8 layer(s) = %d EEG channels!", n_layers, n_layers * 8);

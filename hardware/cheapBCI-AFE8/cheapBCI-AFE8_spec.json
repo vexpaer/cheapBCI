@@ -1,7 +1,7 @@
 {
   "project": "cheapBCI-AFE8",
-  "title": "cheapBCI-AFE8: Stackable 8-Ch ADS1299 AFE (1..8 Layers)",
-  "rev": "1.0",
+  "title": "cheapBCI-AFE8: Stackable 8-Ch ADS1299 AFE (1..7 above Base8)",
+  "rev": "1.1",
   "components": {
     "J1": {
       "ref": "J1",
@@ -410,8 +410,8 @@
     },
     "H1": {
       "ref": "H1",
-      "value": "M2.5_NPTH",
-      "footprint": "MountingHole:MountingHole_2.7mm_M2.5",
+      "value": "M2_NPTH",
+      "footprint": "MountingHole:MountingHole_2.2mm_M2",
       "lcsc": "",
       "sym_name": "MountingHole",
       "in_bom": false,
@@ -419,8 +419,8 @@
     },
     "H2": {
       "ref": "H2",
-      "value": "M2.5_NPTH",
-      "footprint": "MountingHole:MountingHole_2.7mm_M2.5",
+      "value": "M2_NPTH",
+      "footprint": "MountingHole:MountingHole_2.2mm_M2",
       "lcsc": "",
       "sym_name": "MountingHole",
       "in_bom": false,
@@ -428,8 +428,8 @@
     },
     "H3": {
       "ref": "H3",
-      "value": "M2.5_NPTH",
-      "footprint": "MountingHole:MountingHole_2.7mm_M2.5",
+      "value": "M2_NPTH",
+      "footprint": "MountingHole:MountingHole_2.2mm_M2",
       "lcsc": "",
       "sym_name": "MountingHole",
       "in_bom": false,
@@ -437,8 +437,8 @@
     },
     "H4": {
       "ref": "H4",
-      "value": "M2.5_NPTH",
-      "footprint": "MountingHole:MountingHole_2.7mm_M2.5",
+      "value": "M2_NPTH",
+      "footprint": "MountingHole:MountingHole_2.2mm_M2",
       "lcsc": "",
       "sym_name": "MountingHole",
       "in_bom": false,

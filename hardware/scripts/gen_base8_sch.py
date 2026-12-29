@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
 """
-Generate KiCad 7 schematic (`cheapBCI-Base8.kicad_sch`) + `.kicad_pro` + `sym-lib-table`
+Generate KiCad schematic (`cheapBCI-Base8.kicad_sch`) + `.kicad_pro` + `sym-lib-table`
 + `_spec.json` for `cheapBCI-Base8` (Option B: Standalone 0-stack 8-channel single board
 with integrated Layer-1 ADS1299, expandable up to 64 channels by stacking 0..7 identical
-`cheapBCI-AFE8` boards on top with ZERO firmware or AFE8 hardware changes!).
+`cheapBCI-AFE8` boards on top).
 
-Key electrical architecture (100% compatible with cheapBCI-AFE8 & existing ESP32-S3 firmware):
+Key electrical architecture:
   - On-board ADS1299 (`U9`) = Layer 1 (Ch 1..8): wired to `CS0` (GPIO4) and `DRDY_L1` (GPIO10).
   - Top Digital Stacking Socket `J4` (2x10):
       - Pin 12 (DRDY) = NC (isolated so stacked AFE8 Layers 2..8 never contend with on-board U9!)
       - Pins 13..19 = `CS1..CS7` (shifted -1 so first stacked AFE8 becomes Layer 2 = Ch 9..16!)
       - Pin 20 = `CS_TERM_HIGH` (10k pull-up to 3V3_DIG for safe overflow termination)
   - Top Analog Stacking Socket `J3` (2x6): shares AVDD_5V, AGND, REF_BUS, BIAS_INV/OUT/DRV, SHD_DRV.
-  - All components Top-side (`F.Cu`) ONLY -> eligible for JLCPCB Economic 1-sided PCBA!
+  - All components placed on top. J5 is a through-hole part.
 """
 from pathlib import Path
 from kicad_builder import SchematicBuilder
@@ -23,8 +23,8 @@ OUT_DIR = Path(__file__).resolve().parent.parent / "cheapBCI-Base8"
 def build_base8_schematic():
     sb = SchematicBuilder(
         project_name="cheapBCI-Base8",
-        title="cheapBCI-Base8 v1.0 — Standalone 8ch ESP32-S3 + ADS1299 Baseboard (0..7x AFE8 -> 64ch)",
-        rev="1.0",
+        title="cheapBCI-Base8 v1.1 — Standalone 8ch ESP32-S3 + ADS1299 Baseboard (0..7x AFE8 -> 64ch)",
+        rev="1.1",
         paper="A1",
     )
 
@@ -34,10 +34,10 @@ def build_base8_schematic():
     sb.add_section_box(455, 16, 650, 275, "3. ESP32-S3-WROOM-1-N16R8, Controls & LEDs")
     sb.add_section_box(660, 16, 828, 275, "4. Master 2.048MHz Osc, SN74LVC244 Buffer & Shifted DIG_TOP (CS1..CS7)")
     sb.add_section_box(12, 286, 445, 560, "5. On-Board Layer-1 ADS1299IPAG (Ch 1-8, CS0, DRDY_L1) & EMI Filters")
-    sb.add_section_box(455, 286, 828, 560, "6. Shared RLD Feedback, OPA333 Shield Driver, ANA_TOP & Mechanical")
+    sb.add_section_box(455, 286, 828, 560, "6. Shared RLD Feedback, Optional OPA333 shield, ANA_TOP & Mechanical")
 
     # Power flags for KiCad ERC completeness
-    for idx, net in enumerate(["VBUS_5V", "VBAT", "V_SYS", "V_BOOST_5V5", "3V3_DIG", "AVDD_5V", "DGND", "AGND"]):
+    for idx, net in enumerate(["VBUS_5V", "V_SYS", "V_BOOST_5V5", "V_LDO5_IN", "DGND", "AGND"]):
         sb.add_power_flag(net, 470 + idx * 24.0, 540)
 
     # ==================================================================
@@ -56,7 +56,7 @@ def build_base8_schematic():
     sb.connect_net(j1, "B7", "USB_DN_RAW", stub=3.81)
     sb.connect_nc(j1, "A8")
     sb.connect_nc(j1, "B8")
-    sb.connect_power_bus(j1, ["A1", "B12", "B1", "A12", "S1"], "DGND", bus_offset=5.08)
+    sb.connect_power_bus(j1, ["A1", "B12", "B1", "A12", "SH"], "DGND", bus_offset=5.08)
 
     r1 = sb.add_component("R", "R1", "5.1k", 94, 48, rot=90,
                           footprint="Resistor_SMD:R_0402_1005Metric", lcsc="C25905")
@@ -84,6 +84,7 @@ def build_base8_schematic():
 
     j2 = sb.add_component("JST_PH_2P", "J2", "LIPO_1S_3V7", 40, 146,
                           footprint="Connector_JST:JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal", lcsc="C295747")
+    sb.connect_nc(j2, "MP")
     sb.connect_net(j2, "1", "VBAT", stub=3.81)
     sb.connect_net(j2, "2", "DGND", stub=3.81)
 
@@ -94,8 +95,8 @@ def build_base8_schematic():
     sb.connect_net(u2, "3", "DGND", stub=3.81)
     sb.connect_net(u2, "4", "VBUS_5V", stub=3.81)
     sb.connect_net(u2, "5", "VBAT", stub=3.81)
-    sb.connect_net(u2, "6", "LED_FULL_K", stub=3.81)
-    sb.connect_net(u2, "7", "LED_CHG_K", stub=3.81)
+    sb.connect_nc(u2, "6")
+    sb.connect_nc(u2, "7")
     sb.connect_net(u2, "8", "VBUS_5V", stub=3.81)
     sb.connect_net(u2, "9", "DGND", stub=3.81)
 
@@ -129,24 +130,6 @@ def build_base8_schematic():
                           footprint="Resistor_SMD:R_0402_1005Metric", lcsc="C25741")
     sb.connect_net(r6, "1", "VBUS_5V", stub=2.54)
     sb.connect_net(r6, "2", "DGND", stub=2.54)
-
-    r4 = sb.add_component("R", "R4", "1k", 44, 232,
-                          footprint="Resistor_SMD:R_0402_1005Metric", lcsc="C11702")
-    sb.connect_net(r4, "1", "VBUS_5V", stub=2.54)
-    sb.connect_net(r4, "2", "LED_CHG_A", stub=2.54)
-    d3 = sb.add_component("LED", "D3", "LED_RED_CHG", 80, 232,
-                          footprint="LED_SMD:LED_0603_1608Metric", lcsc="C2286")
-    sb.connect_net(d3, "2", "LED_CHG_A", stub=2.54)
-    sb.connect_net(d3, "1", "LED_CHG_K", stub=2.54)
-
-    r5 = sb.add_component("R", "R5", "1k", 122, 232,
-                          footprint="Resistor_SMD:R_0402_1005Metric", lcsc="C11702")
-    sb.connect_net(r5, "1", "VBUS_5V", stub=2.54)
-    sb.connect_net(r5, "2", "LED_FULL_A", stub=2.54)
-    d4 = sb.add_component("LED", "D4", "LED_GRN_FULL", 158, 232,
-                          footprint="LED_SMD:LED_0603_1608Metric", lcsc="C72043")
-    sb.connect_net(d4, "2", "LED_FULL_A", stub=2.54)
-    sb.connect_net(d4, "1", "LED_FULL_K", stub=2.54)
 
     # Battery Voltage Divider -> ESP32-S3 GPIO1 (ADC1_CH0)
     r7 = sb.add_component("R", "R7", "100k", 48, 260,
@@ -285,11 +268,12 @@ def build_base8_schematic():
     sb.connect_net(u8, "22", "ESP_START", stub=3.81)
     sb.connect_net(u8, "23", "ESP_RESET_N", stub=3.81)
     sb.connect_nc(u8, "24")
-    sb.connect_net(u8, "25", "LED_STAT_DRV", stub=3.81)
+    sb.connect_nc(u8, "25")
     sb.connect_nc(u8, "26")  # IO45 strapping NC
     sb.connect_net(u8, "27", "ESP_BOOT", stub=3.81)
-    for p in ["28", "29", "30", "31", "32", "33", "34", "35", "36", "37", "38"]:
+    for p in ["28", "29", "30", "31", "32", "33", "34", "35", "36", "37"]:
         sb.connect_nc(u8, p)  # PSRAM GPIO35-37 & unused pins strictly NC!
+    sb.connect_net(u8, "38", "LED_STAT_DRV", stub=3.81)
     sb.connect_net(u8, "39", "VBAT_ADC", stub=3.81)
     sb.connect_power_bus(u8, ["1", "40", "41"], "DGND", bus_offset=6.35)
 
@@ -321,14 +305,6 @@ def build_base8_schematic():
     sb.connect_net(sw3, "1", "ESP_BOOT", stub=2.54)
     sb.connect_net(sw3, "2", "DGND", stub=2.54)
 
-    r23 = sb.add_component("R", "R23", "1k", 482, 248,
-                           footprint="Resistor_SMD:R_0402_1005Metric", lcsc="C11702")
-    sb.connect_net(r23, "1", "3V3_DIG", stub=2.54)
-    sb.connect_net(r23, "2", "LED_PWR_A", stub=2.54)
-    d5 = sb.add_component("LED", "D5", "LED_GRN_PWR", 518, 248,
-                          footprint="LED_SMD:LED_0603_1608Metric", lcsc="C72043")
-    sb.connect_net(d5, "2", "LED_PWR_A", stub=2.54)
-    sb.connect_net(d5, "1", "DGND", stub=2.54)
 
     r24 = sb.add_component("R", "R24", "1k", 566, 248,
                            footprint="Resistor_SMD:R_0402_1005Metric", lcsc="C11702")
@@ -533,7 +509,7 @@ def build_base8_schematic():
         sb.connect_net(c, "2", n2, stub=2.54)
 
     # ==================================================================
-    # 6. Shared RLD Feedback, OPA333 Shield Driver, ANA_TOP & Mechanical
+    # 6. Shared RLD Feedback, Optional OPA333 shield, ANA_TOP & Mechanical
     # ==================================================================
     r13 = sb.add_component("R", "R13", "1M", 500, 336,
                            footprint="Resistor_SMD:R_0402_1005Metric", lcsc="C26087")
@@ -583,10 +559,11 @@ def build_base8_schematic():
 
     for idx in range(1, 5):
         sb.add_component(
-            "MountingHole", f"H{idx}", "M2.5_NPTH", 680 + idx * 24.0, 496,
-            footprint="MountingHole:MountingHole_2.7mm_M2.5", lcsc="", in_bom=False, on_board=True,
+            "MountingHole", f"H{idx}", "M2_NPTH", 680 + idx * 24.0, 496,
+            footprint="MountingHole:MountingHole_2.2mm_M2", lcsc="", in_bom=False, on_board=True,
         )
 
+    sb.dnp.update({"U6", "R15", "C18"})
     sb.write_project(OUT_DIR)
 
 
