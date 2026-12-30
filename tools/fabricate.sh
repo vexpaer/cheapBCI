@@ -14,3 +14,11 @@ kicad-cli pcb export gerbers --use-drill-file-origin --check-zones -l F.Cu,In1.C
 kicad-cli pcb export drill --drill-origin plot --excellon-separate-th -o "$dir/" "$b"
 /usr/bin/python3 tools/audit.py
 python tools/assembly.py "$dir"
+/usr/bin/python3 tools/footprints.py
+python - <<'PY'
+from zipfile import ZipFile,ZIP_DEFLATED
+with ZipFile('manufacturing/Gerber.zip') as z,ZipFile('manufacturing/Stencil-top.zip','w',ZIP_DEFLATED) as out:
+    for f in z.namelist():
+        if f.endswith(('.gtp','.gm1')):out.writestr(f,z.read(f))
+    assert len(out.namelist())==2
+PY

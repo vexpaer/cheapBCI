@@ -69,6 +69,7 @@ bool route(int start,bool power){
    int q=j==8?(p<N?p+N:p-N):p+d[j];int x=xof(q),y=yof(q);
    if(min({x,y,W-x,H-y})<max(8.,tr*.5+5.1)||ban[q]||seen[q]==stamp)continue;
    if(j==8&&novia[p%N])continue;
+   if(nameOf=="SCLK"&&(x<227||y>234||y<100||x>346))continue;
    if(x<224 && y>=92 && y<=303 && (nameOf=="SCLK"||nameOf=="CLK"||nameOf=="FCLK"||nameOf=="MISO"||nameOf=="MOSI"||nameOf=="PTX"||nameOf=="PR_IN"||nameOf=="ST_IN"||nameOf=="START"||nameOf=="CTX"||nameOf=="CR_IN"))continue;
    int nc=c+(j==8?435:(j>=4?14:10))+(dir>=0&&dir!=j&&dir!=8&&j!=8?33:0);
    if(j!=8&&q>=N) nc+=2;
@@ -186,7 +187,7 @@ int main(int argc,char**argv){
  go("AV5",.22);fix("V33",.18,{{358,372},{362,372},{368,378},{387,378},{390,375},{390,347}});
  go("V33",.28,true);
  vector<string> order={"GP2","GP3","GP1","GP4","GND","V33","AV5","DRDY_N","RESET_N","MISO","SCLK","ROOT","MOSI","CLK","START","CS_N","FCLK","FSTART","PTX","PRX","CTX","CRX","CHILD_N","PR_IN","CR_IN","CLK_IN","ST_IN","KEY_N","BOOT","EN","REFEN"};
- int seed=argc>1?atoi(argv[1]):16;
+ int seed=argc>1?atoi(argv[1]):58;
  if(seed){
    mt19937 rng(seed);
    shuffle(order.begin()+7,order.begin()+16,rng);

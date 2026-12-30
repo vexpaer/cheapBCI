@@ -65,20 +65,58 @@ def make(fp):
         h=2 if fp=='M4020' else 3
         box(0,0,.07,4.1,4.1,h-.07,gray,.37)
         for s in [-1,1]:box(s*1.2,0,0,1,3.6,.08,silver)
+    elif fp in ('Up','Down'):
+        socket=fp=='Up'
+        if socket:
+            box(0,0,0,15.24,5.08,7.85,'242733',.16)
+            for i in range(7):box((i-3)*2.54,0,7.85,.51 if i in (0,6) else 1.02,5.08,.65,dark)
+            for j in [-1,0,1]:box(0,j*2.28,7.85,15.24,.52 if j else 1.02,.65,dark)
+        else:
+            box(0,0,-4.1,15.24,5.08,2.5,'292c32',.22)
+        for i in range(12):
+            x=6.35-2.54*(i//2);y=1.27 if i%2==0 else -1.27
+            if i==11:
+                if socket:box(x,y,7.86,1.52,1.52,.64,'cf6d33')
+                continue
+            if socket:
+                box(x,y,-3,.64,.64,3,silver)
+                box(x,y,7.87,1.1,1.1,.075,pin)
+                box(x,y,7.95,.78,.78,.05,'16181c')
+            else:
+                box(x,y,-10.1,.64,.64,6,pin,.065)
+                box(x,y,-1.6,.64,.64,3,silver)
+    elif fp=='USB':
+        for z in [.03,3.05]:box(0,0,z,8.94,7.3,.16,silver,.32)
+        for s in (-1,1):
+            box(s*4.37,0,.19,.19,6.87,2.86,silver)
+            for y in (-3.13,1.05):box(s*4.32,y,-1.92,.26,1,2.1,silver)
+        box(0,-2.48,.19,8.52,2.25,2.86,dark)
+        box(0,.68,1.31,6.64,4.12,.57,dark,.22)
+        for i in range(12):
+            x=(i-5.5)*.5
+            box(x,1.1,1.89,.22,2.4,.035,pin)
+            box(x,-3.94,.025,.22,1,.19,silver)
+    elif fp=='DCU':
+        box(0,0,.08,2.02,2.02,.8,dark,.11)
+        disc(-.66,-.66,.88,.14,.02,'aaaaaa')
+        for s in (-1,1):
+            for i in range(4):
+                box(1.32*s,(i-1.5)*.5,.03,.62,.22,.16,silver)
+                box(1.08*s,(i-1.5)*.5,.1,.19,.22,.39,silver)
     else:
-        ph=fp=='PH2';n=2 if ph else int(fp[2:])
-        x=1 if ph else 0;w=6 if ph else n+2;h=4.8 if ph else 2.9
-        y=2.45 if ph else .45;d=7.7 if ph else 4.35
+        ph=fp=='PH4';n=4 if ph else int(fp[2:])
+        x=3 if ph else 0;w=9.9 if ph else n+2;h=4.8 if ph else 2.9
+        y=2.45 if ph else 0;d=7.7 if ph else 4.35
         for z in [.03,h-.34]:box(x,y,z,w,d,.33,white)
         for s in [-1,1]:
             box(x+s*(w/2-.25),y,.35,.5,d,h-.69,white)
-            if not ph:box(x+s*(w/2-.23),1.83,.02,1.06,1.5,.18,silver)
+            if not ph:box(x+s*(w/2-.23),1.38,.02,1.06,1.5,.18,silver)
         box(x,y-d*.37,.35,w-.98,.26*d,h-.69,white)
         for i in range(n):
             a=x+(i-(n-1)/2)*(2 if ph else 1)
             box(a,y+.18,h/2,.45 if ph else .22,d*.73,.24,pin)
             if ph:box(a,0,-1.98,.48,.48,4.45,silver)
-            else:box(a,-1.78,.02,.38,1.63,.24,silver)
+            else:box(a,-2.23,.02,.38,1.63,.24,silver)
 if __name__=='__main__':
     for fp in sorted({v['fp'] for v in parts.values() if v['code']}):
         out=['#VRML V2.0 utf8'];make(fp)
