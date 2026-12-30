@@ -11,7 +11,7 @@ def get(code):
     if not data or data.get('componentCode') != code:
         raise ValueError('catalog code not returned')
     return {k:v for k,v in data.items() if any(s in k.lower() for s in
-            ('code','model','componentname','stock','price','brand','library','package','status','assembly','type','solder','mount','jlc','componentstandard','encapsulation','componentproduct'))}
+            ('code','model','componentname','stock','price','brand','library','package','status','assembly','type','solder','mount','jlc','componentstandard','encapsulation','componentproduct','componentSpecification'.lower(),'componentattribute','componentstandard','componentencap','componentfoot','componentpack','componentdescription'))}
 
 if __name__ == "__main__":
     out = Path("stock.json")
@@ -19,7 +19,7 @@ if __name__ == "__main__":
     for code in sorted(set(re.findall(r'\bC\d{3,}\b',Path(sys.argv[1]).read_text()))):
         try:
             record = get(code)
-            print(code,record.get("componentModelEn"),record.get("stockCount"),str(record.get('componentPrices'))[:150],flush=True)
+            print(code,record.get("componentModelEn"),record.get("stockCount"),str(record.get('prices'))[:150],flush=True)
         except Exception as e:
             record = {"error":str(e)}
             print(code,record,flush=True)
