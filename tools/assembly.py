@@ -1,0 +1,157 @@
+"""Generate procurement tables from the snapshot and parse actual CAM geometry."""
+import collections, csv, io, json, math, shutil, sys, warnings, zipfile
+from pathlib import Path
+import gerbonara as gn
+from layout import parts, W, H
+from reportlab.pdfgen.canvas import Canvas
+from reportlab.lib.colors import HexColor as hexcolor
+from subprocess import run
+
+dest=Path('manufacturing')
+db=json.loads(Path('validation/catalog.json').read_text())
+evidence=json.loads(Path('.cache/audit.json').read_text())
+data=db['parts']
+groups=collections.defaultdict(list)
+for r,d in parts.items():
+    if d['code']:groups[d['code']].append(r)
+assert groups.keys()==data.keys()
+offset={'U1':270,'U3':270,'U5':270,'U6':180}
+names={'TQFP64':'TQFP-64_10x10_P0.5','MINI':'ESP32-S3-MINI-1U','SOT6':'SOT-23-6',
+       'VSON':'VSON-10-EP_3x3','SOT5':'SOT-23-5','PH2':'JST-PH-2_RA','SH10':'JST-SH-10_RA','SH12':'JST-SH-12_RA',
+       'M4020':'WE-MAPI-4020','M4030':'WE-MAPI-4030'}
+bom=[['Comment','Designator','Footprint','LCSC Part #']]
+manual=bom.copy()
+cpl=[['Designator','Mid X','Mid Y','Layer','Rotation']]
+cost=[['Code','Brand','MPN','Value','Footprint','Catalog package','Assembly','Library','References','Qty','Stock at '+db['utc'],'Unit USD','One node USD','Two nodes USD','Eight nodes USD','URL']]
+def price(code,q):
+    v=data[code]
+    for x in v['prices']:
+        if x['startNumber']<=q and (x['endNumber']<0 or x['endNumber']>=q):
+            return q*x['productPrice']
+    raise ValueError((code,q))
+for code,refs in groups.items():
+    refs.sort(key=lambda s:int(s[1:]))
+    v=data[code];d=parts[refs[0]];qty=len(refs)
+    assert all(parts[r]['fp']==d['fp'] and parts[r]['value']==d['value'] for r in refs)
+    assert v['stockCount']>=8*qty and v['componentStatus']=='yes',code
+    fp=names.get(d['fp'],d['fp']);mpn=v['componentModelEn']
+    if refs==['J4']:
+        assert v['assemblyMode']=='manualWeld'
+        table=manual
+    else:
+        assert v['assemblyMode']=='smtWeld'
+        table=bom
+        for r in refs:
+            rec=parts[r]
+            cpl.append([r,"%.4fmm"%rec['x'],"%.4fmm"%(H-rec['y']),'Top',(rec['angle']+offset.get(r,0))%360])
+    table.append([mpn,','.join(refs),fp,code])
+    cost.append([code,v['componentBrandEn'],mpn,d['value'],fp,v['componentSpecificationEn'],v['assemblyMode'],v['componentLibraryType'],','.join(refs),qty,v['stockCount'],v['initialPrice'],*['%.4f'%price(code,n*qty) for n in [1,2,8]],'https://jlcpcb.com/partdetail/'+code])
+for filename,rows in [('BOM',bom),('Manual',manual),('CPL',cpl),('Cost',cost)]:
+    with (dest/(filename+'.csv')).open('w',encoding='utf-8-sig',newline='') as f:
+        csv.writer(f).writerows(rows)
+def reread(name):
+    with (dest/(name+'.csv')).open(encoding='utf-8-sig') as f:return list(csv.DictReader(f))
+a=[r for row in reread('BOM') for r in row['Designator'].split(',')]
+b=[row['Designator'] for row in reread('CPL')]
+assert sorted(a)==sorted(b)==evidence['refs'] and len(set(a))==75
+for row in reread('CPL'):
+    r=row['Designator'];d=parts[r]
+    assert abs(float(row['Mid X'][:-2])-d['x'])<1e-5 and abs(float(row['Mid Y'][:-2])+d['y']-H)<1e-5
+    assert (float(row['Rotation'])-offset.get(r,0)-d['angle'])%360==0
+for row in reread('BOM')+reread('Manual'):
+    for r in row['Designator'].split(','):
+        assert parts[r]['code']==row['LCSC Part #'] and data[parts[r]['code']]['componentModelEn']==row['Comment']
+
+plots=Path(sys.argv[1]);files=sorted(plots.iterdir())
+assert len(files)==13 and {p.suffix for p in files}==set('.gbrjob .drl .gtl .gbl .g1 .g2 .gbs .gts .gto .gbo .gtp .gm1'.split())
+logs=['Catalog snapshot UTC '+db['utc'],'BOM / CPL / top paste / schematic = 75 SMT references, no DNP, manual J4 excluded.',f'{len(groups)} in-stock part numbers. Standalone component subtotals in USD without wastage or fees.']
+for n in [1,2,8]:
+    total=sum(price(code,n*len(refs)) for code,refs in groups.items())
+    logs.append(f'{n} nodes   {total:.4f} USD   {total/n:.4f} per board   SMT only {total-price("C173752",n):.4f}')
+holes=[]
+with zipfile.ZipFile(dest/'Gerber.zip','w',compression=zipfile.ZIP_DEFLATED) as z:
+    for file in files:
+        if file.suffix=='.gbrjob':
+            assert len(json.loads(file.read_text())['FilesAttributes'])==10
+        elif file.suffix=='.drl':
+            with warnings.catch_warnings(record=True) as ws:
+                x=gn.ExcellonFile.open(file)
+            for w in ws:
+                logs.append('Gerbonara parser note '+file.name+' '+str(w.message).split(': ',1)[-1])
+                assert 'G90 header statement found after end of header' in str(w.message)
+            assert len(x.objects)==(3 if 'NPTH' in file.name else 128)
+            holes+=[(o.x,o.y,o.tool.diameter) for o in x.objects]
+            shutil.copyfile(file,dest/file.name)
+        else:
+            x=gn.GerberFile.open(file)
+            assert x.objects and file.read_text().strip().endswith('M02*')
+            if file.suffix=='.gtp':
+                paste=collections.Counter((o.attrs['.C'][0],round(o.x,5),round(o.y,5)) for o in x.objects)
+                assert paste==collections.Counter(tuple(p) for p in evidence['paste'])
+                assert {k[0] for k in paste}==set(a)
+            if file.suffix=='.gm1':
+                assert len(x.objects)==4
+                assert {(o.x1,o.y1) for o in x.objects}=={(0,0),(W,0),(W,H),(0,H)}
+            logs.append(file.name+'    objects '+str(len(x.objects)))
+        z.write(file,file.name)
+def drills(s):return sorted(tuple(round(i,4) for i in row) for row in s)
+assert drills(holes)==drills(evidence['holes'])
+logs+=['All 131 drill centers and diameters agree with PCB. M48, metric decimal, G90 absolute.','All 341 top paste flash centers and references agree with the PCB. No bottom paste.','CAM origin (0,0) is bottom left. Edge center lines give 46 x 42 mm.','No vendor order, proprietary DFM, RF test, or physical inspection performed.']
+Path('validation/production.txt').write_text('\n'.join(logs)+'\n')
+print('\n'.join(logs[:7]))
+
+# Draw pin markers at the PCB pad positions, not inferred from CPL angles.
+pdf=Canvas(str(dest/'Assembly.pdf'),pagesize=(1220,880))
+navy='#163249';teal='#007971';red='#c43f21';muted='#496373'
+sizes={'R0603':(2.48,1.02),'C0603':(2.48,1.04),'C0805':(3.13,1.46),'C1210':(4.05,2.58),'TQFP64':(10,10),'MINI':(15.4,15.4),'M4020':(4.1,4.1),'M4030':(4.1,4.1),'SOT5':(1.7,3),'SOT6':(1.7,3),'VSON':(3,3),'SMA':(4.5,2.7),'SH10':(12,4.3),'SH12':(14,4.3),'PH2':(6,7.6),'Probe':(1,1),'Fid':(1,1),'Mount':(2.2,2.2)}
+S=17;origin=(35,81)
+def label(x,y,text,size=11,col=navy,bold=False,center=False):
+    pdf.setFont('Helvetica-Bold' if bold else 'Helvetica',size);pdf.setFillColor(hexcolor(col))
+    (pdf.drawCentredString if center else pdf.drawString)(x,y,text)
+def xy(x,y):return origin[0]+x*S,origin[1]+(H-y)*S
+for page in [1,2]:
+    label(35,836,'cheapBCI    /    2.0',21,teal,True)
+    label(270,836,'TOP ASSEMBLY' if page==1 else 'PIN 1   /   POLARITY',21,navy,True)
+    label(840,837,'BENCH PROTOTYPE     /     46 x 42 mm     /     0'+str(page),13,muted,True)
+    pdf.setStrokeColor(hexcolor(navy));pdf.setLineWidth(1.3);pdf.setFillColor(hexcolor('#f3f6f7'))
+    pdf.rect(*origin,W*S,H*S,fill=1)
+    for r,d in parts.items():
+        special=r[0] in 'UJD'
+        fp=d['fp'];w,h=sizes[fp];x=d['x'];y=d['y']
+        if fp=='PH2':x+=2.45;y-=1
+        if fp=='SH10':x-=.45
+        if fp=='SH12':y+=.45
+        x,y=xy(x,y)
+        fill='#e2eeed' if r[0] in 'CL' else '#ffffff'
+        if special:fill='#c8e9e5' if r!='J4' else '#ffe2bb'
+        if not special and page==2:fill='#e8edf0'
+        pdf.saveState();pdf.translate(x,y);pdf.rotate(d['angle'])
+        pdf.setFillColor(hexcolor(fill));pdf.setStrokeColor(hexcolor(teal if special else '#93a9b4'));pdf.setLineWidth(.8)
+        if fp in ['Mount','Probe','Fid']:pdf.circle(0,0,w*S/2,fill=1)
+        else:pdf.roundRect(-w*S/2,-h*S/2,w*S,h*S,2.8,fill=1)
+        if page==1 or special:
+            if fp in ['TQFP64','MINI','SH12','SH10','PH2']:
+                label(0,2,r,17,navy,True,True)
+                label(0,-15,d['value'],10,muted,False,True)
+            else:label(0,-3,r,7 if fp in ['Probe','Fid'] else 10,navy,True,True)
+        pdf.restoreState()
+        if special:
+            px,py=xy(*evidence['pad1'][r]);pdf.setFillColor(hexcolor(red));pdf.circle(px,py,4.4 if page==1 else 6.8,fill=1,stroke=0)
+            if page==2:label(px,py-2.7,'K' if r=='D1' else '+' if r=='J4' else '1',8,'#ffffff',True,True)
+    if page==1:
+        label(844,770,'Placement key',18,teal,True)
+        groups2=[('INPUT  /  J1','Pins 1-8   CH8 to CH1','9   REF      10   BIAS'),('LINK  /  J2, J3','J2   UP     J3   DOWN','Straight through   1:1   SH-12'),('POWER  /  J4','Manual assembly   PH-2','Pin 1   VBAT    /    Pin 2   GND'),('BENCH  /  TP1-5','TXD   RXD   GND   IO0   EN','3.3 V logic only. No VBUS.'),('MECHANICAL','Three M2 mounts, 10 mm spacers','11.6 mm board pitch'),('RF  /  U2','S3-MINI-1U-N8, external antenna','Only the root starts its radio.')]
+        for i,(h,l1,l2) in enumerate(groups2):
+            y=716-103*i;label(844,y,h,13,navy,True);label(844,y-24,l1,13,muted);label(844,y-44,l2,13,muted)
+    else:
+        label(844,770,'Assembly library rotation',17,teal,True)
+        label(844,740,'Ref          LCSC                    PCB       + trim       CPL',12,muted,True)
+        for i,r in enumerate(['U1','U2','U3','U4','U5','U6','J1','J2','J3','D1']):
+            d=parts[r];ang=d['angle'];s=offset.get(r,0);y=709-35*i
+            for x,v in zip([844,896,1007,1071,1131],[r,d['code'],ang,s,(ang+s)%360]):label(x,y,str(v),13,navy,True)
+        for i,t in enumerate(['Dots indicate pad 1, K or battery +.','CPL uses counterclockwise degrees.','Do not apply the offset twice.','Compare uploaded JLC preview to this sheet.','J4 is hand soldered. Check the harness','polarity with a meter before mating.','U2 requires the module footprint,','not the generic QFN catalog description.']):
+            label(844,329-25*i,t,12,red if i in (3,6) else muted)
+    label(35,39,'F.Cu    /    LOOKING DOWN ON COMPONENTS       +       PLACEMENT MAP, NOT TO SCALE       +       RED DOT = PIN 1 OR CATHODE',11,muted,True)
+    pdf.showPage()
+pdf.save()
+run(['pdftoppm','-singlefile','-scale-to','1650','-png',str(dest/'Assembly.pdf'),'docs/img/assembly'],check=True)

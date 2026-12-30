@@ -1,0 +1,81 @@
+"""Cross-check electrical, placement and drilling data against independent KiCad outputs."""
+from pathlib import Path
+import csv, json, math, xml.etree.ElementTree as ET
+import pcbnew as p
+from schematic import parts, netname, W, H
+def mm(v):
+    return round(p.ToMM(v),5)
+def xy(v):
+    return mm(v.x),mm(v.y)
+b=p.LoadBoard(str(Path('hardware/cheapBCI.kicad_pcb').resolve()))
+sch=ET.parse('.cache/sch.xml')
+schrefs={c.get('ref'):c for c in sch.findall('components/comp')}
+pcbs={f.GetReference():f for f in b.GetFootprints()}
+assert len(pcbs)==len(b.GetFootprints())==len(schrefs)==len(parts)
+assert set(pcbs)==set(schrefs)==set(parts)
+assert b.GetCopperLayerCount()==4 and xy(b.GetDesignSettings().GetAuxOrigin())==(0,H)
+nodes={(o.get('ref'),o.get('pin')):n.get('name').lstrip('/') for n in sch.findall('nets/net') for o in n}
+pads=[];holes=[];vias=[];pins={};pad1={};smd=[];paste=[]
+pos={v['Ref']:v for v in csv.DictReader(open('.cache/pos.csv'))}
+for r,f in pcbs.items():
+    d=parts[r];c=schrefs[r];a=d['angle']
+    assert f.GetValue()==c.findtext('value')==d['value'],r
+    assert f.GetFPID().GetLibItemName()==d['fp'] and c.findtext('footprint')=='CB:'+d['fp'],r
+    assert (f.GetField('LCSC').GetText() if f.GetField('LCSC') else '')==(c.findtext('fields/field[@name="LCSC"]') or '')==d['code'],r
+    assert xy(f.GetPosition())==(round(d['x'],5),round(d['y'],5)) and f.GetOrientationDegrees()==a and f.GetLayer()==p.F_Cu,r
+    if d['code']:
+        v=pos[r]
+        assert v['Val']==d['value'] and v['Package']==d['fp'] and v['Side']=='top'
+        assert abs(float(v['PosX'])-d['x'])<1e-5 and abs(float(v['PosY'])+d['y']-H)<1e-5 and float(v['Rot'])==a
+        if r!='J4':smd.append(r)
+    for pad in f.Pads():
+        num=pad.GetNumber();x,y=xy(pad.GetPosition());bb=pad.GetBoundingBox();dx,dy=xy(bb.GetSize())
+        if pad.GetDrillSize().x:holes.append([x,H-y,mm(pad.GetDrillSize().x)])
+        if pad.IsOnLayer(p.F_Cu):pads.append((x,y,dx,dy,r))
+        assert not pad.IsOnLayer(p.B_Paste)
+        if pad.IsOnLayer(p.F_Paste):paste.append([r,x,round(H-y,5)])
+        if not num:continue
+        net=pad.GetNetname().lstrip('/');i=int(num)
+        assert net==nodes[r,num]==netname(r,i,d['nets'][i-1]),(r,num,net)
+        pins[r,num]=net
+        if num=='1':pad1[r]=[x,y]
+    assert {i for ref,i in pins if ref==r}=={str(k+1) for k in range(len(d['nets']))}
+assert nodes==pins and len(smd)==75
+for t in b.GetTracks():
+    if isinstance(t,p.PCB_VIA):
+        x,y=xy(t.GetPosition());drill=mm(t.GetDrillValue())
+        assert drill==.3 and mm(t.GetWidth(p.F_Cu))==.55
+        vias.append((x,y));holes.append([x,H-y,drill])
+minimum=min(math.hypot(max(0,abs(x-u)-w/2),max(0,abs(y-v)-h/2))-.15 for x,y in vias for u,v,w,h,r in pads)
+assert minimum>.15
+# Separate board-level invariants, independent of symbol names.
+def row(r):
+    return [pins[r,str(i+1)] for i in range(len(parts[r]['nets']))]
+assert row('U1')[:16]==[n for i in range(8,0,-1) for n in ('REF','CH'+str(i))]
+for i in range(1,9):
+    assert row('J1')[8-i]=='E'+str(i)
+    assert row('R'+str(2*i-1))+row('R'+str(2*i))==[n+str(i) for n in ['E','LIM','LIM','CH']]
+    assert all(parts['R'+str(2*i-j)]['value']=='120k' for j in [0,1])
+assert row('J4')==['VBAT','GND']
+assert row('U1')[32:41]==['GND','MOSI','V33','RESET_N','CLK','START','CS_N','SCLK','GND']
+assert row('U1')[51]=='ROOT' and row('U1')[62]=='BIAS'
+assert row('U2')[7:20]=='DRDY_N MISO SCLK CS_N START RESET_N MOSI ROOT CHILD_N PTX PRX CTX CRX'.split()
+assert row('U2')[38:40]==['TXD','RXD'] and row('U2')[44]=='EN'
+assert row('U3')==['CLK','GND','START','DS','V33','DC']
+assert row('U4')=='V33 L2 GND L1 VBAT VBAT VBAT VA GND V33 GND'.split()
+assert row('U5')=='SW GND FB VBAT VBAT'.split() and row('U6')=='BOOST GND BOOST BYP AV5'.split()
+assert list(zip(row('J3'),row('J2')))==list(zip('REF GND FCLK GND FSTART CTX CRX GND CHILD_N VBAT VBAT GND'.split(),'REF GND CLK GND START PRX PTX ROOT GND VBAT VBAT GND'.split()))
+assert 'BIAS' not in row('J2')+row('J3')
+assert len(vias)==126 and len(holes)==131
+data=dict(holes=holes,pad1=pad1,refs=sorted(smd),paste=paste)
+Path('.cache/audit.json').write_text(json.dumps(data))
+report=f"""KiCad XML netlist vs PCB vs layout.py
+References {len(pcbs)}, unique electrical pin keys {len(nodes)}, nets excluding NC {len(set(v for v in pins.values() if not v.startswith('unconnected')))}
+Four layers, top assembly {len(smd)}, manual J4, no bottom paste
+All references, values, footprint IDs, LCSC fields, signal pad numbers and nets matched.
+Position and orientation vs KiCad POS checked for 76 purchased components.
+Pin checks passed for local AFE bus, distributed link, supply pinouts and channel ladders.
+Through vias {len(vias)}, 0.30 / 0.55 mm, PTH connector pins 2, NPTH 3
+Minimum via drill edge to top pad bounding box {minimum:.3f} mm, no drill in pad.
+"""
+Path('validation/netlist.txt').write_text(report);print(report)

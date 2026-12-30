@@ -1,0 +1,1167 @@
+{
+  "utc": "2026-12-30T04:17:12.879628+00:00",
+  "parts": {
+    "C10429": {
+      "componentBrandEn": "Texas Instruments",
+      "componentModelEn": "SN74LVC2G17DBVR",
+      "componentSpecificationEn": "SOT-23-6",
+      "stockCount": 36489,
+      "prices": [
+        {
+          "startNumber": 1,
+          "endNumber": 49,
+          "productPrice": 0.161
+        },
+        {
+          "startNumber": 50,
+          "endNumber": 149,
+          "productPrice": 0.1236
+        },
+        {
+          "startNumber": 150,
+          "endNumber": 499,
+          "productPrice": 0.1052
+        },
+        {
+          "startNumber": 500,
+          "endNumber": 2999,
+          "productPrice": 0.0889
+        },
+        {
+          "startNumber": 3000,
+          "endNumber": 5999,
+          "productPrice": 0.0845
+        },
+        {
+          "startNumber": 6000,
+          "endNumber": -1,
+          "productPrice": 0.0817
+        }
+      ],
+      "componentLibraryType": "expand",
+      "componentStatus": "yes",
+      "assemblyMode": "smtWeld",
+      "assemblyProcess": "SMT",
+      "initialPrice": 0.161
+    },
+    "C106858": {
+      "componentBrandEn": "YAGEO",
+      "componentModelEn": "CC0603KRX7R8BB105",
+      "componentSpecificationEn": "0603",
+      "stockCount": 141026,
+      "prices": [
+        {
+          "startNumber": 1,
+          "endNumber": 499,
+          "productPrice": 0.0169
+        },
+        {
+          "startNumber": 500,
+          "endNumber": 1499,
+          "productPrice": 0.0131
+        },
+        {
+          "startNumber": 1500,
+          "endNumber": 3999,
+          "productPrice": 0.0114
+        },
+        {
+          "startNumber": 4000,
+          "endNumber": 23999,
+          "productPrice": 0.0098
+        },
+        {
+          "startNumber": 24000,
+          "endNumber": 47999,
+          "productPrice": 0.0093
+        },
+        {
+          "startNumber": 48000,
+          "endNumber": -1,
+          "productPrice": 0.009
+        }
+      ],
+      "componentLibraryType": "expand",
+      "componentStatus": "yes",
+      "assemblyMode": "smtWeld",
+      "assemblyProcess": "SMT",
+      "initialPrice": 0.0169
+    },
+    "C107039": {
+      "componentBrandEn": "YAGEO",
+      "componentModelEn": "CC0603JRNPO9BN152",
+      "componentSpecificationEn": "0603",
+      "stockCount": 8494,
+      "prices": [
+        {
+          "startNumber": 1,
+          "endNumber": 499,
+          "productPrice": 0.012
+        },
+        {
+          "startNumber": 500,
+          "endNumber": 1499,
+          "productPrice": 0.0097
+        },
+        {
+          "startNumber": 1500,
+          "endNumber": 3999,
+          "productPrice": 0.0083
+        },
+        {
+          "startNumber": 4000,
+          "endNumber": 23999,
+          "productPrice": 0.0074
+        },
+        {
+          "startNumber": 24000,
+          "endNumber": 47999,
+          "productPrice": 0.0067
+        },
+        {
+          "startNumber": 48000,
+          "endNumber": -1,
+          "productPrice": 0.0063
+        }
+      ],
+      "componentLibraryType": "expand",
+      "componentStatus": "yes",
+      "assemblyMode": "smtWeld",
+      "assemblyProcess": "SMT",
+      "initialPrice": 0.012
+    },
+    "C14663": {
+      "componentBrandEn": "YAGEO",
+      "componentModelEn": "CC0603KRX7R9BB104",
+      "componentSpecificationEn": "0603",
+      "stockCount": 53222841,
+      "prices": [
+        {
+          "startNumber": 1,
+          "endNumber": 999,
+          "productPrice": 0.0042
+        },
+        {
+          "startNumber": 1000,
+          "endNumber": 3999,
+          "productPrice": 0.0033
+        },
+        {
+          "startNumber": 4000,
+          "endNumber": 7999,
+          "productPrice": 0.0027
+        },
+        {
+          "startNumber": 8000,
+          "endNumber": 47999,
+          "productPrice": 0.0024
+        },
+        {
+          "startNumber": 48000,
+          "endNumber": 99999,
+          "productPrice": 0.0021
+        },
+        {
+          "startNumber": 100000,
+          "endNumber": -1,
+          "productPrice": 0.002
+        }
+      ],
+      "componentLibraryType": "base",
+      "componentStatus": "yes",
+      "assemblyMode": "smtWeld",
+      "assemblyProcess": "SMT",
+      "initialPrice": 0.0042
+    },
+    "C160409": {
+      "componentBrandEn": "JST",
+      "componentModelEn": "SM10B-SRSS-TB(LF)(SN)",
+      "componentSpecificationEn": "SMD,P=1mm,Surface Mount，Right Angle",
+      "stockCount": 57363,
+      "prices": [
+        {
+          "startNumber": 1,
+          "endNumber": 9,
+          "productPrice": 0.4336
+        },
+        {
+          "startNumber": 10,
+          "endNumber": 29,
+          "productPrice": 0.3485
+        },
+        {
+          "startNumber": 30,
+          "endNumber": 99,
+          "productPrice": 0.3109
+        },
+        {
+          "startNumber": 100,
+          "endNumber": 499,
+          "productPrice": 0.2651
+        },
+        {
+          "startNumber": 500,
+          "endNumber": 999,
+          "productPrice": 0.2455
+        },
+        {
+          "startNumber": 1000,
+          "endNumber": -1,
+          "productPrice": 0.2324
+        }
+      ],
+      "componentLibraryType": "expand",
+      "componentStatus": "yes",
+      "assemblyMode": "smtWeld",
+      "assemblyProcess": "SMT",
+      "initialPrice": 0.4336
+    },
+    "C160411": {
+      "componentBrandEn": "JST",
+      "componentModelEn": "SM12B-SRSS-TB(LF)(SN)",
+      "componentSpecificationEn": "SMD,P=1mm,Surface Mount，Right Angle",
+      "stockCount": 5659,
+      "prices": [
+        {
+          "startNumber": 1,
+          "endNumber": 9,
+          "productPrice": 0.6774
+        },
+        {
+          "startNumber": 10,
+          "endNumber": 29,
+          "productPrice": 0.5612
+        },
+        {
+          "startNumber": 30,
+          "endNumber": 99,
+          "productPrice": 0.504
+        },
+        {
+          "startNumber": 100,
+          "endNumber": 499,
+          "productPrice": 0.4467
+        },
+        {
+          "startNumber": 500,
+          "endNumber": 999,
+          "productPrice": 0.4123
+        },
+        {
+          "startNumber": 1000,
+          "endNumber": -1,
+          "productPrice": 0.3943
+        }
+      ],
+      "componentLibraryType": "expand",
+      "componentStatus": "yes",
+      "assemblyMode": "smtWeld",
+      "assemblyProcess": "SMT",
+      "initialPrice": 0.6774
+    },
+    "C173752": {
+      "componentBrandEn": "JST",
+      "componentModelEn": "S2B-PH-K-S(LF)(SN)",
+      "componentSpecificationEn": "Push-Pull,P=2mm",
+      "stockCount": 103552,
+      "prices": [
+        {
+          "startNumber": 1,
+          "endNumber": 199,
+          "productPrice": 0.0398
+        },
+        {
+          "startNumber": 200,
+          "endNumber": 999,
+          "productPrice": 0.0318
+        },
+        {
+          "startNumber": 1000,
+          "endNumber": 1999,
+          "productPrice": 0.0274
+        },
+        {
+          "startNumber": 2000,
+          "endNumber": 9999,
+          "productPrice": 0.0248
+        },
+        {
+          "startNumber": 10000,
+          "endNumber": 19999,
+          "productPrice": 0.0225
+        },
+        {
+          "startNumber": 20000,
+          "endNumber": -1,
+          "productPrice": 0.0212
+        }
+      ],
+      "componentLibraryType": "expand",
+      "componentStatus": "yes",
+      "assemblyMode": "manualWeld",
+      "assemblyProcess": "THT",
+      "initialPrice": 0.0398
+    },
+    "C22775": {
+      "componentBrandEn": "UNI-ROYAL(Uniroyal Elec)",
+      "componentModelEn": "0603WAF1000T5E",
+      "componentSpecificationEn": "0603",
+      "stockCount": 11494032,
+      "prices": [
+        {
+          "startNumber": 1,
+          "endNumber": 999,
+          "productPrice": 0.0014
+        },
+        {
+          "startNumber": 1000,
+          "endNumber": 4999,
+          "productPrice": 0.0011
+        },
+        {
+          "startNumber": 5000,
+          "endNumber": 9999,
+          "productPrice": 0.0009
+        },
+        {
+          "startNumber": 10000,
+          "endNumber": 49999,
+          "productPrice": 0.0007
+        },
+        {
+          "startNumber": 50000,
+          "endNumber": 50199,
+          "productPrice": 0.0006
+        },
+        {
+          "startNumber": 50200,
+          "endNumber": -1,
+          "productPrice": 0.0006
+        }
+      ],
+      "componentLibraryType": "base",
+      "componentStatus": "yes",
+      "assemblyMode": "smtWeld",
+      "assemblyProcess": "SMT",
+      "initialPrice": 0.0014
+    },
+    "C22935": {
+      "componentBrandEn": "UNI-ROYAL(Uniroyal Elec)",
+      "componentModelEn": "0603WAF1004T5E",
+      "componentSpecificationEn": "0603",
+      "stockCount": 5075222,
+      "prices": [
+        {
+          "startNumber": 1,
+          "endNumber": 999,
+          "productPrice": 0.0016
+        },
+        {
+          "startNumber": 1000,
+          "endNumber": 4999,
+          "productPrice": 0.0012
+        },
+        {
+          "startNumber": 5000,
+          "endNumber": 9999,
+          "productPrice": 0.001
+        },
+        {
+          "startNumber": 10000,
+          "endNumber": 49999,
+          "productPrice": 0.0009
+        },
+        {
+          "startNumber": 50000,
+          "endNumber": 50199,
+          "productPrice": 0.0008
+        },
+        {
+          "startNumber": 50200,
+          "endNumber": -1,
+          "productPrice": 0.0008
+        }
+      ],
+      "componentLibraryType": "base",
+      "componentStatus": "yes",
+      "assemblyMode": "smtWeld",
+      "assemblyProcess": "SMT",
+      "initialPrice": 0.0016
+    },
+    "C23345": {
+      "componentBrandEn": "UNI-ROYAL(Uniroyal Elec)",
+      "componentModelEn": "0603WAF220JT5E",
+      "componentSpecificationEn": "0603",
+      "stockCount": 5382266,
+      "prices": [
+        {
+          "startNumber": 1,
+          "endNumber": 999,
+          "productPrice": 0.0014
+        },
+        {
+          "startNumber": 1000,
+          "endNumber": 4999,
+          "productPrice": 0.0011
+        },
+        {
+          "startNumber": 5000,
+          "endNumber": 9999,
+          "productPrice": 0.0009
+        },
+        {
+          "startNumber": 10000,
+          "endNumber": 49999,
+          "productPrice": 0.0008
+        },
+        {
+          "startNumber": 50000,
+          "endNumber": 50199,
+          "productPrice": 0.0007
+        },
+        {
+          "startNumber": 50200,
+          "endNumber": -1,
+          "productPrice": 0.0007
+        }
+      ],
+      "componentLibraryType": "base",
+      "componentStatus": "yes",
+      "assemblyMode": "smtWeld",
+      "assemblyProcess": "SMT",
+      "initialPrice": 0.0014
+    },
+    "C23376608": {
+      "componentBrandEn": "Corebai Microelectronics",
+      "componentModelEn": "CBM24AD99Q",
+      "componentSpecificationEn": "TQFP-64(10x10)",
+      "stockCount": 21,
+      "prices": [
+        {
+          "startNumber": 1,
+          "endNumber": 2,
+          "productPrice": 29.2738
+        },
+        {
+          "startNumber": 3,
+          "endNumber": 4,
+          "productPrice": 29.2738
+        },
+        {
+          "startNumber": 5,
+          "endNumber": 29,
+          "productPrice": 29.2738
+        },
+        {
+          "startNumber": 30,
+          "endNumber": 31,
+          "productPrice": 27.803
+        },
+        {
+          "startNumber": 32,
+          "endNumber": 33,
+          "productPrice": 27.803
+        },
+        {
+          "startNumber": 34,
+          "endNumber": -1,
+          "productPrice": 27.803
+        }
+      ],
+      "componentLibraryType": "expand",
+      "componentStatus": "yes",
+      "assemblyMode": "smtWeld",
+      "assemblyProcess": "SMT",
+      "initialPrice": 29.2738
+    },
+    "C23742": {
+      "componentBrandEn": "Samsung Electro-Mechanics",
+      "componentModelEn": "CL32A107MPVNNNE",
+      "componentSpecificationEn": "1210",
+      "stockCount": 11610,
+      "prices": [
+        {
+          "startNumber": 1,
+          "endNumber": 9,
+          "productPrice": 0.2592
+        },
+        {
+          "startNumber": 10,
+          "endNumber": 29,
+          "productPrice": 0.2001
+        },
+        {
+          "startNumber": 30,
+          "endNumber": 99,
+          "productPrice": 0.1712
+        },
+        {
+          "startNumber": 100,
+          "endNumber": 499,
+          "productPrice": 0.1455
+        },
+        {
+          "startNumber": 500,
+          "endNumber": 999,
+          "productPrice": 0.1385
+        },
+        {
+          "startNumber": 1000,
+          "endNumber": -1,
+          "productPrice": 0.1342
+        }
+      ],
+      "componentLibraryType": "expand",
+      "componentStatus": "yes",
+      "assemblyMode": "smtWeld",
+      "assemblyProcess": "SMT",
+      "initialPrice": 0.2592
+    },
+    "C2480": {
+      "componentBrandEn": "MDD(Microdiode Semiconductor)",
+      "componentModelEn": "SS14",
+      "componentSpecificationEn": "SMA(DO-214AC)",
+      "stockCount": 2381642,
+      "prices": [
+        {
+          "startNumber": 1,
+          "endNumber": 499,
+          "productPrice": 0.019
+        },
+        {
+          "startNumber": 500,
+          "endNumber": 1499,
+          "productPrice": 0.0152
+        },
+        {
+          "startNumber": 1500,
+          "endNumber": 4999,
+          "productPrice": 0.0135
+        },
+        {
+          "startNumber": 5000,
+          "endNumber": 24999,
+          "productPrice": 0.0096
+        },
+        {
+          "startNumber": 25000,
+          "endNumber": 49999,
+          "productPrice": 0.0091
+        },
+        {
+          "startNumber": 50000,
+          "endNumber": -1,
+          "productPrice": 0.0088
+        }
+      ],
+      "componentLibraryType": "base",
+      "componentStatus": "yes",
+      "assemblyMode": "smtWeld",
+      "assemblyProcess": "SMT",
+      "initialPrice": 0.019
+    },
+    "C25804": {
+      "componentBrandEn": "UNI-ROYAL(Uniroyal Elec)",
+      "componentModelEn": "0603WAF1002T5E",
+      "componentSpecificationEn": "0603",
+      "stockCount": 50502087,
+      "prices": [
+        {
+          "startNumber": 1,
+          "endNumber": 999,
+          "productPrice": 0.0014
+        },
+        {
+          "startNumber": 1000,
+          "endNumber": 4999,
+          "productPrice": 0.0011
+        },
+        {
+          "startNumber": 5000,
+          "endNumber": 9999,
+          "productPrice": 0.0009
+        },
+        {
+          "startNumber": 10000,
+          "endNumber": 49999,
+          "productPrice": 0.0008
+        },
+        {
+          "startNumber": 50000,
+          "endNumber": 50199,
+          "productPrice": 0.0008
+        },
+        {
+          "startNumber": 50200,
+          "endNumber": -1,
+          "productPrice": 0.0008
+        }
+      ],
+      "componentLibraryType": "base",
+      "componentStatus": "yes",
+      "assemblyMode": "smtWeld",
+      "assemblyProcess": "SMT",
+      "initialPrice": 0.0014
+    },
+    "C25808": {
+      "componentBrandEn": "UNI-ROYAL(Uniroyal Elec)",
+      "componentModelEn": "0603WAF1203T5E",
+      "componentSpecificationEn": "0603",
+      "stockCount": 1015842,
+      "prices": [
+        {
+          "startNumber": 1,
+          "endNumber": 999,
+          "productPrice": 0.0015
+        },
+        {
+          "startNumber": 1000,
+          "endNumber": 4999,
+          "productPrice": 0.0011
+        },
+        {
+          "startNumber": 5000,
+          "endNumber": 9999,
+          "productPrice": 0.001
+        },
+        {
+          "startNumber": 10000,
+          "endNumber": 49999,
+          "productPrice": 0.0009
+        },
+        {
+          "startNumber": 50000,
+          "endNumber": 50199,
+          "productPrice": 0.0008
+        },
+        {
+          "startNumber": 50200,
+          "endNumber": -1,
+          "productPrice": 0.0008
+        }
+      ],
+      "componentLibraryType": "base",
+      "componentStatus": "yes",
+      "assemblyMode": "smtWeld",
+      "assemblyProcess": "SMT",
+      "initialPrice": 0.0015
+    },
+    "C2651175": {
+      "componentBrandEn": "Wurth Elektronik",
+      "componentModelEn": "74438357100",
+      "componentSpecificationEn": "SMD,4.1x4.1mm",
+      "stockCount": 422,
+      "prices": [
+        {
+          "startNumber": 1,
+          "endNumber": 9,
+          "productPrice": 2.886
+        },
+        {
+          "startNumber": 10,
+          "endNumber": 29,
+          "productPrice": 2.4639
+        },
+        {
+          "startNumber": 30,
+          "endNumber": 99,
+          "productPrice": 2.2005
+        },
+        {
+          "startNumber": 100,
+          "endNumber": 699,
+          "productPrice": 1.9306
+        },
+        {
+          "startNumber": 700,
+          "endNumber": 1399,
+          "productPrice": 1.8095
+        },
+        {
+          "startNumber": 1400,
+          "endNumber": -1,
+          "productPrice": 1.7555
+        }
+      ],
+      "componentLibraryType": "expand",
+      "componentStatus": "yes",
+      "assemblyMode": "smtWeld",
+      "assemblyProcess": "SMT",
+      "initialPrice": 2.886
+    },
+    "C26751": {
+      "componentBrandEn": "UNI-ROYAL(Uniroyal Elec)",
+      "componentModelEn": "0603WAF4993T5E",
+      "componentSpecificationEn": "0603",
+      "stockCount": 195532,
+      "prices": [
+        {
+          "startNumber": 1,
+          "endNumber": 999,
+          "productPrice": 0.0017
+        },
+        {
+          "startNumber": 1000,
+          "endNumber": 4999,
+          "productPrice": 0.0013
+        },
+        {
+          "startNumber": 5000,
+          "endNumber": 9999,
+          "productPrice": 0.0011
+        },
+        {
+          "startNumber": 10000,
+          "endNumber": 49999,
+          "productPrice": 0.0009
+        },
+        {
+          "startNumber": 50000,
+          "endNumber": 50199,
+          "productPrice": 0.0008
+        },
+        {
+          "startNumber": 50200,
+          "endNumber": -1,
+          "productPrice": 0.0008
+        }
+      ],
+      "componentLibraryType": "expand",
+      "componentStatus": "yes",
+      "assemblyMode": "smtWeld",
+      "assemblyProcess": "SMT",
+      "initialPrice": 0.0017
+    },
+    "C27675": {
+      "componentBrandEn": "Samsung Electro-Mechanics",
+      "componentModelEn": "CL10C221JB8NNNC",
+      "componentSpecificationEn": "0603",
+      "stockCount": 156522,
+      "prices": [
+        {
+          "startNumber": 1,
+          "endNumber": 199,
+          "productPrice": 0.0063
+        },
+        {
+          "startNumber": 200,
+          "endNumber": 599,
+          "productPrice": 0.005
+        },
+        {
+          "startNumber": 600,
+          "endNumber": 3999,
+          "productPrice": 0.0042
+        },
+        {
+          "startNumber": 4000,
+          "endNumber": 7999,
+          "productPrice": 0.0037
+        },
+        {
+          "startNumber": 8000,
+          "endNumber": 19999,
+          "productPrice": 0.0033
+        },
+        {
+          "startNumber": 20000,
+          "endNumber": -1,
+          "productPrice": 0.0031
+        }
+      ],
+      "componentLibraryType": "expand",
+      "componentStatus": "yes",
+      "assemblyMode": "smtWeld",
+      "assemblyProcess": "SMT",
+      "initialPrice": 0.0063
+    },
+    "C28060": {
+      "componentBrandEn": "Texas Instruments",
+      "componentModelEn": "TPS63001DRCR",
+      "componentSpecificationEn": "VSON-10-EP(3x3)",
+      "stockCount": 7726,
+      "prices": [
+        {
+          "startNumber": 1,
+          "endNumber": 9,
+          "productPrice": 1.5788
+        },
+        {
+          "startNumber": 10,
+          "endNumber": 29,
+          "productPrice": 1.2958
+        },
+        {
+          "startNumber": 30,
+          "endNumber": 99,
+          "productPrice": 1.1404
+        },
+        {
+          "startNumber": 100,
+          "endNumber": 499,
+          "productPrice": 0.9653
+        },
+        {
+          "startNumber": 500,
+          "endNumber": 999,
+          "productPrice": 0.8868
+        },
+        {
+          "startNumber": 1000,
+          "endNumber": -1,
+          "productPrice": 0.8508
+        }
+      ],
+      "componentLibraryType": "expand",
+      "componentStatus": "yes",
+      "assemblyMode": "smtWeld",
+      "assemblyProcess": "SMT",
+      "initialPrice": 1.5788
+    },
+    "C2980299": {
+      "componentBrandEn": "Espressif Systems",
+      "componentModelEn": "ESP32-S3-MINI-1U-N8",
+      "componentSpecificationEn": "VFQFN-56-EP",
+      "stockCount": 756,
+      "prices": [
+        {
+          "startNumber": 1,
+          "endNumber": 9,
+          "productPrice": 4.7364
+        },
+        {
+          "startNumber": 10,
+          "endNumber": 29,
+          "productPrice": 4.244
+        },
+        {
+          "startNumber": 30,
+          "endNumber": 99,
+          "productPrice": 3.9495
+        },
+        {
+          "startNumber": 100,
+          "endNumber": 649,
+          "productPrice": 3.5748
+        },
+        {
+          "startNumber": 650,
+          "endNumber": 1299,
+          "productPrice": 3.4112
+        },
+        {
+          "startNumber": 1300,
+          "endNumber": -1,
+          "productPrice": 3.3359
+        }
+      ],
+      "componentLibraryType": "expand",
+      "componentStatus": "yes",
+      "assemblyMode": "smtWeld",
+      "assemblyProcess": "SMT",
+      "initialPrice": 4.7364
+    },
+    "C354262": {
+      "componentBrandEn": "YAGEO",
+      "componentModelEn": "CC0805KKX7R8BB475",
+      "componentSpecificationEn": "0805",
+      "stockCount": 308809,
+      "prices": [
+        {
+          "startNumber": 1,
+          "endNumber": 49,
+          "productPrice": 0.0715
+        },
+        {
+          "startNumber": 50,
+          "endNumber": 149,
+          "productPrice": 0.0513
+        },
+        {
+          "startNumber": 150,
+          "endNumber": 499,
+          "productPrice": 0.041
+        },
+        {
+          "startNumber": 500,
+          "endNumber": 2999,
+          "productPrice": 0.0334
+        },
+        {
+          "startNumber": 3000,
+          "endNumber": 5999,
+          "productPrice": 0.0231
+        },
+        {
+          "startNumber": 6000,
+          "endNumber": -1,
+          "productPrice": 0.0202
+        }
+      ],
+      "componentLibraryType": "expand",
+      "componentStatus": "yes",
+      "assemblyMode": "smtWeld",
+      "assemblyProcess": "SMT",
+      "initialPrice": 0.0715
+    },
+    "C380347": {
+      "componentBrandEn": "CCTC",
+      "componentModelEn": "TCC0805X7R106K160FT",
+      "componentSpecificationEn": "0805",
+      "stockCount": 412063,
+      "prices": [
+        {
+          "startNumber": 1,
+          "endNumber": 199,
+          "productPrice": 0.0308
+        },
+        {
+          "startNumber": 200,
+          "endNumber": 599,
+          "productPrice": 0.0234
+        },
+        {
+          "startNumber": 600,
+          "endNumber": 2999,
+          "productPrice": 0.0202
+        },
+        {
+          "startNumber": 3000,
+          "endNumber": 8999,
+          "productPrice": 0.0177
+        },
+        {
+          "startNumber": 9000,
+          "endNumber": 20999,
+          "productPrice": 0.0167
+        },
+        {
+          "startNumber": 21000,
+          "endNumber": -1,
+          "productPrice": 0.0161
+        }
+      ],
+      "componentLibraryType": "expand",
+      "componentStatus": "yes",
+      "assemblyMode": "smtWeld",
+      "assemblyProcess": "SMT",
+      "initialPrice": 0.0308
+    },
+    "C4216": {
+      "componentBrandEn": "UNI-ROYAL(Uniroyal Elec)",
+      "componentModelEn": "0603WAF3302T5E",
+      "componentSpecificationEn": "0603",
+      "stockCount": 1655409,
+      "prices": [
+        {
+          "startNumber": 1,
+          "endNumber": 999,
+          "productPrice": 0.0018
+        },
+        {
+          "startNumber": 1000,
+          "endNumber": 4999,
+          "productPrice": 0.0013
+        },
+        {
+          "startNumber": 5000,
+          "endNumber": 9999,
+          "productPrice": 0.0011
+        },
+        {
+          "startNumber": 10000,
+          "endNumber": 49999,
+          "productPrice": 0.001
+        },
+        {
+          "startNumber": 50000,
+          "endNumber": 50199,
+          "productPrice": 0.0009
+        },
+        {
+          "startNumber": 50200,
+          "endNumber": -1,
+          "productPrice": 0.0009
+        }
+      ],
+      "componentLibraryType": "base",
+      "componentStatus": "yes",
+      "assemblyMode": "smtWeld",
+      "assemblyProcess": "SMT",
+      "initialPrice": 0.0018
+    },
+    "C5521727": {
+      "componentBrandEn": "Wurth Elektronik",
+      "componentModelEn": "74438356022",
+      "componentSpecificationEn": "SMD,4.1x4.1mm",
+      "stockCount": 133,
+      "prices": [
+        {
+          "startNumber": 1,
+          "endNumber": 9,
+          "productPrice": 2.0369
+        },
+        {
+          "startNumber": 10,
+          "endNumber": 29,
+          "productPrice": 1.7261
+        },
+        {
+          "startNumber": 30,
+          "endNumber": 99,
+          "productPrice": 1.5314
+        },
+        {
+          "startNumber": 100,
+          "endNumber": 499,
+          "productPrice": 1.3318
+        },
+        {
+          "startNumber": 500,
+          "endNumber": 999,
+          "productPrice": 1.2418
+        },
+        {
+          "startNumber": 1000,
+          "endNumber": -1,
+          "productPrice": 1.2025
+        }
+      ],
+      "componentLibraryType": "expand",
+      "componentStatus": "yes",
+      "assemblyMode": "smtWeld",
+      "assemblyProcess": "SMT",
+      "initialPrice": 2.0369
+    },
+    "C57112": {
+      "componentBrandEn": "FH (Guangdong Fenghua Advanced Tech)",
+      "componentModelEn": "0603B103K500NT",
+      "componentSpecificationEn": "0603",
+      "stockCount": 6518736,
+      "prices": [
+        {
+          "startNumber": 1,
+          "endNumber": 999,
+          "productPrice": 0.0045
+        },
+        {
+          "startNumber": 1000,
+          "endNumber": 3999,
+          "productPrice": 0.0036
+        },
+        {
+          "startNumber": 4000,
+          "endNumber": 7999,
+          "productPrice": 0.0031
+        },
+        {
+          "startNumber": 8000,
+          "endNumber": 47999,
+          "productPrice": 0.0029
+        },
+        {
+          "startNumber": 48000,
+          "endNumber": 48199,
+          "productPrice": 0.0027
+        },
+        {
+          "startNumber": 48200,
+          "endNumber": -1,
+          "productPrice": 0.0027
+        }
+      ],
+      "componentLibraryType": "base",
+      "componentStatus": "yes",
+      "assemblyMode": "smtWeld",
+      "assemblyProcess": "SMT",
+      "initialPrice": 0.0045
+    },
+    "C74511": {
+      "componentBrandEn": "Texas Instruments",
+      "componentModelEn": "LP2985-50DBVR",
+      "componentSpecificationEn": "SOT-23-5",
+      "stockCount": 7831,
+      "prices": [
+        {
+          "startNumber": 1,
+          "endNumber": 49,
+          "productPrice": 0.3165
+        },
+        {
+          "startNumber": 50,
+          "endNumber": 149,
+          "productPrice": 0.2502
+        },
+        {
+          "startNumber": 150,
+          "endNumber": 499,
+          "productPrice": 0.2219
+        },
+        {
+          "startNumber": 500,
+          "endNumber": 2999,
+          "productPrice": 0.1864
+        },
+        {
+          "startNumber": 3000,
+          "endNumber": 5999,
+          "productPrice": 0.1601
+        },
+        {
+          "startNumber": 6000,
+          "endNumber": -1,
+          "productPrice": 0.1507
+        }
+      ],
+      "componentLibraryType": "expand",
+      "componentStatus": "yes",
+      "assemblyMode": "smtWeld",
+      "assemblyProcess": "SMT",
+      "initialPrice": 0.3165
+    },
+    "C7722": {
+      "componentBrandEn": "Texas Instruments",
+      "componentModelEn": "TPS61040DBVR",
+      "componentSpecificationEn": "SOT-23-5",
+      "stockCount": 75676,
+      "prices": [
+        {
+          "startNumber": 1,
+          "endNumber": 9,
+          "productPrice": 0.6528
+        },
+        {
+          "startNumber": 10,
+          "endNumber": 29,
+          "productPrice": 0.5236
+        },
+        {
+          "startNumber": 30,
+          "endNumber": 99,
+          "productPrice": 0.4581
+        },
+        {
+          "startNumber": 100,
+          "endNumber": 499,
+          "productPrice": 0.3943
+        },
+        {
+          "startNumber": 500,
+          "endNumber": 999,
+          "productPrice": 0.3551
+        },
+        {
+          "startNumber": 1000,
+          "endNumber": -1,
+          "productPrice": 0.3354
+        }
+      ],
+      "componentLibraryType": "expand",
+      "componentStatus": "yes",
+      "assemblyMode": "smtWeld",
+      "assemblyProcess": "SMT",
+      "initialPrice": 0.6528
+    }
+  },
+  "source": "https://github.com/vexpaer/cheapBCI/actions/runs/52677668450"
+}
