@@ -14,7 +14,7 @@ def r(num,val,x,y,n1,n2=G,angle=0):
     put('R'+str(num),val,'R0603',x,y,angle,[n1,n2],code=code)
 def c(num,val,x,y,n1,n2=G,angle=0):
     fp,code={'100u':('1210','C23742'),'1u':('0603','C106858'),'100n':('0603','C14663'),
-             '10u':('0805','C380347'),'1n5':('0603','C107039'),'4u7':('0805','C354262'),
+             '10u':('0805','C380347'),'1n5':('0603','C107039'),
              '220p':('0603','C27675'),'10n':('0603','C57112')}[val]
     put('C'+str(num),val,'C'+fp,x,y,angle,[n1,n2],code=code)
 
@@ -106,7 +106,7 @@ c(23,'10u',18.95,30.45,B)
 c(24,'10u',5.8,28.15,'BOOST')
 put('U6','LP2985-50DBVR','SOT5',5.6,32.55,0,'BOOST GND BOOST BYP AV5','IN GND EN BYP OUT','C74511')
 c(25,'10n',5.65,35.25,'BYP')
-c(26,'4u7',2.15,32.05,A,angle=90)
+c(26,'10u',2.15,32.05,A,angle=90)
 # Spring probe access on the right edge, no VBUS
 for i,n in enumerate(['TXD','RXD','GND','BOOT','EN']):
     put('TP'+str(i+1),n,'Probe',44.35,19.6+i*1.6,0,[n])
