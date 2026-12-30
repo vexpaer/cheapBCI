@@ -58,6 +58,7 @@ async def exercise(serial):
             metrics=json.loads(out)
             del metrics['band_0p5_45_uVrms']
             assert metrics['channels']==64 and metrics['received_rows']>=11800
+            if metrics["missing_rows"] or metrics["stale_frames"]:raise AssertionError(metrics)
             assert abs(metrics['application_Mbit_s']-1.564)<.05
             print('Linux PTY' if serial else 'UDP loopback',json.dumps(metrics),flush=True)
         finally:

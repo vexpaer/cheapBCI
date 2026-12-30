@@ -1,55 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="470" viewBox="0 0 1200 470" role="img" aria-labelledby="title desc">
-<title id="title">cheapBCI 2.0 同构采集节点</title>
-<desc id="desc">每块板由八路限流网络、本地模数转换器、双向串口和无线微控制器组成。根板输出采样时钟、启动信号与参考电位，接收子板数据并无线发送。</desc>
-<defs>
-  <style>
-  text{font:17px "Noto Sans CJK SC","Microsoft YaHei",sans-serif;fill:#173343}
-  .label{font-size:15px;fill:#42616e}
-  .h{font-size:20px;font-weight:700}
-  .cap{font-size:14px;letter-spacing:2px;font-weight:bold;fill:#087971}
-  .box{fill:white;stroke:#b8cdd0;stroke-width:1.5}
-  path{fill:none;stroke-width:2;stroke:#06776d;marker-end:url(#arrow)}
-  .data{stroke:#b94b26;marker-end:url(#back)}
-  </style>
-  <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><polygon fill="#06776d" points="0 0,10 5,0 10"/></marker>
-  <marker id="back" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><polygon fill="#b94b26" points="0 0,10 5,0 10"/></marker>
-</defs>
-<rect width="1200" height="470" rx="14" fill="#f2f7f7"/>
-<text class="cap" x="32" y="37">01   /   SIGNAL</text>
-<text class="cap" x="385" y="37">02   /   LOCAL ACQUISITION</text>
-<text class="cap" x="880" y="37">03   /   ROOT ONLY</text>
-<g text-anchor="middle">
-<rect class="box" x="30" y="58" width="255" height="96" rx="10"/>
-<text class="h" x="157" y="98">J1 · 8 路输入</text><text class="label" x="157" y="129">每路串联 2 × 120 kΩ</text>
-<path d="M285 106 H379"/>
-<rect class="box" x="383" y="58" width="200" height="96" rx="10"/>
-<text class="h" x="483" y="98">CBM24AD99Q</text><text class="label" x="483" y="129">8 × 24 bit · DRDY</text>
-<path d="M583 106 H670"/><text class="label" x="626" y="95">SPI</text>
-<rect class="box" x="675" y="58" width="198" height="96" rx="10"/>
-<text class="h" x="774" y="98">ESP32-S3</text><text class="label" x="774" y="129">枚举 · 对齐 · 帧校验</text>
-<path d="M873 106 H939"/>
-<rect x="944" y="58" width="226" height="96" rx="10" fill="#d6eeea"/>
-<text class="h" x="1057" y="98">ESP-NOW v2</text><text class="label" x="1057" y="129">或 Wi-Fi UDP / BLE</text>
-<rect class="box" x="30" y="199" width="255" height="109" rx="10"/>
-<text class="h" x="157" y="231">根板 REF 与 BIAS</text>
-<text class="label" x="157" y="260">U7 跟随器 → 共用 REF</text><text class="label" x="157" y="285">本地 BIAS → 2 × 499 kΩ</text>
-<path d="M285 247 H336 V175 H458 V158"/>
-<path d="M504 154 V187 H370 V288 H290"/>
-<rect class="box" x="420" y="208" width="147" height="100" rx="10"/>
-<text class="h" x="493" y="249">节点 0</text><text class="label" x="493" y="280">J2 空置</text>
-<path d="M567 241 H740"/><text class="label" x="654" y="229">CLK · START</text>
-<path class="data" d="M745 274 H572"/><text class="label" x="654" y="298">UART 汇总</text>
-<rect class="box" x="745" y="208" width="122" height="100" rx="10"/>
-<text class="h" x="806" y="249">节点 1</text><text class="label" x="806" y="280">J2 ↔ J3</text>
-<path d="M867 241 H1014"/><text class="label" x="941" y="229">逐级再驱动</text>
-<path class="data" d="M1019 274 H872"/><text class="label" x="941" y="298">4 Mbaud</text>
-<rect class="box" x="1019" y="208" width="151" height="100" rx="10"/>
-<text class="h" x="1095" y="249">末节点 ≤ 7</text><text class="label" x="1095" y="280">J3 空置</text>
-<rect x="30" y="353" width="1140" height="84" fill="#153748" rx="10"/>
-<text x="203" y="388" style="fill:#bce8df;font-weight:bold">1S 可拆保护电池 · 根板 J4</text>
-<text x="203" y="415" style="fill:#fff;font-size:15px">仅 VBAT 和地跨板供电</text>
-<text x="588" y="388" style="fill:#bce8df;font-weight:bold">每板数字电源</text>
-<text x="588" y="415" style="fill:#fff;font-size:15px">TPS63001 → 3.3 V</text>
-<text x="959" y="388" style="fill:#bce8df;font-weight:bold">每板模拟电源</text>
-<text x="959" y="415" style="fill:#fff;font-size:15px">TPS61040 → LP2985 → 5 V</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="465" viewBox="0 0 1040 465" role="img" aria-label="Protected cell and break-before-make switch on the root battery loom. J4 pins 2 and 3 joined at the plug.">
+<rect width="1040" height="465" rx="14" fill="#f4f8fb"/>
+<g font-family="DejaVu Sans,sans-serif" fill="#16334a">
+<text x="36" y="43" font-weight="bold" font-size="23">Root battery harness</text>
+<text x="36" y="71" font-size="16">One protected cell per stack   /   SW1 on the cable   /   OFF shown</text>
+<rect x="35" y="165" width="177" height="150" rx="10" fill="white" stroke="#54768c" stroke-width="2"/>
+<g text-anchor="middle" font-size="19"><text x="123" y="222">1S Li-ion</text><text x="123" y="252">4.20 V max</text><text x="123" y="281">Protected</text></g>
+<text x="188" y="197" font-size="21">+</text><text x="188" y="304" font-size="21">−</text>
+<path d="M212 190H308L387 190 M395 130H614 M395 250H614" fill="none" stroke="#bd4628" stroke-width="4"/>
+<path d="M212 298V343H614 M569 343V393H614" fill="none" stroke="#146966" stroke-width="4"/>
+<g fill="#bd4628"><circle cx="308" cy="190" r="6"/><circle cx="395" cy="130" r="6"/><circle cx="395" cy="250" r="6"/></g><circle cx="569" cy="343" r="6" fill="#146966"/>
+<g font-size="16"><text x="276" y="115">SW1</text><text x="258" y="176">COM</text><text x="405" y="182">OFF</text><text x="418" y="120">RUN</text><text x="418" y="240">CHARGE</text><text x="309" y="377">Bridge 2 to 3 inside PHR-4</text></g>
+<rect x="614" y="87" width="388" height="334" rx="12" fill="#e2edf3" stroke="#acc2ce"/>
+<g font-size="18" font-weight="bold"><text x="638" y="112">J4</text><text x="706" y="112">Top board only</text></g>
+<g font-size="17"><text x="637" y="138">1   +</text><text x="708" y="138">VBAT to the whole stack</text><text x="637" y="257">4   C</text><text x="708" y="257">BAT</text><text x="637" y="349">2   −</text><text x="708" y="349">GND</text><text x="637" y="399">3   K</text><text x="708" y="399">KEY_N to GPIO17</text></g>
+<rect x="802" y="221" width="170" height="59" rx="5" fill="white" stroke="#bd4628"/>
+<text x="887" y="256" text-anchor="middle" font-size="17">U9 · 100 mA</text>
+<path d="M886 199V221M802 250H750" stroke="#bd4628" stroke-width="3"/>
+<text x="886" y="190" text-anchor="middle" font-size="16">J5 VBUS 5 V</text>
+<text x="36" y="441" font-size="15">SPDT ON–OFF–ON, break before make. Never join 1 and 4. Use RUN for native USB programming with all J1 leads removed.</text>
 </g></svg>

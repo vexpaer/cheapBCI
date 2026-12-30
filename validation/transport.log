@@ -1,3 +1,3 @@
 Synthetic 10 Hz / 60 Hz band power test passed. No RF or physical UART.
-UDP loopback {"channels": 64, "sps": 1000, "gain": 12, "mux": 1, "seconds": 12.003226, "received_rows": 12008, "missing_rows": 0, "stale_frames": 0, "observed_sps": 1000.0644654184337, "application_Mbit_s": 1.5641008239144303, "clipped_values": 0, "complete_2s_windows": 6}
-Linux PTY {"channels": 64, "sps": 1000, "gain": 12, "mux": 1, "seconds": 12.003277, "received_rows": 12012, "missing_rows": 0, "stale_frames": 0, "observed_sps": 1000.3934959673824, "application_Mbit_s": 1.5646154276929858, "clipped_values": 0, "complete_2s_windows": 6}
+UDP loopback {"channels": 64, "sps": 1000, "gain": 12, "mux": 1, "seconds": 12.004955, "received_rows": 12004, "missing_rows": 0, "stale_frames": 0, "observed_sps": 999.5872178761218, "application_Mbit_s": 1.5633544087582545, "clipped_values": 0, "complete_2s_windows": 6}
+Linux PTY {"channels": 64, "sps": 1000, "gain": 12, "mux": 1, "seconds": 12.003471, "received_rows": 12008, "missing_rows": 0, "stale_frames": 0, "observed_sps": 1000.0440976626106, "application_Mbit_s": 1.5640689687443232, "clipped_values": 0, "complete_2s_windows": 6}

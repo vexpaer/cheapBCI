@@ -14,6 +14,34 @@ def verify(f):
     expected = (f.first+np.arange(4)[:,None])*64+np.arange(f.counts.shape[1])[None,:]-320000
     np.testing.assert_array_equal(f.counts,expected)
 class Tests(unittest.TestCase):
+    def test_usb_config(self):
+        import serial
+        from unittest.mock import MagicMock,patch
+        fake=MagicMock()
+        port=fake.__enter__.return_value
+        port.readline.side_effect=[b'ROM log',b'CB2 READY\n',b'OK\n']
+        with patch.object(serial,'Serial',side_effect=[serial.SerialException('removed'),fake]):
+            c.configure(c.arguments(['--set','TEST','--boards','8','--sps','1000','--mux','0','--radio','wifi']))
+        port.write.assert_called_once_with(b'SET 1000 12 0 1 8\n')
+    def test_phase(self):
+        import phase
+        import csv
+        lag=np.array([0.,1.,-.125,.5,-1.,.15,.25,.375])
+        with tempfile.TemporaryDirectory() as tmp:
+            f=tmp+'/sim.csv'
+            for rate in c.RATES:
+                with open(f,'w',newline='') as fp:
+                    writer=csv.writer(fp)
+                    writer.writerow(['seq','sps','gain','mux','missing_before']+[f'CH{i+1}_uV' for i in range(64)])
+                    for i in range(4*rate+1):
+                        channels=50*np.sin(2*np.pi*25*(i-lag)/rate)+14
+                        writer.writerow([(i-10)&c.MASK,rate,12,0,0,*np.repeat(channels,8)])
+                result=phase.analyze(f,25)
+                np.testing.assert_allclose(result['median_lag_samples'],lag)
+                self.assertEqual(max(result['max_abs_lag_samples']),1)
+                with self.assertRaises(ValueError):phase.analyze(f,17)
+                with open(f,'a') as fp:fp.write('9,250,12,0,1,'+'0,'*63+'0\n')
+                with self.assertRaises(ValueError):phase.analyze(f,25)
     def test_all_depths_rates(self):
         for n in range(1,9):
             for rate in c.RATES:

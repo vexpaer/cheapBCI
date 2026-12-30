@@ -73,7 +73,7 @@ def arguments():
     src.add_argument('--serial')
     src.add_argument('--ble',nargs='?',const='auto')
     p.add_argument('--seconds',type=float,default=60)
-    p.add_argument('--timeout',type=float,default=15)
+    p.add_argument('--timeout',type=float,default=30)
     p.add_argument('--boards',type=int,choices=range(1,9),default=8)
     p.add_argument('--sps',type=int,choices=cb.RATES,default=1000)
     a=p.parse_args()
