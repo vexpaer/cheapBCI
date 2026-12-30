@@ -1,29 +1,29 @@
 ESP-IDF v5.4.2
 962fa99e92663127814d51cfb9aa4b8f4363e417fbbe465de7a8fc043d633c33  firmware/sdkconfig.defaults
 6a07642c5547c4d2e560aa9be7a78e700511de86343823dff637cf4320676b27  firmware/CMakeLists.txt
-4174a522472097efa9d52f01e87c46c7009c120031c09a398f4fb8ce2def4cf0  firmware/main/CMakeLists.txt
-d747b01c55a65ff45fdd364a68d4a3901d48c951e5536c730274d998c2a5a118  firmware/main/afe.c
-4db1bf61f2d4646cec8a1921e3f10674020c2fee8b1d2a0da963d8bb83eab8d4  firmware/main/node.c
-bcd500f8a608d7f4af4c61c959c78467025f10d28a83e113376e8edd041306a9  firmware/main/radio.c
-6f9f57f599c20739e2673c0ac73ca51369d94bdaff2ed5658bd0e0a6c0e8ddaf  firmware/main/frame.h
-1c9a3480f8cedf88a5b9a643cfae44b596c6b8eae875744bb6366bae32ad8b64  firmware/main/node.h
-Project 2.0-1155e25b9854
+b39668592a4c87b9b31c12ac52bef40c51dc061b7170d02761e80fb28a86a39e  firmware/main/CMakeLists.txt
+539ee5b1f05510c1f39086d1153ae9539cc98740470f761951425b16c83013ff  firmware/main/afe.c
+10e6d55cf59c539a12c94a2e9e765458bf1f23111fd8d19b13d9c64f16b4debe  firmware/main/node.c
+1b8bf841b04cbdae5475f42dc4586b56a41b5e98cda9ad549656cb16046bd507  firmware/main/radio.c
+769e0f789415e95226a7a28fd05f7d7745f86bcfb2ef7ffb93de19cb2cb6781f  firmware/main/frame.h
+8d935ce4244ed0472044c49b5d466888437e30295c4a2f72064d01102822bbf4  firmware/main/node.h
+Project 2.1-40ac4b0e17b1
 esptool.py v4.14.0
 Bootloader binary size 0x3520 bytes. 0x4ae0 bytes (58%) free.
 esptool.py v4.14.0
-cheapBCI.bin binary size 0xf5db0 bytes. Smallest app partition is 0x177000 bytes. 0x81250 bytes (34%) free.
+cheapBCI.bin binary size 0xf65c0 bytes. Smallest app partition is 0x177000 bytes. 0x80a40 bytes (34%) free.
 Project build complete. To flash, run:
 esptool.py v4.14.0
-Wrote 0x105db0 bytes to file cheapBCI-S3.bin, ready to flash to offset 0x0
+Wrote 0x1065c0 bytes to file cheapBCI-S3.bin, ready to flash to offset 0x0
 esptool.py v4.14.0
 File size: 13600 (bytes)
-Checksum: 9e (valid)
-Validation Hash: 74a68abd88107a6d7965f3aaeec7e1f63748d2ee5bb4f9910e2577abc63318e5 (valid)
+Checksum: cd (valid)
+Validation Hash: 4784efee34836966cba3e6675f01b881d9b0b92aee8a68094846f1bd6309ea70 (valid)
 esptool.py v4.14.0
-File size: 1007024 (bytes)
-Checksum: 2d (valid)
-Validation Hash: 1d13fe0c4081223d410f14da29df46b3782a9fbc3e3ea7814384ba52d11c3ed7 (valid)
+File size: 1009088 (bytes)
+Checksum: f0 (valid)
+Validation Hash: e0030c9ce0993b5778eae38a01e6c8d82719c20fe066578b26e80e32f221f0f4 (valid)
 verified 0x00000 bootloader/bootloader.bin 13600 bytes
 verified 0x08000 partition_table/partition-table.bin 3072 bytes
-verified 0x10000 cheapBCI.bin 1007024 bytes
-b8f58bcbd21d4f61d1e737b781b211d6ebc8f0de0d01d69c72f6487a8f1de1c6  cheapBCI-S3.bin
+verified 0x10000 cheapBCI.bin 1009088 bytes
+3805d3aef439e18c1018c587f708b704c2e67d417a5ddeec86da58a4dd0c8b53  cheapBCI-S3.bin
