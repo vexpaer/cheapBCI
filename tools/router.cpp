@@ -129,7 +129,7 @@ int main(int argc,char**argv){
  go("L1",.28);go("L2",.28);go("SW",.45);go("VA",.2);go("FB");
  for(int i=1;i<=8;i++){go("LIM"+to_string(i));go("E"+to_string(i));go("CH"+to_string(i));}
  for(auto s:{"LIM_REF","LIM_BIAS","E_REF","E_BIAS","BINV","BIAS","VC1","VC2","VC3","VC4","VREF","BYP"})go(s,.18);
- go("BOOST",.3);
+ go("BOOST",.3);go("BUF");go("RIN");
  // Wide, direct VBAT trunk on the connector side.
  nameOf="VBAT";tr=6;
  auto pt=[](int x,int y){return y*X+x;};

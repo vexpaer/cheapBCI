@@ -25,6 +25,8 @@ def make():
     text(421,290,'09    MECHANICAL')
     pos={'U1':(213,111),'U2':(368,111),'J1':(126,63),'J2':(500,61),'J3':(500,110),
          'U3':(500,160),'J4':(44,311),'U4':(135,317),'U5':(240,313),'U6':(345,313)}
+    pos.update(U7=(126,168),R38=(430,371),C27=(477,371),R39=(524,371))
+    text(414,354,'10    ROOT REFERENCE   /   follower isolation + bypass + gate')
     for i in range(20): pos['R'+str(i+1)]=(32+45*(i%2),46+14*(i//2))
     for i,k in enumerate(['R21','C1']): pos[k]=(126,120+i*17)
     for i in range(12): pos['C'+str(i+2)]=(33+i%4*43,215+i//4*19)
@@ -55,11 +57,12 @@ def make():
             ang=0 if left else 180
             kind='passive'
             if ref.startswith('U'):
-                if name in ['AVDD','AVDD1','AVSS','AVSS1','DGND','DVDD','3V3','GND','PGND','VCC','VINA','VIN','EP'] or (ref=='U6' and name=='IN'): kind='power_in'
+                if name in ['VDD','VSS','AVDD','AVDD1','AVSS','AVSS1','DGND','DVDD','3V3','GND','PGND','VCC','VINA','VIN','EP'] or (ref=='U6' and name=='IN'): kind='power_in'
                 elif (ref,name) in [('U4','VOUT'),('U6','OUT')]:kind='power_out'
+                elif ref=='U7' and name=='OUT':kind='tri_state'
                 elif name in ['DOUT','DRDY_N','BIASOUT','1Y','2Y','SW']: kind='output'
                 elif name.startswith(('IN','IO','GPIO')) or name=='CLK':kind='bidirectional' if not name.startswith('IN') else 'input'
-                elif name in ['CS_N','DIN','SCLK','PWDN_N','RESET_N','START','DAISY_IN','CLKSEL','RESV1','EN','1A','2A','FB','PS_SYNC']:kind='input'
+                elif name in ['SHDN_N','CS_N','DIN','SCLK','PWDN_N','RESET_N','START','DAISY_IN','CLKSEL','RESV1','EN','1A','2A','FB','PS_SYNC']:kind='input'
             if (ref,i) in [('J4',1),('J4',2),('D1',1),('R35',2)]:kind='power_out'
             pinlist.append(f'(pin {kind} line (at {off} {dy} {ang})(length 2.54)(name "{name}" {fx(1.0)})(number "{i}" {fx(0.9)}))')
             xx=x+off; yy=y-dy

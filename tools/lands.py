@@ -4,7 +4,7 @@ from pathlib import Path
 out={}
 for code in sorted(set(re.findall(r'\bC\d{3,}\b',Path(sys.argv[1]).read_text()))):
     try:
-        url=f'https://lceda.cn/api/products/{code}/components?version=6.4.19.5'
+        url=f'https://easyeda.com/api/products/{code}/components?version=6.4.19.5'
         with urllib.request.urlopen(urllib.request.Request(url,headers={'Accept':'application/json','User-Agent':'cheapBCI CAD audit 2.0'}),timeout=12) as f:
             package=json.load(f)['result']['packageDetail']['dataStr']
         pads=[s.split('~') for s in package['shape'] if s.startswith('PAD~')]

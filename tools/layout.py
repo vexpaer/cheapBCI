@@ -27,7 +27,14 @@ for row,i in enumerate(channels):
     r(2*i,'120k',11.16,yy,f'LIM{i}',f'CH{i}')
 for k,s,v in [(0,'REF','120k'),(1,'BIAS','499k')]:
     r(17+k*2,v,8.16,23.6+1.5*k,'E_'+s,'LIM_'+s)
-    r(18+k*2,v,11.16,23.6+1.5*k,'LIM_'+s,s)
+    r(18+k*2,v,11.16,23.6+1.5*k,'LIM_'+s,'RIN' if k==0 else s)
+
+# The gate stays low at reset and on all child nodes (TI SBOS839N Fig. 5-4).
+put('U7','TLV9061SIDBVR','SOT6',9.6,8.45,0,'BUF GND RIN BUF REFEN AV5',
+    'OUT VSS IN+ IN- SHDN_N VDD','C2058350')
+r(38,'100R',6,8.65,'BUF','REF',90)
+c(27,'100n',13.05,8.4,A,angle=90)
+r(39,'10k',12.4,5.45,'REFEN')
 
 pin_names=[f'IN{i}{sign}' for i in channels for sign in 'NP']+'''
 SRB1 SRB2 AVDD AVSS AVDD AVDD AVSS VREFP VREFN VCAP4 NC27 VCAP1 NC29 VCAP2 RESV1 AVSS
@@ -59,7 +66,7 @@ r(28,'10k',27.75,19,'CS_N',V)
 r(29,'10k',27.75,22.2,'RESET_N',V)
 # ESP32-S3-MINI-1U, pin 61 is the central nine-pad array
 io=list(range(22))+[26,47,33,34,48,35,36,37,38,39,40,41,42,43,44,45]
-gpio={0:'BOOT',4:'DRDY_N',5:'MISO',6:'SCLK',7:'CS_N',8:'START',9:'RESET_N',10:'MOSI',
+gpio={0:'BOOT',2:'REFEN',4:'DRDY_N',5:'MISO',6:'SCLK',7:'CS_N',8:'START',9:'RESET_N',10:'MOSI',
       11:'ROOT',12:'CHILD_N',13:'PTX',14:'PRX',15:'CTX',16:'CRX',43:'TXD',44:'RXD'}
 mpins=['GND','GND','3V3']+['IO'+str(i) for i in io]+['GND','GND','IO46','EN']+['GND']*20
 mnets=[G,G,V]+[gpio.get(i,'-') for i in io]+[G,G,'-','EN']+[G]*20

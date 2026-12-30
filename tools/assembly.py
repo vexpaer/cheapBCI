@@ -15,7 +15,7 @@ groups=collections.defaultdict(list)
 for r,d in parts.items():
     if d['code']:groups[d['code']].append(r)
 assert groups.keys()==data.keys()
-offset={'U1':270,'U3':270,'U5':270,'U6':180}
+offset={'U1':270,'U3':270,'U5':270,'U6':180,'U7':180}
 names={'TQFP64':'TQFP-64_10x10_P0.5','MINI':'ESP32-S3-MINI-1U','SOT6':'SOT-23-6',
        'VSON':'VSON-10-EP_3x3','SOT5':'SOT-23-5','PH2':'JST-PH-2_RA','SH10':'JST-SH-10_RA','SH12':'JST-SH-12_RA',
        'M4020':'WE-MAPI-4020','M4030':'WE-MAPI-4030'}
@@ -53,7 +53,7 @@ def reread(name):
     with (dest/(name+'.csv')).open(encoding='utf-8-sig') as f:return list(csv.DictReader(f))
 a=[r for row in reread('BOM') for r in row['Designator'].split(',')]
 b=[row['Designator'] for row in reread('CPL')]
-assert sorted(a)==sorted(b)==evidence['refs'] and len(set(a))==75
+assert sorted(a)==sorted(b)==evidence['refs'] and len(set(a))==79
 for row in reread('CPL'):
     r=row['Designator'];d=parts[r]
     assert abs(float(row['Mid X'][:-2])-d['x'])<1e-5 and abs(float(row['Mid Y'][:-2])+d['y']-H)<1e-5
@@ -64,7 +64,7 @@ for row in reread('BOM')+reread('Manual'):
 
 plots=Path(sys.argv[1]);files=sorted(plots.iterdir())
 assert len(files)==13 and {p.suffix for p in files}==set('.gbrjob .drl .gtl .gbl .g1 .g2 .gbs .gts .gto .gbo .gtp .gm1'.split())
-logs=['Catalog snapshot UTC '+db['utc'],'BOM / CPL / top paste / schematic = 75 SMT references, no DNP, manual J4 excluded.',f'{len(groups)} in-stock part numbers. Standalone component subtotals in USD without wastage or fees.']
+logs=['Catalog snapshot UTC '+db['utc'],'BOM / CPL / top paste / schematic = 79 SMT references, no DNP, manual J4 excluded.',f'{len(groups)} in-stock part numbers. Standalone component subtotals in USD without wastage or fees.']
 for n in [1,2,8]:
     total=sum(price(code,n*len(refs)) for code,refs in groups.items())
     logs.append(f'{n} nodes   {total:.4f} USD   {total/n:.4f} per board   SMT only {total-price("C173752",n):.4f}')
@@ -79,7 +79,7 @@ with zipfile.ZipFile(dest/'Gerber.zip','w',compression=zipfile.ZIP_DEFLATED) as 
             for w in ws:
                 logs.append('Gerbonara parser note '+file.name+' '+str(w.message).split(': ',1)[-1])
                 assert 'G90 header statement found after end of header' in str(w.message)
-            assert len(x.objects)==(3 if 'NPTH' in file.name else 128)
+            assert len(x.objects)==(3 if 'NPTH' in file.name else len(evidence["holes"])-3)
             holes+=[(o.x,o.y,o.tool.diameter) for o in x.objects]
             shutil.copyfile(file,dest/file.name)
         else:
@@ -96,7 +96,7 @@ with zipfile.ZipFile(dest/'Gerber.zip','w',compression=zipfile.ZIP_DEFLATED) as 
         z.write(file,file.name)
 def drills(s):return sorted(tuple(round(i,4) for i in row) for row in s)
 assert drills(holes)==drills(evidence['holes'])
-logs+=['All 131 drill centers and diameters agree with PCB. M48, metric decimal, G90 absolute.','All 341 top paste flash centers and references agree with the PCB. No bottom paste.','CAM origin (0,0) is bottom left. Edge center lines give 46 x 42 mm.','No vendor order, proprietary DFM, RF test, or physical inspection performed.']
+logs+=[f'All {len(holes)} drill centers and diameters agree with PCB. M48, metric decimal, G90 absolute.',f'All {sum(paste.values())} top paste flash centers and references agree with the PCB. No bottom paste.','CAM origin (0,0) is bottom left. Edge center lines give 46 x 42 mm.','No vendor order, proprietary DFM, RF test, or physical inspection performed.']
 Path('validation/production.txt').write_text('\n'.join(logs)+'\n')
 print('\n'.join(logs[:7]))
 
@@ -146,8 +146,8 @@ for page in [1,2]:
     else:
         label(844,770,'Assembly library rotation',17,teal,True)
         label(844,740,'Ref          LCSC                    PCB       + trim       CPL',12,muted,True)
-        for i,r in enumerate(['U1','U2','U3','U4','U5','U6','J1','J2','J3','D1']):
-            d=parts[r];ang=d['angle'];s=offset.get(r,0);y=709-35*i
+        for i,r in enumerate(['U1','U2','U3','U4','U5','U6','U7','J1','J2','J3','D1']):
+            d=parts[r];ang=d['angle'];s=offset.get(r,0);y=709-32*i
             for x,v in zip([844,896,1007,1071,1131],[r,d['code'],ang,s,(ang+s)%360]):label(x,y,str(v),13,navy,True)
         for i,t in enumerate(['Dots indicate pad 1, K or battery +.','CPL uses counterclockwise degrees.','Do not apply the offset twice.','Compare uploaded JLC preview to this sheet.','J4 is hand soldered. Check the harness','polarity with a meter before mating.','U2 requires the module footprint,','not the generic QFN catalog description.']):
             label(844,329-25*i,t,12,red if i in (3,6) else muted)

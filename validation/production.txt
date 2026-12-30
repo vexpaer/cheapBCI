@@ -1,22 +1,22 @@
-Catalog snapshot UTC 2026-12-30T04:17:12.879628+00:00
-BOM / CPL / top paste / schematic = 75 SMT references, no DNP, manual J4 excluded.
-27 in-stock part numbers. Standalone component subtotals in USD without wastage or fees.
-1 nodes   44.5276 USD   44.5276 per board   SMT only 44.4878
-2 nodes   89.0552 USD   44.5276 per board   SMT only 88.9756
-8 nodes   353.4160 USD   44.1770 per board   SMT only 353.0976
-cheapBCI-B_Cu.gbl    objects 213
+Catalog snapshot UTC 2026-12-30T08:56:28.890200+00:00
+BOM / CPL / top paste / schematic = 79 SMT references, no DNP, manual J4 excluded.
+28 in-stock part numbers. Standalone component subtotals in USD without wastage or fees.
+1 nodes   45.0402 USD   45.0402 per board   SMT only 45.0004
+2 nodes   90.0804 USD   45.0402 per board   SMT only 90.0008
+8 nodes   357.5168 USD   44.6896 per board   SMT only 357.1984
+cheapBCI-B_Cu.gbl    objects 221
 cheapBCI-B_Mask.gbs    objects 5
 cheapBCI-B_Silkscreen.gbo    objects 626
 cheapBCI-Edge_Cuts.gm1    objects 4
-cheapBCI-F_Cu.gtl    objects 935
-cheapBCI-F_Mask.gts    objects 349
-cheapBCI-F_Paste.gtp    objects 341
-cheapBCI-F_Silkscreen.gto    objects 620
-cheapBCI-In1_Cu.g1    objects 129
-cheapBCI-In2_Cu.g2    objects 130
+cheapBCI-F_Cu.gtl    objects 981
+cheapBCI-F_Mask.gts    objects 361
+cheapBCI-F_Paste.gtp    objects 353
+cheapBCI-F_Silkscreen.gto    objects 636
+cheapBCI-In1_Cu.g1    objects 139
+cheapBCI-In2_Cu.g2    objects 140
 Gerbonara parser note cheapBCI-NPTH.drl G90 header statement found after end of header
 Gerbonara parser note cheapBCI-PTH.drl G90 header statement found after end of header
-All 131 drill centers and diameters agree with PCB. M48, metric decimal, G90 absolute.
-All 341 top paste flash centers and references agree with the PCB. No bottom paste.
+All 141 drill centers and diameters agree with PCB. M48, metric decimal, G90 absolute.
+All 353 top paste flash centers and references agree with the PCB. No bottom paste.
 CAM origin (0,0) is bottom left. Edge center lines give 46 x 42 mm.
 No vendor order, proprietary DFM, RF test, or physical inspection performed.

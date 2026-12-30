@@ -40,7 +40,7 @@ for r,f in pcbs.items():
         pins[r,num]=net
         if num=='1':pad1[r]=[x,y]
     assert {i for ref,i in pins if ref==r}=={str(k+1) for k in range(len(d['nets']))}
-assert nodes==pins and len(smd)==75
+assert nodes==pins and len(smd)==79
 for t in b.GetTracks():
     if isinstance(t,p.PCB_VIA):
         x,y=xy(t.GetPosition());drill=mm(t.GetDrillValue())
@@ -66,14 +66,20 @@ assert row('U4')=='V33 L2 GND L1 VBAT VBAT VBAT VA GND V33 GND'.split()
 assert row('U5')=='SW GND FB VBAT VBAT'.split() and row('U6')=='BOOST GND BOOST BYP AV5'.split()
 assert list(zip(row('J3'),row('J2')))==list(zip('REF GND FCLK GND FSTART CTX CRX GND CHILD_N VBAT VBAT GND'.split(),'REF GND CLK GND START PRX PTX ROOT GND VBAT VBAT GND'.split()))
 assert 'BIAS' not in row('J2')+row('J3')
-assert len(vias)==126 and len(holes)==131
+assert row('U7')=='BUF GND RIN BUF REFEN AV5'.split() and row('U2')[5]=='REFEN'
+assert row('R38')==['BUF','REF'] and row('R39')==['REFEN','GND']
+assert row('R17')+row('R18')==['E_REF','LIM_REF','LIM_REF','RIN']
+assert row('R19')+row('R20')==['E_BIAS','LIM_BIAS','LIM_BIAS','BIAS']
+assert all(parts[r]['value']=='499k' for r in ('R19','R20'))
+assert all(parts[r]['value']=='120k' for r in ('R17','R18'))
+assert len(vias)>0 and len(holes)==len(vias)+5 and len(paste)==353
 data=dict(holes=holes,pad1=pad1,refs=sorted(smd),paste=paste)
 Path('.cache/audit.json').write_text(json.dumps(data))
 report=f"""KiCad XML netlist vs PCB vs layout.py
 References {len(pcbs)}, unique electrical pin keys {len(nodes)}, nets excluding NC {len(set(v for v in pins.values() if not v.startswith('unconnected')))}
 Four layers, top assembly {len(smd)}, manual J4, no bottom paste
 All references, values, footprint IDs, LCSC fields, signal pad numbers and nets matched.
-Position and orientation vs KiCad POS checked for 76 purchased components.
+Position and orientation vs KiCad POS checked for 80 purchased components.
 Pin checks passed for local AFE bus, distributed link, supply pinouts and channel ladders.
 Through vias {len(vias)}, 0.30 / 0.55 mm, PTH connector pins 2, NPTH 3
 Minimum via drill edge to top pad bounding box {minimum:.3f} mm, no drill in pad.
