@@ -1,0 +1,16 @@
+"""Retrieve only package pad geometry to compare assembly rotations."""
+import urllib.request, json, re, time, sys
+from pathlib import Path
+out={}
+for code in sorted(set(re.findall(r'\bC\d{3,}\b',Path(sys.argv[1]).read_text()))):
+    try:
+        url=f'https://easyeda.com/api/products/{code}/components?version=6.4.19.5'
+        with urllib.request.urlopen(url,timeout=12) as f:
+            package=json.load(f)['result']['packageDetail']['dataStr']
+        pads=[s.split('~') for s in package['shape'] if s.startswith('PAD~')]
+        out[code]=[[x[8],float(x[2]),float(x[3]),float(x[4]),float(x[5]),x[11]] for x in pads]
+        print(code,len(pads),flush=True)
+    except Exception as exc:
+        print(code,str(exc),flush=True)
+    Path('lands.json').write_text(json.dumps(out,indent=1))
+    time.sleep(.8)

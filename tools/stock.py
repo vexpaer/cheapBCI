@@ -1,6 +1,6 @@
 """Snapshot public PCBA catalog responses. No customer login or order submission."""
 from datetime import datetime, timezone
-import csv, json, re, sys, time, urllib.request
+import json, re, sys, time, urllib.request
 from pathlib import Path
 
 def get(code):
@@ -11,7 +11,7 @@ def get(code):
     if not data or data.get('componentCode') != code:
         raise ValueError('catalog code not returned')
     return {k:v for k,v in data.items() if any(s in k.lower() for s in
-            ('code','model','componentname','stock','price','brand','library','package','status','assembly','type','solder','mount','jlc','componentstandard','encapsulation','componentproduct')))}
+            ('code','model','componentname','stock','price','brand','library','package','status','assembly','type','solder','mount','jlc','componentstandard','encapsulation','componentproduct'))}
 
 if __name__ == "__main__":
     out = Path("stock.json")
