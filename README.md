@@ -1,49 +1,102 @@
-# cheapBCI v2.2
+<div align="center">
 
-一块板采集 8 路，最多 8 块组成 64 路。每层使用同一份 PCB、BOM 和固件。CBM24AD99Q 输出 24 bit 数据，ESP32-S3-MINI-1U 逐级汇总，最上层通过 Wi-Fi、ESP-NOW 或小规模 BLE 发送。
+# cheapBCI
 
-**仅限浮地模拟器台架，禁止连接人体。** USB 与板上共地。必须安装整栈机械互锁和带开关的电池线束。已完成设计文件复核和软件测试，首件电气、机械、同步和射频性能待实测。
+**Modular 8-to-64-channel, 24-bit synchronous biopotential acquisition stack**
 
-[下载完整台架首件包](https://github.com/vexpaer/cheapBCI/raw/refs/heads/main/dist/cheapBCI-v2.2-JLC.zip) · [SHA-256](https://github.com/vexpaer/cheapBCI/blob/main/dist/cheapBCI-v2.2-JLC.zip.sha256) · [下单、装配和烧录](manufacturing/ORDER.zh-CN.md) · [验证记录](docs/validation.md)
+**English** | [中文](README.zh-CN.md)
 
-![一板、两板、四板和八板堆叠](docs/img/stack.jpg)
+[Download First-Article Bundle](https://github.com/vexpaer/cheapBCI/raw/refs/heads/main/dist/cheapBCI-v2.2-JLC.zip) · [SHA-256](https://github.com/vexpaer/cheapBCI/blob/main/dist/cheapBCI-v2.2-JLC.zip.sha256) · [Order & Flashing Guide](manufacturing/ORDER.zh-CN.md) · [Design](docs/design.md) · [Protocol & API](docs/protocol.md) · [Validation](docs/validation.md)
 
-[单板 8 路](docs/img/n1.png)　[双板 16 路](docs/img/n2.png)　[四板 32 路](docs/img/n4.png)　[八板 64 路](docs/img/n8.png)
+<br>
 
-## 板卡和装配
+![1-, 2-, 4-, and 8-board stacks](docs/img/stack.jpg)
 
-| 元件面 | 背面 |
+[1-board (8 ch)](docs/img/n1.png) · [2-board (16 ch)](docs/img/n2.png) · [4-board (32 ch)](docs/img/n4.png) · [8-board (64 ch)](docs/img/n8.png)
+
+</div>
+
+> [!CAUTION]
+> **Floating bench simulator only — never connect to humans.** This hardware has no galvanic patient isolation and shares ground with USB. The full-stack mechanical interlock and break-before-make single-battery harness are mandatory safety fixtures. Design files, firmware build, and host software tests are verified; first-article electrical, mechanical, synchronization, and RF performance must be measured on physical hardware before use.
+
+## Overview
+
+Each board acquires 8 differential 24-bit channels using a **CBM24AD99Q** analog front end and an **ESP32-S3-MINI-1U** module. Up to 8 identical boards stack directly board-to-board to form a **64-channel synchronous system**—sharing one PCB, one BOM, and one firmware image across every layer. Only the top (root) board runs the radio, streaming aggregated packets over **Wi-Fi UDP**, **ESP-NOW v2**, or low-channel-count **BLE**.
+
+### Key Specifications
+
+| Parameter | Specification |
 |---|---|
-| ![正面，J2 排母向上，J1 向左](docs/img/top.png) | ![背面，J3 排针向下，J1 逐脚标识](docs/img/back.png) |
+| **Channels** | 8 per board, scalable 1–8 boards (8–64 channels) with identical hardware & firmware |
+| **Analog Front End** | CBM24AD99Q (24-bit, 250 / 500 / 1000 SPS, PGA gain 1–24×, local TLV9061S `REF` buffer, root-only `BIAS`) |
+| **MCU & Radio** | ESP32-S3-MINI-1U-N8 (external 2.4 GHz antenna); Wi-Fi UDP, ESP-NOW v2 (24 Mbit/s), BLE (≤500 ch·SPS) |
+| **ESP-NOW Receiver** | Any generic ≥8 MB ESP32-S3 devkit with native USB-C (`bridge` mode, no jumpers or extra AFE needed), or a spare board |
+| **Inter-Board Bus** | Direct 2×6 2.54 mm board-to-board headers (`J3` → `J2`, keyed pin 12, 180° alternating rotation), hardware `CLK` & `START`, 4 Mbaud UART |
+| **PCB & Assembly** | 50 × 49 × 1.6 mm, 4-layer FR-4, 94 top-side SMT parts + 3 hand-soldered THT connectors (`J2`, `J3`, `J4`) |
+| **Power & Charging** | Single protected 1S Li-ion cell on root `J4` (`RUN / OFF / CHARGE` SPDT switch); native USB-C flashing; ~196 mA on-board charger (`MCP73831`) |
+| **Host Tooling** | Python CLI & async API with live plot, CSV, BDF+, LSL outlet, throughput meter, and multi-board phase check |
 
-| 单板斜视 | 三层爆炸装配 |
+## Hardware & Mechanical Gallery
+
+| Top (Component Side) | Bottom |
 |---|---|
-| ![单板斜视](docs/img/iso.png) | ![相邻板转 180 度，排针、排母、四角绝缘柱](docs/img/exploded.png) |
+| ![Top view: J2 up, J1 left, J5 USB-C right](docs/img/top.png) | ![Bottom view: J3 down, J1 pin legend, J4 polarity](docs/img/back.png) |
 
-图由 [KiCad 板文件](hardware/cheapBCI.kicad_pcb) 和[装配脚本](tools/render.py)生成。器件采用标称尺寸模型。堆叠图保留实际板距，爆炸图拉开层间距离。为看清插接结构，图中省略外部线束、天线、底座和滑板。[互锁打印件](manufacturing/Interlock-STL.zip) 含底座、1–8 层滑板和 J1 线束尾套。
+| Isometric Single Board | Three-Board Exploded Stack |
+|---|---|
+| ![Single-board isometric render](docs/img/iso.png) | ![Alternating 180-degree board stack with M2 standoffs](docs/img/exploded.png) |
 
-- 板框 50 × 49 × 1.6 mm，四层，94 个顶面 SMT 位号，3 个手焊通孔连接器。v2.2 保持与 v2.1 外形和互锁件完全兼容，将 J4 电池座成品孔径按 JST FR-4 规格扩至 0.88 mm，充电电流由 100 mA 提升至约 196 mA（R50 = 5.1 kΩ，复用基础库 C23186），VBUS 全正面避让 J5 四外壳槽 >0.91 mm，并补充顶面 `G / IO0 / EN` 丝印与全器件 CPL 绝对原点审计。
-- 上板 J3 朝下插入下一板 J2。相邻板在平面内转 180°，四角 M2 绝缘柱高 12.00 mm，板距 13.6 mm；核对立创商城 J2（8.50 mm）与 J3（6.00 / 2.54 mm）规格后理论插深 5.04 mm、肩隙 0.96 mm。两端第 12 位做机械键，须按装配说明改针。
-- 只在最上板接带钥匙的电池插头。RUN 为全栈供电，CHARGE 仅充电（名义 196 mA）。原生 USB-C 烧录时选 RUN。机械滑板在采集端遮住全部 USB，在维护端遮住全部 J1。
-- 250 / 500 / 1000 SPS，逐级自动编号，硬件 CLK 和 START，4 Mbaud 双向逐跳通信，冷启动 `ARM` / `READY` 控制帧支持带超时和 CRC-16 的滑窗重同步。每板本地缓冲 REF，只有根板使用 BIAS。外部模式必须指定预期板数。
+Renders are generated directly from the [KiCad board](hardware/cheapBCI.kicad_pcb) via [render.py](tools/render.py) using nominal component dimensions. Harnesses, antenna, base, and slider are omitted for clarity. The [Interlock STL archive](manufacturing/Interlock-STL.zip) contains the insulating base, 1–8 board sliders, and `J1` cable-strain sleeves.
 
-## 从首件到采样
+### Architecture Highlights
 
-1. 下载后解压，PCB 入口只上传 [Gerber.zip](manufacturing/Gerber.zip)（嘉立创标准 SMT 请由板厂加 ≥5 mm 工艺边，细间距焊盘建议沉金）。顶面贴片使用 [BOM](manufacturing/BOM.csv) 和 [CPL](manufacturing/CPL.csv)。对照 [Assembly.pdf](manufacturing/Assembly.pdf) 复核厂商预览，重点检查 U2 必须显示 MINI-1U 模组、J1/J5 塑壳原点重合度，以及首次插线前补焊 J5 四个金属化外壳槽。另购 [通孔件](manufacturing/Manual.csv) 和 [整栈配件](manufacturing/Harness.csv)。
-2. 按[操作说明](manufacturing/ORDER.zh-CN.md)完成功率检查、互锁验收、逐块烧录和根板配置。首次选单板 Wi-Fi、250 SPS、内部短路。验证内测波后再接浮地模拟器。
-3. 电脑连接 `cheapBCI-LAB`，台架口令 `CB2-bench-only`。从项目根目录运行。
+- **Zero Inter-Board Harnesses**: Upper `J3` plugs directly downward into lower `J2` with alternating 180° board rotation, 12.00 mm M2 insulating standoffs (13.6 mm pitch), 5.04 mm nominal pin engagement, and 0.96 mm shoulder clearance (verified against LCSC `C2897407` / `C124388` specs). Pin 12 is omitted on both sides as a physical polarization key.
+- **Single-Root Power & Mechanical Interlock**: Only the top board accepts the keyed 4-pin battery harness (`J4`, 0.88 mm JST-spec PTH holes). `RUN` powers the stack; `CHARGE` disconnects the stack load and charges at ~196 mA from root `J5`. The 3D-printed slider travels 18 mm to expose either all `J1` input ports (acquisition position) or root `J5` USB-C (service/charge position)—never both simultaneously.
+- **Synchronous Acquisition & Fail-Safe Link**: Root drives hardware `CLK` and `START` down the chain through `Ioff`-isolated buffers (`U8`, `U3`). Cold-start `ARM`/`READY` control frames use bounded, timeout + CRC-16 sliding-window resynchronization to discard power-on UART glitches, while streaming `SAMPLE` frames enforce strict fixed-length, sequence, configuration, and CRC checks at every hop.
+
+## Quick Start
+
+### 1. Fabricate & Assemble
+
+1. Extract the [First-Article Bundle](https://github.com/vexpaer/cheapBCI/raw/refs/heads/main/dist/cheapBCI-v2.2-JLC.zip) and verify `sha256sum -c CHECKSUMS.sha256`.
+2. **PCB**: Upload only [Gerber.zip](manufacturing/Gerber.zip) (4-layer, 1.6 mm, green/white, **ENIG finish recommended**, request **≥5 mm factory edge rails** for standard SMT).
+3. **Top-Side SMT**: Upload [BOM.csv](manufacturing/BOM.csv) and [CPL.csv](manufacturing/CPL.csv) (94 top-side references). Check the fab 3D preview against [Assembly.pdf](manufacturing/Assembly.pdf)—confirm **`U2` renders as the 15.4 mm MINI-1U module** (not a bare QFN), verify `J1`/`J5` alignment, and **confirm/touch-up all four `J5` plated USB-C shell slots** before plugging in a cable.
+4. **Hand-Fit & Fixtures**: Source through-hole connectors ([Manual.csv](manufacturing/Manual.csv)), harness parts ([Harness.csv](manufacturing/Harness.csv)), and print the matching interlock parts from [Interlock-STL.zip](manufacturing/Interlock-STL.zip).
+
+### 2. Flash & Configure
+
+Follow the step-by-step power bring-up, interlock verification, and native USB-C flashing workflow in [ORDER.zh-CN.md](manufacturing/ORDER.zh-CN.md). All boards share the single merged 8 MB image [cheapBCI-S3.bin](dist/cheapBCI-S3.bin).
+
+Start with a single board in Wi-Fi mode (250 SPS, internal short) and confirm the internal test wave before connecting a floating simulator:
 
 ```sh
 python -m pip install -r software/requirements.txt
+# Connect to Wi-Fi AP "cheapBCI-LAB" (bench passphrase: CB2-bench-only)
 python software/cheapbci.py --wifi 192.168.4.1 --boards 1 --plot --csv bench.csv --bdf bench.bdf
 ```
 
-[协议与 Python 接口](docs/protocol.md)涵盖原始数据、LSL、BLE 限制和独立 ESP-NOW 接收器（v2.2 支持直接使用任意 ≥8 MB Flash、原生 USB-C 的通用 ESP32-S3 开发板作为 `bridge` 接收器，无需额外购买 AFE）。[measure.py](software/measure.py) 检查速率、丢帧和带内噪声。[phase.py](software/phase.py) 用各层同源输入检查相位。
+For full-rate 64-channel streaming over ESP-NOW, flash any generic ≥8 MB ESP32-S3 devkit (with native USB-C) using the same `cheapBCI-S3.bin`, set it to `bridge` mode, and read directly over USB CDC:
 
-## 成本和验证
+```sh
+python software/cheapbci.py --set COM8 --radio bridge
+python software/measure.py --serial COM8 --boards 8 --sps 1000 --timeout 30 --seconds 600
+```
 
-2026-12-30 的 [JLC 国际站快照](manufacturing/Cost.csv) 中，32 个板上料号均有库存。单板材料 $45.39，八板合计 $362.18。U1 单价 $29.27，快照库存 21 颗。价格不含 PCB、贴装、损耗和整机附件。[分档预算](manufacturing/Budget.csv) 给出 1/2/4/8 板用量和已报价的线束项。
+See [Protocol & Python API](docs/protocol.md) for raw packet decoding, LSL streaming, BLE limits, and configuration commands. Use [measure.py](software/measure.py) for throughput/drop/noise checks and [phase.py](software/phase.py) for cross-board phase verification.
 
-KiCad 10.0.9 ERC、DRC、未接焊盘和原理图一致性检查均为零问题；97 颗采购件通过相对焊盘几何与绝对 CPL 原点审计。独立目录重建与交付 CAM 几何一致。ESP-IDF 5.4.2 编译和合并镜像校验通过。C/Python 测试覆盖 UART 冷启动控制帧故障注入重同步与通用 S3 接收器拓扑真值表；64 路 × 1000 SPS 合成数据经 UDP 回环和 Linux 伪串口分别达到约 1.56 Mbit/s，测试期间均无缺行。实际无线吞吐、跨板相位、模拟噪声、充电温升和机械配合见[待测清单](docs/validation.md)。
+## Cost & Verification
 
-[设计依据](docs/design.md) · [KiCad 工程](hardware/cheapBCI.kicad_pro) · [原理图](manufacturing/schematic.pdf) · [装配位号图](docs/img/assembly.png) · [固件源码](firmware/main/node.c) · [烧录镜像](dist/cheapBCI-S3.bin)
+- **Component Snapshot (2026-12-30)**: All 32 board part numbers are in stock in [Cost.csv](manufacturing/Cost.csv). Standalone board BOM is **$45.39** (1 board) or **$362.18** (8 boards), excluding PCB, SMT assembly fees, wastage, and external fixtures. `U1` (CBM24AD99Q) is $29.27 (21 pcs snapshot stock). See [Budget.csv](manufacturing/Budget.csv) for 1/2/4/8-board scaling.
+- **Design & Software Checks**:
+  - **KiCad 10.0.9**: 0 ERC errors/warnings, 0 DRC violations, 0 unconnected pads, 0 schematic parity errors; 28 critical nets have 0 adjacent return-plane voids.
+  - **CAM & Placement Audit**: 97 purchased parts pass relative pad-geometry matching and absolute CPL-origin auditing ([land-audit.csv](validation/land-audit.csv)); isolated directory rebuild matches all 13 Gerber/drill/job layers and 30 design/CSV/audit files byte-for-byte ([rebuild.txt](validation/rebuild.txt)).
+  - **Firmware & Host Tests**: Clean ESP-IDF 5.4.2 target build with verified merged flash image ([firmware.txt](validation/firmware.txt)). C/Python test suites cover cold-start UART control-frame glitch resync, bridge topology truth tables, misaligned frame rejection, and 64-channel × 1000 SPS streaming over UDP loopback and Linux PTY (~1.56 Mbit/s, 0 missing rows).
+  - **Pending Physical Bring-Up**: Live RF throughput, hardware cross-board phase skew, analog noise floor, charger thermal rise, and mechanical fit are tracked in the [bench acceptance checklist](docs/validation.md).
+
+---
+
+<div align="center">
+
+[Design Rationale](docs/design.md) · [Protocol & API](docs/protocol.md) · [Order & Flashing](manufacturing/ORDER.zh-CN.md) · [Validation](docs/validation.md) · [Schematic](manufacturing/schematic.pdf) · [Assembly Map](docs/img/assembly.png) · [KiCad Project](hardware/cheapBCI.kicad_pro) · [Firmware](firmware/main/node.c)
+
+</div>

@@ -68,7 +68,7 @@ def preflight():
     assert (v/'mechanical.txt').read_text().count('port rays pass')==8
 
 def package():
-    files=[d/'SHA256SUMS',firmware,Path('README.md')]
+    files=[d/'SHA256SUMS',firmware,Path('README.md'),Path('README.zh-CN.md')]
     for name in ('manufacturing','validation','software','firmware','hardware','tools','tests','mechanical','docs'):
         for f in Path(name).rglob('*'):
             if not f.is_file() or any(s.startswith('.') or s in ('__pycache__','build') for s in f.parts):continue
