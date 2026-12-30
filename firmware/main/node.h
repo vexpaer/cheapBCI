@@ -8,11 +8,11 @@
 #include "esp_timer.h"
 #include "esp_rom_sys.h"
 #include "esp_check.h"
-enum {DRDY=4,MISO=5,SCK=6,CS=7,START=8,RST=9,MOSI=10,ROOT=11,CHILD_N=12,PTX=13,PRX=14,CTX=15,CRX=16};
+enum {REFEN=2,DRDY=4,MISO=5,SCK=6,CS=7,START=8,RST=9,MOSI=10,ROOT=11,CHILD_N=12,PTX=13,PRX=14,CTX=15,CRX=16};
 void fail(const char *msg) __attribute__((noreturn));
 #define REQUIRE(x) do{if(!(x))fail(#x);}while(0)
 void afe_init(config_t c,bool root);
-void afe_arm(void);
+void afe_arm(bool drive);
 void afe_read(uint8_t *dst);
 void radio_init(int mode);
 bool publish(const uint8_t *p,int n);

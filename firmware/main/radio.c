@@ -9,6 +9,7 @@
 #include "nimble/nimble_port.h"
 #include "nimble/nimble_port_freertos.h"
 #include "host/ble_hs.h"
+#include "host/util/util.h"
 #include "services/gap/ble_svc_gap.h"
 #include "services/gatt/ble_svc_gatt.h"
 
@@ -80,7 +81,7 @@ static void advertise(void){
     struct ble_gap_adv_params a={.conn_mode=BLE_GAP_CONN_MODE_UND,.disc_mode=BLE_GAP_DISC_MODE_GEN};
     REQUIRE(!ble_gap_adv_start(addr_type,NULL,BLE_HS_FOREVER,&a,gap_event,NULL));
 }
-static void sync_ble(void){REQUIRE(!ble_hs_id_infer_auto(0,&addr_type));advertise();}
+static void sync_ble(void){REQUIRE(!ble_hs_util_ensure_addr(0));REQUIRE(!ble_hs_id_infer_auto(0,&addr_type));advertise();}
 static void host(void *arg){nimble_port_run();nimble_port_freertos_deinit();}
 void radio_init(int mode){
     transport=mode;

@@ -10,6 +10,7 @@ static QueueHandle_t samples;
 static TaskHandle_t sampler;
 static volatile uint32_t edge;
 void fail(const char *msg){
+    gpio_set_level(REFEN,0);
     if(active){
         if(master)gpio_set_level(START,0);
         gpio_set_level(RST,0);
@@ -41,7 +42,7 @@ static void settings(void){
         int r,g,m,t,b;
         if(sscanf(line,"SET %d %d %d %d %d",&r,&g,&m,&t,&b)==5 &&
            r>=0&&r<=1000&&g>=0&&g<=24&&m>=0&&m<=5&&t>=0&&t<=3&&b>=0&&b<=8){
-            config_t requested={r,g,m,t,b};REQUIRE(valid(requested));cfg=requested;
+            config_t requested={r,g,m,t,b};REQUIRE(valid(requested)&&(m!=0||b||t==BRIDGE));cfg=requested;
             ESP_ERROR_CHECK(nvs_set_blob(h,"settings",&cfg,sizeof(cfg)));
             ESP_ERROR_CHECK(nvs_commit(h));uart_write_bytes(0,"OK\n",3);break;
         }
@@ -59,6 +60,9 @@ static void receive(int id,uint8_t *p,int length,int ms){
     if(length==14)REQUIRE(check(p,length));
 }
 static void transmit(int id,uint8_t *p,int n){REQUIRE(uart_write_bytes(id,p,n)==n);}
+static void check_link(void){
+    REQUIRE(master==gpio_get_level(ROOT)&&child==!gpio_get_level(CHILD_N));
+}
 static void drdy(void *ctx){
     BaseType_t wake=pdFALSE;edge=esp_timer_get_time();
     vTaskNotifyGiveFromISR(sampler,&wake);
@@ -67,7 +71,8 @@ static void drdy(void *ctx){
 static void sample_task(void *ctx){
     uint32_t before=0;
     for(uint32_t seq=0;;seq++){
-        REQUIRE(ulTaskNotifyTake(pdTRUE,portMAX_DELAY)==1);
+        REQUIRE(ulTaskNotifyTake(pdTRUE,pdMS_TO_TICKS(seq?50:15000))==1);
+        check_link();
         uint32_t now=edge,period=1000000/cfg.sps;
         if(seq)REQUIRE(now-before<period*3/2&&now-before>period/2);
         before=now;
@@ -106,6 +111,7 @@ static void aggregate(void){
     }
 }
 void app_main(void){
+    gpio_set_level(REFEN,0);gpio_set_direction(REFEN,GPIO_MODE_OUTPUT);
     port(0,43,44,115200);
     ESP_ERROR_CHECK(nvs_flash_init());
     gpio_set_direction(ROOT,GPIO_MODE_INPUT);gpio_set_direction(CHILD_N,GPIO_MODE_INPUT);
@@ -139,15 +145,16 @@ void app_main(void){
         nodes=msg[3];
     }
     if(master){
-        REQUIRE(!cfg.expected||cfg.expected==nodes);
-        REQUIRE(cfg.radio!=BLE||nodes*cfg.sps<=500);
+        REQUIRE(root_ready(cfg,nodes));
         radio_init(cfg.radio);
         outbound=xQueueCreate(12,sizeof(packet_t));REQUIRE(outbound);
         REQUIRE(xTaskCreatePinnedToCore(send_task,"tx",4608,NULL,10,NULL,0)==pdPASS);
     }
     samples=xQueueCreate(32,sizeof(row_t));REQUIRE(samples);
     REQUIRE(xTaskCreatePinnedToCore(sample_task,"adc",4096,NULL,22,&sampler,1)==pdPASS);
-    afe_arm();
+    check_link();
+    afe_arm(master&&cfg.mux==0);
+    check_link();
     gpio_set_direction(DRDY,GPIO_MODE_INPUT);gpio_set_intr_type(DRDY,GPIO_INTR_NEGEDGE);
     ESP_ERROR_CHECK(gpio_install_isr_service(0));ESP_ERROR_CHECK(gpio_isr_handler_add(DRDY,drdy,NULL));
     if(!master)transmit(1,msg,seal(msg,READY,nodes,0,0,cfg));

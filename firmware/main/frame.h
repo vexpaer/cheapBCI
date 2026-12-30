@@ -17,6 +17,12 @@ static inline bool valid(config_t c){
     return (c.sps==250||c.sps==500||c.sps==1000)&&gainbits(c.gain)>=0&&
            (c.mux==0||c.mux==1||c.mux==5)&&c.radio<=BRIDGE&&c.expected<=8;
 }
+// An external input session needs a positive topology check before any drive.
+static inline bool root_ready(config_t c,int count){
+    return valid(c)&&count>=1&&count<=8&&c.radio!=BRIDGE&&
+           (c.expected==count||(!c.expected&&c.mux!=0))&&
+           (c.radio!=BLE||count*c.sps<=500);
+}
 static inline uint16_t crc16(const uint8_t *p,int n){
     uint16_t c=65535;
     while(n--){

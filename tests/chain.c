@@ -12,6 +12,12 @@ int main(int argc,char **argv){
     int n=atoi(argv[1]), frames=atoi(argv[3]);
     config_t c={atoi(argv[2]),12,1,0,0};
     assert(n>0&&n<=8&&valid(c));
+    config_t ext=c;ext.mux=0;
+    assert(root_ready(c,n)&&!root_ready(ext,n));
+    ext.expected=n;
+    for(int i=0;i<=9;i++)assert(root_ready(ext,i)==(i==n));
+    ext.radio=BLE;assert(root_ready(ext,n)==(c.sps*n<=500));
+    ext.radio=BRIDGE;assert(!root_ready(ext,n));
     int fd=-1;
     struct sockaddr_in dst={0};
     struct timespec next={0};

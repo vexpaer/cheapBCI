@@ -33,14 +33,23 @@ void afe_init(config_t c,bool root){
     // Preserve the silicon revision's reserved fields in CONFIG1..3.
     setreg(1,(rd(1)&0x98)|0x40|(root?0x20:0)|(c.sps==250?6:c.sps==500?5:4),0x67);
     setreg(2,(rd(2)&0xe0)|(c.mux==5?0x10:0),0x17);
-    bool bias=root&&c.mux==0;
-    setreg(3,(rd(3)&0x60)|0x80|(bias?12:0),0x9e);
+    setreg(3,(rd(3)&0x60)|0x80,0x9e);
     for(int i=5;i<=12;i++)setreg(i,(gainbits(c.gain)<<4)|c.mux,255);
-    setreg(13,bias?255:0,255);setreg(14,0,255);
+    setreg(13,0,255);setreg(14,0,255);
     setreg(0x15,0,0x20); // INnN wired to REF; no SRB drive
     vTaskDelay(pdMS_TO_TICKS(250));
 }
-void afe_arm(void){cmd(0x10);}
+void afe_arm(bool drive){
+    if(drive){
+        // The gate has an external pull-down. Only a verified root drives REF.
+        ESP_ERROR_CHECK(gpio_set_level(REFEN,1));
+        vTaskDelay(pdMS_TO_TICKS(10));
+        setreg(13,255,255);
+        setreg(3,(rd(3)&0x60)|0x8c,0x9e);
+        vTaskDelay(pdMS_TO_TICKS(250));
+    }
+    cmd(0x10);
+}
 void afe_read(uint8_t *dst){
     uint8_t t[27]={0},r[27];
     transfer(t,r,27);

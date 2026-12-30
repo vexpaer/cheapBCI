@@ -295,6 +295,8 @@ def arguments(argv=None):
     p.add_argument('--plot',action='store_true')
     p.add_argument('--span',type=float,default=100)
     a = p.parse_args(argv)
+    if a.set and a.mux==0 and not a.boards and a.radio!="bridge":
+        p.error("external inputs require --boards 1..8 for topology verification")
     if a.span <= 0 or (a.radio=='ble' and max(a.boards,1)*a.sps > 500):
         p.error('invalid span or BLE rate')
     return a
