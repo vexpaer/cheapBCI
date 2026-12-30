@@ -4,6 +4,11 @@
 #include <stdio.h>
 static config_t cfg={250,12,1,NOW,0};
 static bool master,child,active;
+static volatile unsigned radio_drops, queue_drops;
+static void console(const char *s){
+    if(usb_serial_jtag_is_driver_installed())
+        usb_serial_jtag_write_bytes(s,strlen(s),pdMS_TO_TICKS(10));
+}
 static int rank,nodes;
 typedef struct {uint32_t seq;uint8_t raw[24];} row_t;
 static QueueHandle_t samples;
@@ -15,7 +20,7 @@ void fail(const char *msg){
         if(master)gpio_set_level(START,0);
         gpio_set_level(RST,0);
     }
-    uart_write_bytes(0,"STOP ",5);uart_write_bytes(0,msg,strlen(msg));uart_write_bytes(0,"\n",1);
+    console("STOP ");console(msg);console("\n");
     for(;;)vTaskDelay(pdMS_TO_TICKS(1000));
 }
 static void port(int id,int tx,int rx,int baud){
@@ -32,19 +37,23 @@ static void settings(void){
     ESP_ERROR_CHECK(nvs_open("cb2",NVS_READWRITE,&h));
     esp_err_t rc=nvs_get_blob(h,"settings",&cfg,&size);
     REQUIRE(rc==ESP_ERR_NVS_NOT_FOUND||(rc==ESP_OK&&size==sizeof(cfg)&&valid(cfg)));
-    uart_write_bytes(0,"CB2 READY\n",10);
+    int64_t prompt=0;
     char line[80]={0};
     int n=0;
-    int64_t deadline=esp_timer_get_time()+1800000;
+    int64_t deadline=esp_timer_get_time()+4000000;
     while(n<79&&esp_timer_get_time()<deadline){
-        if(uart_read_bytes(0,line+n,1,pdMS_TO_TICKS(20))!=1)continue;
+        if(!n && esp_timer_get_time()>=prompt){
+            console("CB2 READY\n");
+            prompt=esp_timer_get_time()+250000;
+        }
+        if(usb_serial_jtag_read_bytes(line+n,1,pdMS_TO_TICKS(20))!=1)continue;
         if(line[n++]!='\n')continue;
         int r,g,m,t,b;
         if(sscanf(line,"SET %d %d %d %d %d",&r,&g,&m,&t,&b)==5 &&
            r>=0&&r<=1000&&g>=0&&g<=24&&m>=0&&m<=5&&t>=0&&t<=3&&b>=0&&b<=8){
             config_t requested={r,g,m,t,b};REQUIRE(valid(requested)&&(m!=0||b||t==BRIDGE));cfg=requested;
             ESP_ERROR_CHECK(nvs_set_blob(h,"settings",&cfg,sizeof(cfg)));
-            ESP_ERROR_CHECK(nvs_commit(h));uart_write_bytes(0,"OK\n",3);break;
+            ESP_ERROR_CHECK(nvs_commit(h));console("OK\n");break;
         }
         n=0;memset(line,0,sizeof(line));
     }
@@ -61,7 +70,7 @@ static void receive(int id,uint8_t *p,int length,int ms){
 }
 static void transmit(int id,uint8_t *p,int n){REQUIRE(uart_write_bytes(id,p,n)==n);}
 static void check_link(void){
-    REQUIRE(master==gpio_get_level(ROOT)&&child==!gpio_get_level(CHILD_N));
+    REQUIRE(link_valid(master,child,gpio_get_level(ROOT),!gpio_get_level(CHILD_N),!gpio_get_level(KEY_N)));
 }
 static void drdy(void *ctx){
     BaseType_t wake=pdFALSE;edge=esp_timer_get_time();
@@ -86,7 +95,10 @@ static void send_task(void *ctx){
     packet_t p;
     while(1){
         xQueueReceive(outbound,&p,portMAX_DELAY);
-        if(!publish(p.bytes,p.n))fail("radio TX");
+        for(int attempt=0;!publish(p.bytes,p.n);attempt++){
+            if(!retryable(attempt,uxQueueMessagesWaiting(outbound))){radio_drops++;break;}
+            vTaskDelay(1);
+        }
     }
 }
 static void aggregate(void){
@@ -106,41 +118,52 @@ static void aggregate(void){
         started=true;
         if(++rows==batch){
             pkt.n=seal(pkt.bytes,SAMPLE,count,rows,row.seq+1-rows,cfg);
-            REQUIRE(xQueueSend(outbound,&pkt,0)==pdTRUE);rows=0;
+            // A full radio queue drops one complete batch, preserving ADC timing.
+            if(xQueueSend(outbound,&pkt,0)!=pdTRUE)queue_drops++;
+            rows=0;
         }
     }
 }
 void app_main(void){
     gpio_set_level(REFEN,0);gpio_set_direction(REFEN,GPIO_MODE_OUTPUT);
-    port(0,43,44,115200);
+    // Keep the converter inert through NVS, USB setup, faults and bridge mode.
+    const int idle[]={RST,SCK,MOSI,CS,PTX,CTX};
+    for(int i=0;i<6;++i){
+        ESP_ERROR_CHECK(gpio_set_level(idle[i],i>=3));
+        ESP_ERROR_CHECK(gpio_set_direction(idle[i],GPIO_MODE_OUTPUT));
+    }
+    gpio_set_direction(KEY_N,GPIO_MODE_INPUT);
+    gpio_set_direction(START,GPIO_MODE_INPUT);
     ESP_ERROR_CHECK(nvs_flash_init());
     gpio_set_direction(ROOT,GPIO_MODE_INPUT);gpio_set_direction(CHILD_N,GPIO_MODE_INPUT);
     vTaskDelay(pdMS_TO_TICKS(100));
     master=gpio_get_level(ROOT);child=!gpio_get_level(CHILD_N);
+    check_link();
     if(master){
-        settings();
+        gpio_set_level(START,0);gpio_set_direction(START,GPIO_MODE_OUTPUT);
+        usb_serial_jtag_driver_config_t usb={.rx_buffer_size=512,.tx_buffer_size=8192};
+        ESP_ERROR_CHECK(usb_serial_jtag_driver_install(&usb));
+        settings();check_link();
         if(cfg.radio==BRIDGE){
             REQUIRE(!child);
-            uart_wait_tx_done(0,pdMS_TO_TICKS(100));
-            ESP_ERROR_CHECK(uart_set_baudrate(0,3000000));
+            usb_serial_jtag_wait_tx_done(pdMS_TO_TICKS(100));
             radio_init(BRIDGE);return;
         }
-        gpio_set_level(START,0);gpio_set_direction(START,GPIO_MODE_OUTPUT);
-    }else gpio_set_direction(START,GPIO_MODE_INPUT);
+    }
     if(child)port(2,CTX,CRX,4000000);
     uint8_t msg[14];
     if(!master){
         port(1,PTX,PRX,4000000);
-        receive(1,msg,14,15000);
+        receive(1,msg,14,20000);
         REQUIRE(msg[2]==ARM);
-        rank=msg[3];REQUIRE(rank<8&&msg[4]==0);
+        rank=msg[3];REQUIRE(rank>0&&rank<8&&msg[4]==0);
         cfg.sps=250*msg[5];cfg.gain=msg[6];cfg.mux=msg[7];
     }
-    active=true;afe_init(cfg,master);nodes=rank+1;
+    check_link();active=true;afe_init(cfg,master);nodes=rank+1;
     if(child){
         REQUIRE(nodes<8);
         transmit(2,msg,seal(msg,ARM,nodes,0,0,cfg));
-        receive(2,msg,14,10000);
+        receive(2,msg,14,16000);
         REQUIRE(msg[2]==READY&&msg[3]>nodes&&msg[4]==0&&msg[5]==cfg.sps/250&&msg[6]==cfg.gain&&msg[7]==cfg.mux);
         nodes=msg[3];
     }
@@ -153,14 +176,14 @@ void app_main(void){
     samples=xQueueCreate(32,sizeof(row_t));REQUIRE(samples);
     REQUIRE(xTaskCreatePinnedToCore(sample_task,"adc",4096,NULL,22,&sampler,1)==pdPASS);
     check_link();
-    afe_arm(master&&cfg.mux==0);
+    afe_arm(cfg.mux==0,master);
     check_link();
     gpio_set_direction(DRDY,GPIO_MODE_INPUT);gpio_set_intr_type(DRDY,GPIO_INTR_NEGEDGE);
     ESP_ERROR_CHECK(gpio_install_isr_service(0));ESP_ERROR_CHECK(gpio_isr_handler_add(DRDY,drdy,NULL));
     if(!master)transmit(1,msg,seal(msg,READY,nodes,0,0,cfg));
     else{
-        char line[40];int n=snprintf(line,sizeof(line),"ARM %d nodes %u SPS\n",nodes,cfg.sps);
-        uart_write_bytes(0,line,n);gpio_set_level(START,1);
+        char line[40];snprintf(line,sizeof(line),"ARM %d nodes %u SPS\n",nodes,cfg.sps);
+        console(line);check_link();gpio_set_level(START,1);
     }
     vTaskPrioritySet(NULL,16);aggregate();
 }

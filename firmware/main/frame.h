@@ -8,6 +8,13 @@
 enum {NOW,UDP,BLE,BRIDGE};
 enum {ARM=1,READY,SAMPLE};
 typedef struct { uint16_t sps; uint8_t gain,mux,radio,expected; } config_t;
+// A removable battery key is the second, independent root vote.
+static inline bool link_valid(bool root,bool child,bool up_open,bool down_present,bool key_present){
+    return root==up_open && root==key_present && child==down_present;
+}
+static inline bool retryable(int attempt,int backlog){
+    return attempt==0 && backlog<2;
+}
 static inline int gainbits(int gain){
     const int list[]={1,2,4,6,8,12,24};
     for(int i=0;i<7;i++) if(list[i]==gain)return i;

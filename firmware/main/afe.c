@@ -37,13 +37,17 @@ void afe_init(config_t c,bool root){
     for(int i=5;i<=12;i++)setreg(i,(gainbits(c.gain)<<4)|c.mux,255);
     setreg(13,0,255);setreg(14,0,255);
     setreg(0x15,0,0x20); // INnN wired to REF; no SRB drive
-    vTaskDelay(pdMS_TO_TICKS(250));
+    // Table 7.5 gives a typical 150 ms, no guaranteed maximum.
+    // Qualify 100 uF settling across cell voltage and temperature on first article.
+    vTaskDelay(pdMS_TO_TICKS(1000));
 }
-void afe_arm(bool drive){
-    if(drive){
-        // The gate has an external pull-down. Only a verified root drives REF.
+void afe_arm(bool external,bool root){
+    if(external){
+        // Each input harness has its own local REF follower. No shared analog output.
         ESP_ERROR_CHECK(gpio_set_level(REFEN,1));
         vTaskDelay(pdMS_TO_TICKS(10));
+    }
+    if(external&&root){
         setreg(13,255,255);
         setreg(3,(rd(3)&0x60)|0x8c,0x9e);
         vTaskDelay(pdMS_TO_TICKS(250));

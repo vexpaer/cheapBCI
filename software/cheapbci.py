@@ -73,18 +73,27 @@ class Framer:
 
 def configure(args):
     import serial
-    with serial.Serial(args.set, 115200, timeout=.25) as dev:
-        print('Reset the detached root or receiver now.', file=sys.stderr)
-        deadline = time.monotonic()+25
-        while time.monotonic() < deadline:
-            if b'CB2 READY' in dev.readline():
-                cmd = f'SET {args.sps} {args.gain} {args.mux} {RADIOS.index(args.radio)} {args.boards}\n'
-                dev.write(cmd.encode())
-                if dev.readline().strip() != b'OK':
+    cmd = f'SET {args.sps} {args.gain} {args.mux} {RADIOS.index(args.radio)} {args.boards}\n'
+    print('Power-cycle the detached root with USB connected. Waiting for native USB.',file=sys.stderr)
+    deadline=time.monotonic()+40
+    last_error=None
+    while time.monotonic()<deadline:
+        try:
+            with serial.Serial(args.set,115200,timeout=.25,write_timeout=1) as dev:
+                while time.monotonic()<deadline:
+                    if b'CB2 READY' not in dev.readline():
+                        continue
+                    dev.write(cmd.encode())
+                    ack_until=time.monotonic()+1.5
+                    while time.monotonic()<ack_until:
+                        if dev.readline().strip()==b'OK':
+                            print('Stored',cmd.strip())
+                            return
                     raise RuntimeError('No configuration acknowledgement')
-                print('Stored', cmd.strip())
-                return
-        raise TimeoutError('Missing CB2 READY')
+        except serial.SerialException as exc:
+            last_error=exc
+            time.sleep(.15)
+    raise TimeoutError('Missing CB2 READY on '+args.set) from last_error
 
 async def packets(args):
     if args.serial:
@@ -279,7 +288,7 @@ async def run(args):
 def arguments(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     src = p.add_mutually_exclusive_group()
-    src.add_argument('--set', metavar='UART')
+    src.add_argument('--set', metavar='USB_CDC')
     src.add_argument('--wifi', default='192.168.4.1')
     src.add_argument('--ble', nargs='?', const='auto')
     src.add_argument('--serial')

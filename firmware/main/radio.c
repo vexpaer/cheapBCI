@@ -42,7 +42,7 @@ static void bridge_output(void *ctx){
     packet_t p;
     for(;;){
         xQueueReceive(incoming,&p,portMAX_DELAY);
-        if(check(p.data,p.n)&&p.data[2]==SAMPLE)uart_write_bytes(0,p.data,p.n);
+        if(check(p.data,p.n)&&p.data[2]==SAMPLE)usb_serial_jtag_write_bytes(p.data,p.n,pdMS_TO_TICKS(10));
     }
 }
 static uint16_t value_handle;
@@ -128,15 +128,19 @@ bool publish(const uint8_t *p,int n){
         uint16_t c=ble_connection;
         if(!notify||c==BLE_HS_CONN_HANDLE_NONE||ble_att_mtu(c)<n+3)return true;
         struct os_mbuf *buf=ble_hs_mbuf_from_flat(p,n);
-        if(buf)ble_gatts_notify_custom(c,value_handle,buf);
-        return true;
+        return buf&&ble_gatts_notify_custom(c,value_handle,buf)==0;
     }
     if(transport==UDP){
         char req[8];struct sockaddr_in addr;socklen_t len=sizeof(addr);
         if(recvfrom(udp_fd,req,sizeof(req),0,(struct sockaddr*)&addr,&len)==4&&!memcmp(req,"CB2?",4))peer=addr;
-        if(peer.sin_port)sendto(udp_fd,p,n,0,(struct sockaddr*)&peer,sizeof(peer));
-        return true;
+        return !peer.sin_port||sendto(udp_fd,p,n,0,(struct sockaddr*)&peer,sizeof(peer))==n;
     }
+    // Never credit a delayed callback to a later packet. A missing callback
+    // leaves the old send in flight until the driver reports completion.
+    static bool pending;
+    if(pending && xSemaphoreTake(sent,pdMS_TO_TICKS(2))!=pdTRUE)return false;
+    pending=false;
     if(esp_now_send(broadcast,p,n)!=ESP_OK)return false;
-    return xSemaphoreTake(sent,pdMS_TO_TICKS(30))==pdTRUE&&delivered;
+    pending=xSemaphoreTake(sent,pdMS_TO_TICKS(6))!=pdTRUE;
+    return !pending&&delivered;
 }
