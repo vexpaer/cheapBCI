@@ -10,12 +10,12 @@ def put(ref,value,fp,x,y,angle,nets,pins='',code=''):
                     pins=pins or [str(i+1) for i in range(len(nets))],code=code)
 def r(num,val,x,y,n1,n2=G,angle=0):
     code={'120k':'C25808','499k':'C26751','1M':'C22935','10k':'C25804',
-          '22R':'C23345','100k':'C25803','680k':'C25822','200k':'C25811','100R':'C22775'}[val]
+          '22R':'C23345','33k':'C4216','100R':'C22775'}[val]
     put('R'+str(num),val,'R0603',x,y,angle,[n1,n2],code=code)
 def c(num,val,x,y,n1,n2=G,angle=0):
     fp,code={'100u':('1210','C23742'),'1u':('0603','C106858'),'100n':('0603','C14663'),
              '10u':('0805','C380347'),'1n5':('0603','C107039'),'4u7':('0805','C354262'),
-             '10p':('0603','C1634'),'10n':('0603','C57112')}[val]
+             '220p':('0603','C27675'),'10n':('0603','C57112')}[val]
     put('C'+str(num),val,'C'+fp,x,y,angle,[n1,n2],code=code)
 
 channels=list(range(8,0,-1))
@@ -54,7 +54,7 @@ c(13,'1u',27,25.25,'VC2',angle=-90)
 # Four independent pull-downs per CBM table 6.1
 for k in range(4): r(22+k,'10k',27.75,17.0-k*1.55,'GP'+str(k+1))
 r(26,'10k',24.5,5.2,'ROOT',V)
-r(27,'100k',27.75,20.6,'START')
+r(27,'10k',27.75,20.6,'START')
 r(28,'10k',27.75,19,'CS_N',V)
 r(29,'10k',27.75,22.2,'RESET_N',V)
 # ESP32-S3-MINI-1U, pin 61 is the central nine-pad array
@@ -92,9 +92,9 @@ c(21,'100n',35.35,31.4,'VA')
 put('U5','TPS61040DBVR','SOT5',15.1,32.55,0,'SW GND FB VBAT VBAT','SW GND FB EN VIN','C7722')
 put('L2','10uH','M4030',10.55,32.55,180,'SW VBAT',code='C2651175')
 put('D1','SS14','SMA',11.48,28.35,0,'BOOST SW','K A','C2480')
-r(36,'680k',18.7,33.95,'BOOST','FB')
-r(37,'200k',22.0,33.95,'FB',G)
-c(22,'10p',18.7,32.35,'BOOST','FB')
+r(36,'120k',18.7,33.95,'BOOST','FB')
+r(37,'33k',22.0,33.95,'FB',G)
+c(22,'220p',18.7,32.35,'BOOST','FB')
 c(23,'10u',18.95,30.45,B)
 c(24,'10u',5.8,28.15,'BOOST')
 put('U6','LP2985-50DBVR','SOT5',5.6,32.55,0,'BOOST GND BOOST BYP AV5','IN GND EN BYP OUT','C74511')

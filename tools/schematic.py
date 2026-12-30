@@ -12,8 +12,8 @@ def make():
     lib={};cache={};items=[]
     def text(x,y,t,size=2):
         items.append(f'(text "{t}" (exclude_from_sim no)(at {x} {y} 0){fx(size,"left")}(uuid {uid(t)}))')
-    text(15,15,'cheapBCI    /    02     +     8 CH SYNCHRONOUS NODE',4)
-    text(15,23,'CBM24AD99Q     |     ESP32-S3-MINI-1U     |     1S BATTERY     |     BENCH ONLY',2)
+    text(15,17,'cheapBCI    /    02     +     8 CH SYNCHRONOUS NODE',4)
+    text(15,25,'CBM24AD99Q     |     ESP32-S3-MINI-1U     |     1S BATTERY     |     BENCH ONLY',2)
     text(15,33,'01    ELECTRODES   /   2 x 120k per input   /   REF + BIAS only at root')
     text(172,33,'02    ANALOG FRONT END   /   4.5 V reference')
     text(329,33,'03    CONTROLLER   /   3.3 V I/O')
