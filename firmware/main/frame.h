@@ -43,3 +43,17 @@ static inline bool check(const uint8_t *p,int n){
 static inline uint32_t sequence(const uint8_t *p){
     uint32_t x; memcpy(&x,p+8,4);return x;
 }
+// The local node always occupies the first eight channels. Reject misaligned
+// downstream data before it can enter an upstream frame.
+static inline bool join_row(uint8_t *dst,const uint8_t *local,const uint8_t *child,
+                            int len,int count,uint32_t seq,config_t cfg){
+    if(count<1||count>8)return false;
+    if(count>1){
+        if(!child||!check(child,len)||child[2]!=SAMPLE||child[3]!=count-1||
+           child[4]!=1||sequence(child)!=seq||child[5]!=cfg.sps/250||
+           child[6]!=cfg.gain||child[7]!=cfg.mux)return false;
+        memmove(dst+24,child+HDR,24*(count-1));
+    }else if(child||len)return false;
+    memcpy(dst,local,24);
+    return true;
+}

@@ -12,6 +12,7 @@
 #include "services/gap/ble_svc_gap.h"
 #include "services/gatt/ble_svc_gatt.h"
 
+_Static_assert(MAXFRAME<=ESP_NOW_MAX_DATA_LEN_V2,"ESP-NOW v2 payload needed");
 static int transport,udp_fd;
 static struct sockaddr_in peer;
 static const uint8_t broadcast[6]={255,255,255,255,255,255};
@@ -24,6 +25,15 @@ typedef struct {int n;uint8_t data[MAXFRAME];} packet_t;
 static QueueHandle_t incoming;
 static void bridge_rx(const esp_now_recv_info_t *info,const uint8_t *data,int n){
     if(n<14||n>MAXFRAME||data[0]!='C'||data[1]!='2')return;
+    // Bind the bench receiver to one sender until power cycle. No source
+    // authentication is implied. Never interleave two nearby stacks.
+    static uint8_t source[6];
+    static bool bound=false;
+    if(bound&&memcmp(info->src_addr,source,6))return;
+    if(!bound){
+        if(!check(data,n)||data[2]!=SAMPLE)return;
+        memcpy(source,info->src_addr,6);bound=true;
+    }
     packet_t p={.n=n};memcpy(p.data,data,n);
     xQueueSend(incoming,&p,0); // missing batches are observable via the sample index
 }

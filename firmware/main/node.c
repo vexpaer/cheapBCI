@@ -56,7 +56,7 @@ static void receive(int id,uint8_t *p,int length,int ms){
         int n=uart_read_bytes(id,p+got,length-got,pdMS_TO_TICKS(10));
         REQUIRE(n>=0);got+=n;
     }
-    REQUIRE(check(p,length));
+    if(length==14)REQUIRE(check(p,length));
 }
 static void transmit(int id,uint8_t *p,int n){REQUIRE(uart_write_bytes(id,p,n)==n);}
 static void drdy(void *ctx){
@@ -91,13 +91,9 @@ static void aggregate(void){
         row_t row;
         REQUIRE(xQueueReceive(samples,&row,pdMS_TO_TICKS(15000))==pdTRUE);
         uint8_t *dst=pkt.bytes+HDR+24*count*rows;
-        memcpy(dst,row.raw,24);
-        if(child){
-            receive(2,down,14+24*(count-1),100);
-            REQUIRE(down[2]==SAMPLE&&down[3]==count-1&&down[4]==1&&sequence(down)==row.seq);
-            REQUIRE(down[5]==cfg.sps/250&&down[6]==cfg.gain&&down[7]==cfg.mux);
-            memcpy(dst+24,down+HDR,24*(count-1));
-        }
+        int len=child?14+24*(count-1):0;
+        if(child)receive(2,down,len,100);
+        REQUIRE(join_row(dst,row.raw,child?down:NULL,len,count,row.seq,cfg));
         if(!master){
             transmit(1,pkt.bytes,seal(pkt.bytes,SAMPLE,count,1,row.seq,cfg));continue;
         }
@@ -118,6 +114,7 @@ void app_main(void){
     if(master){
         settings();
         if(cfg.radio==BRIDGE){
+            REQUIRE(!child);
             uart_wait_tx_done(0,pdMS_TO_TICKS(100));
             ESP_ERROR_CHECK(uart_set_baudrate(0,3000000));
             radio_init(BRIDGE);return;

@@ -26,11 +26,19 @@ int main(int argc,char **argv){
             unsigned seq=4+i*4+r;
             for(int k=n-1;k>=0;k--){
                 int count=n-k;
-                memmove(hop+HDR+24,hop+HDR,24*(count-1));
+                uint8_t local[24];
                 for(int j=0;j<8;j++){
                     uint32_t v=(seq*64+k*8+j)-320000;
-                    hop[HDR+j*3]=v>>16;hop[HDR+j*3+1]=v>>8;hop[HDR+j*3+2]=v;
+                    local[j*3]=v>>16;local[j*3+1]=v>>8;local[j*3+2]=v;
                 }
+                int length=count==1?0:14+24*(count-1);
+                if(count>1&&i==0){
+                    assert(!join_row(hop+HDR,local,hop,length,count,seq+1,c));
+                    hop[13]^=1;
+                    assert(!join_row(hop+HDR,local,hop,length,count,seq,c));
+                    hop[13]^=1;
+                }
+                assert(join_row(hop+HDR,local,count>1?hop:NULL,length,count,seq,c));
                 int size=seal(hop,SAMPLE,count,1,seq,c);
                 assert(check(hop,size)&&sequence(hop)==seq);
             }
