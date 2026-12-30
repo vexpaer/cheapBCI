@@ -1,0 +1,161 @@
+#include "node.h"
+#include "nvs_flash.h"
+#include "nvs.h"
+#include <stdio.h>
+static config_t cfg={250,12,1,NOW,0};
+static bool master,child,active;
+static int rank,nodes;
+typedef struct {uint32_t seq;uint8_t raw[24];} row_t;
+static QueueHandle_t samples;
+static TaskHandle_t sampler;
+static volatile int64_t edge;
+void fail(const char *msg){
+    if(active){
+        if(master)gpio_set_level(START,0);
+        gpio_set_level(RST,0);
+    }
+    uart_write_bytes(0,"STOP ",5);uart_write_bytes(0,msg,strlen(msg));uart_write_bytes(0,"\n",1);
+    for(;;)vTaskDelay(pdMS_TO_TICKS(1000));
+}
+static void port(int id,int tx,int rx,int baud){
+    uart_config_t conf={.baud_rate=baud,.data_bits=UART_DATA_8_BITS,.parity=UART_PARITY_DISABLE,
+        .stop_bits=UART_STOP_BITS_1,.flow_ctrl=UART_HW_FLOWCTRL_DISABLE,.source_clk=UART_SCLK_DEFAULT};
+    ESP_ERROR_CHECK(uart_param_config(id,&conf));
+    ESP_ERROR_CHECK(uart_set_pin(id,tx,rx,UART_PIN_NO_CHANGE,UART_PIN_NO_CHANGE));
+    ESP_ERROR_CHECK(uart_driver_install(id,4096,4096,0,NULL,0));
+    ESP_ERROR_CHECK(uart_set_rx_timeout(id,2));
+    ESP_ERROR_CHECK(uart_set_rx_full_threshold(id,80));
+}
+static void settings(void){
+    nvs_handle_t h;size_t size=sizeof(cfg);
+    ESP_ERROR_CHECK(nvs_open("cb2",NVS_READWRITE,&h));
+    esp_err_t rc=nvs_get_blob(h,"settings",&cfg,&size);
+    REQUIRE(rc==ESP_ERR_NVS_NOT_FOUND||(rc==ESP_OK&&size==sizeof(cfg)&&valid(cfg)));
+    uart_write_bytes(0,"CB2 READY\n",10);
+    char line[80]={0};
+    int n=0;
+    int64_t deadline=esp_timer_get_time()+1800000;
+    while(n<79&&esp_timer_get_time()<deadline){
+        if(uart_read_bytes(0,line+n,1,pdMS_TO_TICKS(20))!=1)continue;
+        if(line[n++]!='\n')continue;
+        int r,g,m,t,b;
+        if(sscanf(line,"SET %d %d %d %d %d",&r,&g,&m,&t,&b)==5 &&
+           r>=0&&r<=1000&&g>=0&&g<=24&&m>=0&&m<=5&&t>=0&&t<=3&&b>=0&&b<=8){
+            config_t requested={r,g,m,t,b};REQUIRE(valid(requested));cfg=requested;
+            ESP_ERROR_CHECK(nvs_set_blob(h,"settings",&cfg,sizeof(cfg)));
+            ESP_ERROR_CHECK(nvs_commit(h));uart_write_bytes(0,"OK\n",3);break;
+        }
+        n=0;memset(line,0,sizeof(line));
+    }
+    nvs_close(h);
+}
+static void receive(int id,uint8_t *p,int length,int ms){
+    int got=0;int64_t end=esp_timer_get_time()+ms*1000LL;
+    while(got<length){
+        REQUIRE(esp_timer_get_time()<end);
+        int n=uart_read_bytes(id,p+got,length-got,pdMS_TO_TICKS(10));
+        REQUIRE(n>=0);got+=n;
+    }
+    REQUIRE(check(p,length));
+}
+static void transmit(int id,uint8_t *p,int n){REQUIRE(uart_write_bytes(id,p,n)==n);}
+static void drdy(void *ctx){
+    BaseType_t wake=pdFALSE;edge=esp_timer_get_time();
+    vTaskNotifyGiveFromISR(sampler,&wake);
+    if(wake)portYIELD_FROM_ISR();
+}
+static void sample_task(void *ctx){
+    int64_t before=0;
+    for(uint32_t seq=0;;seq++){
+        REQUIRE(ulTaskNotifyTake(pdTRUE,portMAX_DELAY)==1);
+        int64_t now=edge,period=1000000/cfg.sps;
+        if(before)REQUIRE(now-before<period*3/2&&now-before>period/2);
+        before=now;
+        row_t row={.seq=seq};afe_read(row.raw);
+        REQUIRE(xQueueSend(samples,&row,0)==pdTRUE);
+    }
+}
+typedef struct{int n;uint8_t bytes[MAXFRAME];} packet_t;
+static QueueHandle_t outbound;
+static void send_task(void *ctx){
+    packet_t p;
+    while(1){
+        xQueueReceive(outbound,&p,portMAX_DELAY);
+        if(!publish(p.bytes,p.n))fail("radio TX");
+    }
+}
+static void aggregate(void){
+    uint8_t down[MAXFRAME];packet_t pkt={0};int rows=0;
+    int count=nodes-rank, batch=cfg.radio==BLE? (nodes==1?4:2):4;
+    while(true){
+        row_t row;
+        REQUIRE(xQueueReceive(samples,&row,pdMS_TO_TICKS(15000))==pdTRUE);
+        uint8_t *dst=pkt.bytes+HDR+24*count*rows;
+        memcpy(dst,row.raw,24);
+        if(child){
+            receive(2,down,14+24*(count-1),100);
+            REQUIRE(down[2]==SAMPLE&&down[3]==count-1&&down[4]==1&&sequence(down)==row.seq);
+            REQUIRE(down[5]==cfg.sps/250&&down[6]==cfg.gain&&down[7]==cfg.mux);
+            memcpy(dst+24,down+HDR,24*(count-1));
+        }
+        if(!master){
+            transmit(1,pkt.bytes,seal(pkt.bytes,SAMPLE,count,1,row.seq,cfg));continue;
+        }
+        if(row.seq<4)continue;
+        if(++rows==batch){
+            pkt.n=seal(pkt.bytes,SAMPLE,count,rows,row.seq+1-rows,cfg);
+            REQUIRE(xQueueSend(outbound,&pkt,0)==pdTRUE);rows=0;
+        }
+    }
+}
+void app_main(void){
+    port(0,43,44,115200);
+    ESP_ERROR_CHECK(nvs_flash_init());
+    gpio_set_direction(ROOT,GPIO_MODE_INPUT);gpio_set_direction(CHILD_N,GPIO_MODE_INPUT);
+    vTaskDelay(pdMS_TO_TICKS(100));
+    master=gpio_get_level(ROOT);child=!gpio_get_level(CHILD_N);
+    if(master){
+        settings();
+        if(cfg.radio==BRIDGE){
+            uart_wait_tx_done(0,pdMS_TO_TICKS(100));
+            ESP_ERROR_CHECK(uart_set_baudrate(0,3000000));
+            radio_init(BRIDGE);return;
+        }
+        gpio_set_level(START,0);gpio_set_direction(START,GPIO_MODE_OUTPUT);
+    }else gpio_set_direction(START,GPIO_MODE_INPUT);
+    if(child)port(2,CTX,CRX,4000000);
+    uint8_t msg[14];
+    if(!master){
+        port(1,PTX,PRX,4000000);
+        receive(1,msg,14,15000);
+        REQUIRE(msg[2]==ARM);
+        rank=msg[3];REQUIRE(rank<8);
+        cfg.sps=250*msg[5];cfg.gain=msg[6];cfg.mux=msg[7];
+    }
+    active=true;afe_init(cfg,master);nodes=rank+1;
+    if(child){
+        REQUIRE(nodes<8);
+        transmit(2,msg,seal(msg,ARM,nodes,0,0,cfg));
+        receive(2,msg,14,10000);
+        REQUIRE(msg[2]==READY&&msg[3]>nodes&&msg[5]==cfg.sps/250&&msg[6]==cfg.gain&&msg[7]==cfg.mux);
+        nodes=msg[3];
+    }
+    if(master){
+        REQUIRE(!cfg.expected||cfg.expected==nodes);
+        REQUIRE(cfg.radio!=BLE||nodes*cfg.sps<=500);
+        radio_init(cfg.radio);
+        outbound=xQueueCreate(12,sizeof(packet_t));REQUIRE(outbound);
+        REQUIRE(xTaskCreatePinnedToCore(send_task,"tx",4608,NULL,10,NULL,0)==pdPASS);
+    }
+    samples=xQueueCreate(32,sizeof(row_t));REQUIRE(samples);
+    REQUIRE(xTaskCreatePinnedToCore(sample_task,"adc",4096,NULL,22,&sampler,1)==pdPASS);
+    afe_arm();
+    gpio_set_direction(DRDY,GPIO_MODE_INPUT);gpio_set_intr_type(DRDY,GPIO_INTR_NEGEDGE);
+    ESP_ERROR_CHECK(gpio_install_isr_service(0));ESP_ERROR_CHECK(gpio_isr_handler_add(DRDY,drdy,NULL));
+    if(!master)transmit(1,msg,seal(msg,READY,nodes,0,0,cfg));
+    else{
+        char line[40];int n=snprintf(line,sizeof(line),"ARM %d nodes %u SPS\n",nodes,cfg.sps);
+        uart_write_bytes(0,line,n);gpio_set_level(START,1);
+    }
+    vTaskPrioritySet(NULL,16);aggregate();
+}

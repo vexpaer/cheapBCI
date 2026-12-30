@@ -1,0 +1,45 @@
+#pragma once
+#include <stdint.h>
+#include <stddef.h>
+#include <stdbool.h>
+#include <string.h>
+#define HDR 12
+#define MAXFRAME (HDR+4*192+2)
+enum {NOW,UDP,BLE,BRIDGE};
+enum {ARM=1,READY,SAMPLE};
+typedef struct { uint16_t sps; uint8_t gain,mux,radio,expected; } config_t;
+static inline int gainbits(int gain){
+    const int list[]={1,2,4,6,8,12,24};
+    for(int i=0;i<7;i++) if(list[i]==gain)return i;
+    return -1;
+}
+static inline bool valid(config_t c){
+    return (c.sps==250||c.sps==500||c.sps==1000)&&gainbits(c.gain)>=0&&
+           (c.mux==0||c.mux==1||c.mux==5)&&c.radio<=BRIDGE&&c.expected<=8;
+}
+static inline uint16_t crc16(const uint8_t *p,int n){
+    uint16_t c=65535;
+    while(n--){
+        c^=(uint16_t)*p++<<8;
+        for(int i=0;i<8;i++)c=(c&32768)?(c<<1)^0x1021:c<<1;
+    }
+    return c;
+}
+static inline int seal(uint8_t *p,int type,int nodes,int rows,uint32_t seq,config_t c){
+    p[0]='C';p[1]='2';p[2]=type;p[3]=nodes;p[4]=rows;
+    p[5]=c.sps/250;p[6]=c.gain;p[7]=c.mux;
+    memcpy(p+8,&seq,4);
+    int n=HDR+24*rows*nodes;
+    uint16_t crc=crc16(p,n);
+    p[n]=crc;p[n+1]=crc>>8;
+    return n+2;
+}
+static inline bool check(const uint8_t *p,int n){
+    if(n<14||n>MAXFRAME||p[0]!='C'||p[1]!='2'||p[3]<1||p[3]>8||p[4]>4)return false;
+    if(p[2]<ARM||p[2]>SAMPLE||((p[2]==SAMPLE)!=(p[4]>0)))return false;
+    if(n!=14+24*p[3]*p[4]||!valid((config_t){p[5]*250,p[6],p[7],0,0}))return false;
+    return crc16(p,n-2)==(p[n-2]|(p[n-1]<<8));
+}
+static inline uint32_t sequence(const uint8_t *p){
+    uint32_t x; memcpy(&x,p+8,4);return x;
+}
