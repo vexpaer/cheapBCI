@@ -7,7 +7,11 @@ from layout import parts
 
 def ohm(ref):
     value=parts[ref]['value']
-    return float(value[:-1])*dict(R=1,k=1000,M=1e6)[value[-1]]
+    for unit,mul in dict(R=1,k=1000,M=1e6).items():
+        if unit in value:
+            a,b=value.split(unit,1)
+            return float(a+('.'+b if b else ''))*mul
+    return float(value)
 
 def local_reference(stray_pf):
     # Single pole model for the closed-loop follower. Only common-mode

@@ -11,7 +11,7 @@ cheapBCI-Edge_Cuts.gm1    objects 4
 cheapBCI-F_Cu.gtl    objects 1148
 cheapBCI-F_Mask.gts    objects 415
 cheapBCI-F_Paste.gtp    objects 378
-cheapBCI-F_Silkscreen.gto    objects 481
+cheapBCI-F_Silkscreen.gto    objects 541
 cheapBCI-In1_Cu.g1    objects 179
 cheapBCI-In2_Cu.g2    objects 179
 Gerbonara parser note cheapBCI-NPTH.drl G90 header statement found after end of header

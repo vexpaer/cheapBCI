@@ -29,6 +29,10 @@ def library():
         if fp in ('USB','PH4'):
             for g in list(obj.GraphicalItems()):
                 if g.GetLayer()==p.F_SilkS and g.GetBoundingBox().GetBottom()>mm(2.55 if fp=='USB' else 5.7):obj.Delete(g)
+        if fp=='PH4':
+            for pad in obj.Pads():
+                pad.SetDrillSize(xy(.88,.88))
+                pad.SetSize(xy(1.36,1.80))
         if fp=='DCU':
             for pad in obj.Pads():pad.SetSize(xy(.9,.30))
         if fp in ('Up','Down'):
@@ -87,6 +91,7 @@ def build():
     label('Vexpaer',19,20,1.9,0,True)
     label('UP',6.95,4.9);label('DOWN',34,41.7)
     label('USB',47.4,19.6)
+    for i,t in enumerate(['G','IO0','EN']):label(t,46.5,9+i*2,.8)
     label('1',22.4,6.4,.8,0,True);label('1',27.6,42.6,.8,0,True)
     for i,t in enumerate(['8','7','6','5','4','3','2','1','R','B']):
         label(t,2.55+1.3*(i%2),15.85+i,.8,0,True)

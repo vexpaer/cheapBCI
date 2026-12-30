@@ -10,7 +10,7 @@ rev=$(sha256sum "$stage/source" | cut -c1-12)
 cp -R firmware/{main,CMakeLists.txt,sdkconfig.defaults} "$stage/"
 (
     cd "$stage"
-    idf.py -DIDF_TARGET=esp32s3 -DPROJECT_VER="2.1-$rev" build
+    idf.py -DIDF_TARGET=esp32s3 -DPROJECT_VER="2.2-$rev" build
     cd build
     python -m esptool --chip esp32s3 merge_bin -o cheapBCI-S3.bin @flash_args
     for f in bootloader/bootloader.bin cheapBCI.bin; do
@@ -42,7 +42,7 @@ cp "$stage/build/cheapBCI-S3.bin" dist/
 {
     idf.py --version
     cat "$stage/source"
-    echo "Project 2.1-$rev"
+    echo "Project 2.2-$rev"
     grep -E '^(verified|File size|Validation Hash|Checksum|cheapBCI.bin binary size|Bootloader binary size|Project build complete|esptool.py v|Wrote 0x)' "$log"
     cat dist/SHA256SUMS
 } >validation/firmware.txt

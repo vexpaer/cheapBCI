@@ -12,6 +12,11 @@ typedef struct { uint16_t sps; uint8_t gain,mux,radio,expected; } config_t;
 static inline bool link_valid(bool root,bool child,bool up_open,bool down_present,bool key_present){
     return root==up_open && root==key_present && child==down_present;
 }
+// Standalone bridge mode never drives the AFE or stack bus, so an unkeyed board
+// or generic ESP32-S3 devkit may act as USB receiver when not attached to a stack.
+static inline bool bridge_link_valid(bool root,bool child,bool up_open,bool down_present){
+    return root && !child && up_open && !down_present;
+}
 static inline bool retryable(int attempt,int backlog){
     return attempt==0 && backlog<2;
 }
@@ -64,6 +69,22 @@ static inline bool check(const uint8_t *p,int n){
     if(p[2]<ARM||p[2]>SAMPLE||((p[2]==SAMPLE)!=(p[4]>0)))return false;
     if(n!=14+24*p[3]*p[4]||!valid((config_t){p[5]*250,p[6],p[7],0,0}))return false;
     return crc16(p,n-2)==(p[n-2]|(p[n-1]<<8));
+}
+// Sliding-window resynchronizer for cold-start ARM/READY UART control frames.
+// Discards leading reset glitches up to CTRL_SYNC_LIMIT bytes and requires full CRC match.
+#define CTRL_SYNC_LIMIT 256
+typedef struct { uint8_t buf[14]; uint16_t len, seen; } ctrl_sync_t;
+static inline int ctrl_feed(ctrl_sync_t *s,uint8_t byte,int want_type,uint8_t *out){
+    if(s->seen>=CTRL_SYNC_LIMIT)return -1;
+    s->seen++;
+    if(s->len<14)s->buf[s->len++]=byte;
+    else { memmove(s->buf,s->buf+1,13); s->buf[13]=byte; }
+    if(s->len==14 && check(s->buf,14) && s->buf[2]==want_type){
+        memcpy(out,s->buf,14);
+        s->len=0;
+        return 1;
+    }
+    return 0;
 }
 static inline uint32_t sequence(const uint8_t *p){
     uint32_t x; memcpy(&x,p+8,4);return x;

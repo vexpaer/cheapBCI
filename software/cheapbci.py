@@ -1,4 +1,4 @@
-"""cheapBCI v2.1 bench client. The importable decode API uses signed raw counts."""
+"""cheapBCI v2.2 bench client. The importable decode API uses signed raw counts."""
 import argparse, asyncio, binascii, csv, datetime, socket, struct, sys, time
 from dataclasses import dataclass
 from pathlib import Path

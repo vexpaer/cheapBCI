@@ -114,7 +114,7 @@ def label(x,y,text,size=11,col=navy,bold=False,center=False):
     (pdf.drawCentredString if center else pdf.drawString)(x,y,text)
 def xy(x,y):return origin[0]+x*S,origin[1]+(H-y)*S
 for page in [1,2]:
-    label(35,836,'cheapBCI    /    2.1',21,teal,True)
+    label(35,836,'cheapBCI    /    2.2',21,teal,True)
     label(270,836,'TOP ASSEMBLY' if page==1 else 'PIN 1   /   POLARITY',21,navy,True)
     label(840,837,'BENCH PROTOTYPE     /     50 x 49 mm     /     0'+str(page),13,muted,True)
     pdf.setStrokeColor(hexcolor(navy));pdf.setLineWidth(1.3);pdf.setFillColor(hexcolor('#f3f6f7'))
@@ -144,7 +144,7 @@ for page in [1,2]:
             if page==2:label(px,py-2.7,'K' if r=='D1' else '+' if r=='J4' else '1',8,'#ffffff',True,True)
     if page==1:
         label(844,770,'Placement key',18,teal,True)
-        groups2=[('INPUT  /  J1','Pins 1-8   CH8 to CH1','9   REF      10   BIAS'),('LINK  /  J2, J3','J2   UP     J3   DOWN','J2 top / J3 underside / remove 12'),('POWER  /  J4','PH-4   1 RUN   2 GND   3 KEY   4 CHG','Key bridges pins 2 and 3 in battery plug'),('BENCH  /  J5 native USB','TP1 GND   TP2 IO0   TP3 EN','Battery in RUN for flashing.'),('MECHANICAL','Four M2 mounts, 12 mm spacers','13.6 mm pitch / 180 deg per layer'),('RF  /  U2','S3-MINI-1U-N8, external antenna','Only the root starts its radio.')]
+        groups2=[('INPUT  /  J1','Pins 1-8   CH8 to CH1','9   REF      10   BIAS'),('LINK  /  J2, J3','J2   UP     J3   DOWN','J2 top / J3 underside / remove 12'),('POWER  /  J4','PH-4 (0.88 mm) 1 RUN 2 GND 3 KEY 4 CHG','Key bridges pins 2 and 3; ~196 mA CHG'),('BENCH  /  J5 native USB','TP1 GND   TP2 IO0   TP3 EN','Solder 4 shell slots; RUN for flashing'),('MECHANICAL','Four M2 mounts, 12 mm spacers','13.6 mm pitch / 180 deg per layer'),('RF  /  U2','S3-MINI-1U-N8, external antenna','Only root transmits; S3 devkit bridge OK')]
         for i,(h,l1,l2) in enumerate(groups2):
             y=716-103*i;label(844,y,h,13,navy,True);label(844,y-24,l1,13,muted);label(844,y-44,l2,13,muted)
     else:
@@ -153,8 +153,8 @@ for page in [1,2]:
         for i,r in enumerate(['U1','U2','U3','U4','U5','U6','U7','U8','U9','J1','J5','D1']):
             d=parts[r];ang=d['angle'];s=offset.get(r,0);y=709-29*i
             for x,v in zip([844,896,1007,1071,1131],[r,d['code'],ang,s,(ang+s)%360]):label(x,y,str(v),13,navy,True)
-        for i,t in enumerate(['Dots indicate pad 1, K or battery +.','CPL uses counterclockwise degrees.','Do not apply the offset twice.','Compare uploaded JLC preview to this sheet.','Hand solder J2 top and J3 underside.','J4 pin 1 is RUN. Check with a meter.','U2 requires the module footprint,','not the generic QFN catalog description.']):
-            label(844,329-25*i,t,12,red if i in (3,6) else muted)
+        for i,t in enumerate(['Dots indicate pad 1, K or battery +.','CPL uses housing center, CCW degrees.','Do not apply the offset twice.','Verify J1/J5 XY + angle & U2 in JLC 3D.','Order >=5 mm edge rails + ENIG finish.','Confirm/touch-up J5 four shell slots.','Hand solder J2 top, J3 underside, J4 top.','U2 requires 15.4 mm module, not QFN.']):
+            label(844,329-25*i,t,12,red if i in (3,5,7) else muted)
     label(35,39,'F.Cu    /    LOOKING DOWN ON COMPONENTS       +       PLACEMENT MAP, NOT TO SCALE       +       RED DOT = PIN 1 OR CATHODE',11,muted,True)
     pdf.showPage()
 pdf.save()

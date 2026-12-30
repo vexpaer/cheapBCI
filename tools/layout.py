@@ -133,7 +133,7 @@ r(49,'5k1',41.1,30.3,'CC1',angle=-90)
 put('U9','MCP73831T-2ACI/OT','SOT5',44,35,0,'- GND CHARGE VBUS PROG','STAT VSS BAT VDD PROG','C424093')
 c(29,'10u',48,35,'VBUS',angle=-90)
 c(30,'10u',42.5,38.35,'CHARGE')
-r(50,'10k',46,38.1,'PROG')
+r(50,'5k1',46,38.1,'PROG')
 for i,n in enumerate(['GND','BOOT','EN']):
     put('TP'+str(i+1),n,'Probe',48.3,9+i*2,0,[n])
 for i,(x,y) in enumerate([(3,3),(W-3,3),(W-3,H-3),(3,H-3)]):

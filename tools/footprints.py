@@ -21,7 +21,9 @@ if len(sys.argv)>1:
 geometry=json.loads(out.read_text())
 b=pcbnew.LoadBoard(str(Path('hardware/cheapBCI.kicad_pcb').resolve()))
 cpl={r['Designator']:r for r in csv.DictReader(open('manufacturing/CPL.csv',encoding='utf-8-sig'))}
-report=['Ref,Code,Pads,PCB_deg,CPL_deg,Best_deg,Max_center_difference_mm,Pad1_X_mm,Pad1_Y_mm']
+report=['Ref,Code,Pads,PCB_deg,CPL_deg,Best_deg,Max_center_difference_mm,Pad1_X_mm,Pad1_Y_mm,CPL_vs_PadBBox_dX_mm,CPL_vs_PadBBox_dY_mm,Origin_basis']
+# Asymmetric connectors whose KiCad/CPL origin is housing center rather than EasyEDA pad-bbox center.
+expected_origin_offset={'J1':(-0.5125,0.0),'J5':(1.4975,0.0)}
 def rotate(x,y,angle):
     return [(x,y),(-y,x),(-x,-y),(y,-x)][angle//90]
 def compare(f):
@@ -44,6 +46,8 @@ def compare(f):
     assert len(v)==len(pins),(ref,len(v),len(pins))
     mx=mean(p[1] for p in pins)
     my=mean(p[2] for p in pins)
+    bx=(min(p[1] for p in pins)+max(p[1] for p in pins))/2
+    by=(min(p[2] for p in pins)+max(p[2] for p in pins))/2
     def deviation(deg,inside=False):
         pool=pins.copy()
         errors=[]
@@ -64,7 +68,16 @@ def compare(f):
     best=min(err,key=err.get)
     angle=int(cpl[ref]['Rotation']) if ref not in manual else best
     one=next(p for p in pins if p[0]=='1')
-    report.append(f'{ref},{code},{len(v)},{fpangle},{angle if ref not in manual else "manual"},{best},{err[angle]:.4f},{one[1]:.4f},{one[2]:.4f}')
+    if ref not in manual:
+        cpl_x=float(cpl[ref]['Mid X'][:-2])
+        cpl_y=float(cpl[ref]['Mid Y'][:-2])
+        dx,dy=cpl_x-bx,cpl_y-by
+        exp_dx,exp_dy=expected_origin_offset.get(ref,(0.0,0.0))
+        assert hypot(dx-exp_dx,dy-exp_dy)<.01,(ref,dx,dy,exp_dx,exp_dy)
+        basis='housing_center_verify_jlc_preview' if ref in expected_origin_offset else 'pad_bbox_verified'
+    else:
+        dx=dy=0.0;basis='manual_tht'
+    report.append(f'{ref},{code},{len(v)},{fpangle},{angle if ref not in manual else "manual"},{best},{err[angle]:.4f},{one[1]:.4f},{one[2]:.4f},{dx:.4f},{dy:.4f},{basis}')
     if err[angle]>err[best]+.001 or err[angle]>.35:
         print('Review',ref,angle,err)
         failures.append(ref)
@@ -75,4 +88,4 @@ for f in sorted(b.GetFootprints(),key=lambda f:f.GetReference()):compare(f)
 assert len(report)==98 and {r.split(',')[1] for r in report[1:]}==set(geometry)
 Path('validation/land-audit.csv').write_text('\n'.join(report)+'\n')
 assert not failures,failures
-print('97 placements, 32 public part geometries matched by pad number or passive axis')
+print('97 placements, 32 public part geometries matched (relative geometry + absolute CPL origin audit)')

@@ -33,7 +33,9 @@ for r,f in pcbs.items():
         num=pad.GetNumber();x,y=xy(pad.GetPosition());bb=pad.GetBoundingBox();dx,dy=xy(bb.GetSize())
         if pad.GetDrillSize().x:
             a,bh=xy(pad.GetDrillSize())
-            if a==bh:holes.append([x,H-y,a])
+            if a==bh:
+                if r=='J4':assert a==.88
+                holes.append([x,H-y,a])
             else:
                 assert r=='J5' and int(pad.GetOrientationDegrees())%180==90
                 slots.append([x,H-y,min(a,bh),max(a,bh)])
@@ -85,7 +87,7 @@ assert row('J5')[:5]==['GND','VBUS','CC1','USB_P','USB_N']
 assert row('J5')[6:11]==['VBUS','GND','CC2','USB_P','USB_N']
 assert row('J5')[-1]=='GND'
 for i,n in enumerate(['DM USB_N','DP USB_P','CC2 GND','CC1 GND','PROG GND'],46):
-    assert row(f'R{i}')==n.split() and parts[f'R{i}']['value']==('22R' if i<=47 else '5k1' if i<=49 else '10k')
+    assert row(f'R{i}')==n.split() and parts[f'R{i}']['value']==('22R' if i<=47 else '5k1')
 for r,n in [(29,'RESET_N'),(40,'CLK'),(41,'CLK_IN'),(42,'ST_IN'),(44,'PR_IN'),(45,'CR_IN')]:
     assert row(f'R{r}')==[n,'GND']
 for n,owners in [('VBUS',{'J5','U9','C29'}),('CHARGE',{'J4','U9','C30'})]:
@@ -105,7 +107,7 @@ for x,y in [(32.7,35.8),(36.9,35.8),(34.8,11.7),(34.8,15),(40.2,11.7),(40.2,15)]
 lengths={}
 for t in b.GetTracks():
     net=t.GetNetname().lstrip('/')
-    if net in ['L1','L2','SW','FB','VREF','BINV','RIN','USB_P','USB_N','DP','DM']:
+    if net in ['L1','L2','SW','FB','VREF','BINV','RIN','USB_P','USB_N','DP','DM','VBUS']:
         assert t.GetLayer()==p.F_Cu and not isinstance(t,p.PCB_VIA),net
     if not isinstance(t,p.PCB_VIA):
         a=xy(t.GetStart());q=xy(t.GetEnd())

@@ -4,7 +4,7 @@ J1 per layer,C394370,SHR-10V-S-B,52208,0.0927,1,2,4,8,2026-12-30T14:06:54.066646
 One keyed battery harness,C111514,PHR-4,170318,0.0154,1,1,1,1,2026-12-30T14:06:54.066646+00:00,https://jlcpcb.com/partdetail/C111514
 J4 pins 1..4,C111515,SPH-002T-P0.5S,2995713,0.0072,4,4,4,4,2026-12-30T14:06:54.066646+00:00,https://jlcpcb.com/partdetail/C111515
 SW1,,"NKK M2013SS1W01-CA or equivalent, SPDT ON-OFF-ON, break-before-make >= 3 A DC",,,1,1,1,1,not quoted,
-Cell,,"Protected 1S 4.20 V Li-ion pack rated for 100 mA charging and >=2 A load, insulated leads",,,1,1,1,1,not quoted,
+Cell,,"Protected 1S 4.20 V Li-ion pack rated for >=200 mA charging and >=2 A load, insulated leads",,,1,1,1,1,not quoted,
 Supply cable,,"Short insulated 24 AWG, PH terminal-compatible + strain relief, keyed bridge between pins 2 & 3",,,1,1,1,1,not quoted,
 Simulator loom,,"SH crimp-compatible insulated leads (set), strain relief, isolate unpopulated pin 10 on followers",,,1,1,1,1,not quoted,
 Antenna,,"2.4 GHz 50 ohm I-PEX-compatible external antenna for S3-MINI-1U, verify mating series",,,1,1,1,1,not quoted,
@@ -17,4 +17,4 @@ Retainer,,"M2 x 10 nylon, OD 6 washer, 3 OD x 2.2 ID x 2.75 mm shoulder sleeve, 
 J1 cable stop,,Print one sleeve.stl per J1 and bond rigidly to rear with insulating strain relief,,,1,2,4,8,not quoted,
 Guard,,Print insulating base + matching N-board slider from Interlock-STL.zip,,,1,1,1,1,not quoted,
 USB,,"USB 2.0 data cable, overmold <=12 x 7.2 mm, discharge-safe handling",,,1,1,1,1,not quoted,
-Optional NOW bridge,,"One additional board + independent keyed battery, antenna, USB lead and guard if using ESP-NOW",,,1,1,1,1,not quoted,
+Optional NOW bridge,,Generic 8 MB ESP32-S3 devkit with native USB-C (or one extra cheapBCI board + battery/guard) if using ESP-NOW,,,1,1,1,1,not quoted,

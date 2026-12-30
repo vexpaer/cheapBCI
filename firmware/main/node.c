@@ -66,7 +66,20 @@ static void receive(int id,uint8_t *p,int length,int ms){
         int n=uart_read_bytes(id,p+got,length-got,pdMS_TO_TICKS(10));
         REQUIRE(n>=0);got+=n;
     }
-    if(length==14)REQUIRE(check(p,length));
+}
+static void receive_ctrl(int id,uint8_t *p,int want_type,int ms){
+    ctrl_sync_t sync={0};
+    int64_t end=esp_timer_get_time()+ms*1000LL;
+    for(;;){
+        REQUIRE(esp_timer_get_time()<end);
+        uint8_t b=0;
+        int n=uart_read_bytes(id,&b,1,pdMS_TO_TICKS(10));
+        REQUIRE(n>=0);
+        if(!n)continue;
+        int rc=ctrl_feed(&sync,b,want_type,p);
+        REQUIRE(rc>=0);
+        if(rc>0)return;
+    }
 }
 static void transmit(int id,uint8_t *p,int n){REQUIRE(uart_write_bytes(id,p,n)==n);}
 static void check_link(void){
@@ -133,30 +146,30 @@ void app_main(void){
         ESP_ERROR_CHECK(gpio_set_level(idle[i],i>=3));
         ESP_ERROR_CHECK(gpio_set_direction(idle[i],GPIO_MODE_OUTPUT));
     }
-    gpio_set_direction(KEY_N,GPIO_MODE_INPUT);
+    gpio_set_direction(KEY_N,GPIO_MODE_INPUT);gpio_set_pull_mode(KEY_N,GPIO_PULLUP_ONLY);
     gpio_set_direction(START,GPIO_MODE_INPUT);
     ESP_ERROR_CHECK(nvs_flash_init());
-    gpio_set_direction(ROOT,GPIO_MODE_INPUT);gpio_set_direction(CHILD_N,GPIO_MODE_INPUT);
+    gpio_set_direction(ROOT,GPIO_MODE_INPUT);gpio_set_pull_mode(ROOT,GPIO_PULLUP_ONLY);
+    gpio_set_direction(CHILD_N,GPIO_MODE_INPUT);gpio_set_pull_mode(CHILD_N,GPIO_PULLUP_ONLY);
     vTaskDelay(pdMS_TO_TICKS(100));
     master=gpio_get_level(ROOT);child=!gpio_get_level(CHILD_N);
-    check_link();
     if(master){
-        gpio_set_level(START,0);gpio_set_direction(START,GPIO_MODE_OUTPUT);
         usb_serial_jtag_driver_config_t usb={.rx_buffer_size=512,.tx_buffer_size=8192};
         ESP_ERROR_CHECK(usb_serial_jtag_driver_install(&usb));
-        settings();check_link();
+        settings();
         if(cfg.radio==BRIDGE){
-            REQUIRE(!child);
+            REQUIRE(bridge_link_valid(master,child,gpio_get_level(ROOT),!gpio_get_level(CHILD_N)));
             usb_serial_jtag_wait_tx_done(pdMS_TO_TICKS(100));
             radio_init(BRIDGE);return;
         }
-    }
+        check_link();
+        gpio_set_level(START,0);gpio_set_direction(START,GPIO_MODE_OUTPUT);
+    }else check_link();
     if(child)port(2,CTX,CRX,4000000);
     uint8_t msg[14];
     if(!master){
         port(1,PTX,PRX,4000000);
-        receive(1,msg,14,20000);
-        REQUIRE(msg[2]==ARM);
+        receive_ctrl(1,msg,ARM,20000);
         rank=msg[3];REQUIRE(rank>0&&rank<8&&msg[4]==0);
         cfg.sps=250*msg[5];cfg.gain=msg[6];cfg.mux=msg[7];
     }
@@ -164,8 +177,8 @@ void app_main(void){
     if(child){
         REQUIRE(nodes<8);
         transmit(2,msg,seal(msg,ARM,nodes,0,0,cfg));
-        receive(2,msg,14,16000);
-        REQUIRE(msg[2]==READY&&msg[3]>nodes&&msg[4]==0&&msg[5]==cfg.sps/250&&msg[6]==cfg.gain&&msg[7]==cfg.mux);
+        receive_ctrl(2,msg,READY,16000);
+        REQUIRE(msg[3]>nodes&&msg[4]==0&&msg[5]==cfg.sps/250&&msg[6]==cfg.gain&&msg[7]==cfg.mux);
         nodes=msg[3];
     }
     if(master){

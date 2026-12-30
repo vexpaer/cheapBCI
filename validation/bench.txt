@@ -1,5 +1,5 @@
 Engineering estimates only. No board or body involved.
-** ngspice-44.2 : Circuit level simulation program
+** ngspice-42 : Circuit level simulation program
 One local 8-channel REF, 1 V CM. Added RIN pF / Hz / passive % / buffered %
   0 50    1.05550    0.11963
   0 55    1.16103    0.13160
@@ -10,8 +10,8 @@ One local 8-channel REF, 1 V CM. Added RIN pF / Hz / passive % / buffered %
  25 50    1.05550    0.06886
  25 55    1.16103    0.07575
  25 60    1.26656    0.08263
-MCP73831 nominal charge current (mA) 100.0
-Charger dissipation at 5.25 V input, 3.0 V cell (W) 0.225
+MCP73831 nominal charge current (mA) 196.07843137254903
+Charger dissipation at 5.25 V input, 3.0 V cell (W) 0.4411764705882353
 100 mOhm link assumed including both contact sets, supply copper and return.
 Uncorrelated input and reference series resistors, 300 K, 0.5-45 Hz, uVrms
 thermal 0.5949

@@ -12,7 +12,7 @@ def make():
     lib={};cache={};items=[]
     def text(x,y,t,size=2):
         items.append(f'(text "{t}" (exclude_from_sim no)(at {x} {y} 0){fx(size,"left")}(uuid {uid(t)}))')
-    text(15,17,'cheapBCI    /    02.1   +     8 CH SYNCHRONOUS NODE',4)
+    text(15,17,'cheapBCI    /    02.2   +     8 CH SYNCHRONOUS NODE',4)
     text(15,25,'CBM24AD99Q     |     ESP32-S3-MINI-1U     |     1S BATTERY     |     BENCH ONLY',2)
     text(15,33,'01    ELECTRODES   /   2 x 120k per input   /   local REF, root BIAS')
     text(172,33,'02    ANALOG FRONT END   /   4.5 V reference')
@@ -98,7 +98,7 @@ def make():
         Path(kind+'-lib-table').write_text(f'({kind}_lib_table\n (version 7)\n (lib (name "CB") (type "KiCad") (uri "${{KIPRJMOD}}/CB.{end}") (options "") (descr "cheapBCI v2")))\n')
     Path('CB.kicad_sym').write_text('(kicad_symbol_lib(version 20250114)(generator "cheapBCI")\n'+'\n'.join(lib.values())+')')
     Path('cheapBCI.kicad_sch').write_text(f'''(kicad_sch(version 20250114)(generator "cheapBCI")(uuid {root})(paper "A2")
-    (title_block(title "cheapBCI / Eight-channel acquisition node")(rev "2.1")(company "Ximing Wang"))
+    (title_block(title "cheapBCI / Eight-channel acquisition node")(rev "2.2")(company "Ximing Wang"))
     (lib_symbols {' '.join(cache.values())})
     '''+'\n'.join(items)+'(sheet_instances(path "/"(page "1"))))')
 if __name__=='__main__':

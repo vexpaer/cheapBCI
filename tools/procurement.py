@@ -27,7 +27,7 @@ row('One keyed battery harness','C111514','PHR-4',[1]*4)
 row('J4 pins 1..4','C111515','SPH-002T-P0.5S',[4]*4)
 for use,name,q in [
  ('SW1','NKK M2013SS1W01-CA or equivalent, SPDT ON-OFF-ON, break-before-make >= 3 A DC',1),
- ('Cell','Protected 1S 4.20 V Li-ion pack rated for 100 mA charging and >=2 A load, insulated leads',1),
+ ('Cell','Protected 1S 4.20 V Li-ion pack rated for >=200 mA charging and >=2 A load, insulated leads',1),
  ('Supply cable','Short insulated 24 AWG, PH terminal-compatible + strain relief, keyed bridge between pins 2 & 3',1),
  ('Simulator loom','SH crimp-compatible insulated leads (set), strain relief, isolate unpopulated pin 10 on followers',1),
  ('Antenna','2.4 GHz 50 ohm I-PEX-compatible external antenna for S3-MINI-1U, verify mating series',1),
@@ -40,7 +40,7 @@ for use,name,q in [
  ('J1 cable stop','Print one sleeve.stl per J1 and bond rigidly to rear with insulating strain relief',counts),
  ('Guard','Print insulating base + matching N-board slider from Interlock-STL.zip',1),
  ('USB','USB 2.0 data cable, overmold <=12 x 7.2 mm, discharge-safe handling',1),
- ('Optional NOW bridge','One additional board + independent keyed battery, antenna, USB lead and guard if using ESP-NOW',1)
+ ('Optional NOW bridge','Generic 8 MB ESP32-S3 devkit with native USB-C (or one extra cheapBCI board + battery/guard) if using ESP-NOW',1)
 ]:row(use,'',name,[q]*4 if isinstance(q,int) else q)
 write('Harness',rows)
 table=[['PCBs','SMT USD','Hand-fit J2 J3 J4 USD','All board parts USD','Per board USD','Quoted harness items USD','Quoted subtotal USD','Excluded']]

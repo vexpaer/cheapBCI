@@ -10,7 +10,7 @@ m=Path('manufacturing')
 v=Path('validation')
 d=Path('dist')
 firmware=d/'cheapBCI-S3.bin'
-dest=d/'cheapBCI-v2.1-JLC.zip'
+dest=d/'cheapBCI-v2.2-JLC.zip'
 
 def digest(raw):return sha256(raw).hexdigest()
 def rows(name):
@@ -39,18 +39,19 @@ def preflight():
     assert sorted(refs)==sorted(r['Designator'] for r in cpl)
     assert all(r['Layer']=='Top' for r in cpl)
     assert [r['Designator'] for r in rows('Manual.csv')]==['J2','J3','J4']
-    assert len((v/'land-audit.csv').read_text().splitlines())==98
+    audit_lines=(v/'land-audit.csv').read_text().splitlines()
+    assert len(audit_lines)==98 and 'CPL_vs_PadBBox_dX_mm' in audit_lines[0]
     checks=(v/'returns.txt').read_text().splitlines()[3:]
     assert len(checks)==28 and all(int(r.split()[3])==0 for r in checks)
     assert (v/'rebuild.txt').read_text().count(' matched\n')==13
     host=(v/'host.log').read_text()
     assert 'rows=10000 missing=0 stale_frames=0' in host and 'test_phase' in host
-    assert '21000 shifted rows rejected' in host and '\nOK\n' in host
+    assert '21000 shifted rows rejected' in host and 'control-frame resync' in host and '\nOK\n' in host
     for field in ['missing_rows','stale_frames','clipped_values']:
         assert (v/'transport.log').read_text().count(f'"{field}": 0')==2
     hashes=(v/'firmware.txt').read_text()
     entries=re.findall(r'^([a-f0-9]{64})  (firmware/\S+)$',hashes,re.M)
-    assert len(entries)==8 and 'Project 2.1-' in hashes
+    assert len(entries)==8 and 'Project 2.2-' in hashes
     for key,src in entries:assert digest(Path(src).read_bytes())==key
     expected=digest(firmware.read_bytes())+'  '+firmware.name
     assert expected==(d/'SHA256SUMS').read_text().strip() and expected in hashes

@@ -166,11 +166,14 @@ int main(int argc,char**argv){
  fix("VBAT",.5,{{312,335},{312,347},{303,347}},true);
  fix("VBAT",.48,{{156,365},{156,346},{178,346},{190,346}});
  fix("VBAT",.55,{{190,346},{190,406}},true);via("VBAT",190,346);
- // Type C crossovers. Pair stays on top over In1.
+ // Type C crossovers and VBUS. Pair stays on top over In1; VBUS clears shell slots by >0.9 mm.
  fix("USB_P",.2,{{390,241},{390,247},{404,261},{432,261}});
  fix("USB_P",.2,{{419,261},{419,268},{422,271},{432,271}});
  fix("USB_N",.2,{{375,241},{375,244},{407,276},{444,276},{444,266},{432,266}});
- for(string n:{"L1","L2","SW","FB","USB_P","USB_N"})done.insert(n);
+ fix("VBUS",.33,{{432,293},{438,293},{449,282},{449,254},{439,244},{432,244}});
+ fix("VBUS",.33,{{449,282},{462,295},{462,323},{480,341}});
+ fix("VBUS",.33,{{475,336},{451,360}});
+ for(string n:{"L1","L2","SW","FB","USB_P","USB_N","VBUS"})done.insert(n);
  via("GND",172,236);
  fix("GND",.18,{{172,236},{172,251}});
  via("V33",380,336);via("V33",390,336);
