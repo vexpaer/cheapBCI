@@ -18,9 +18,10 @@ static int transport,udp_fd;
 static struct sockaddr_in peer;
 static const uint8_t broadcast[6]={255,255,255,255,255,255};
 static SemaphoreHandle_t sent;
-static volatile bool delivered;
+static volatile unsigned tx_failures, callback_timeouts;
 static void now_sent(const uint8_t *dst,esp_now_send_status_t s){
-    delivered=s==ESP_NOW_SEND_SUCCESS;xSemaphoreGive(sent);
+    if(s!=ESP_NOW_SEND_SUCCESS)tx_failures++;
+    xSemaphoreGive(sent);
 }
 typedef struct {int n;uint8_t data[MAXFRAME];} packet_t;
 static QueueHandle_t incoming;
@@ -135,12 +136,10 @@ bool publish(const uint8_t *p,int n){
         if(recvfrom(udp_fd,req,sizeof(req),0,(struct sockaddr*)&addr,&len)==4&&!memcmp(req,"CB2?",4))peer=addr;
         return !peer.sin_port||sendto(udp_fd,p,n,0,(struct sockaddr*)&peer,sizeof(peer))==n;
     }
-    // Never credit a delayed callback to a later packet. A missing callback
-    // leaves the old send in flight until the driver reports completion.
-    static bool pending;
-    if(pending && xSemaphoreTake(sent,pdMS_TO_TICKS(2))!=pdTRUE)return false;
-    pending=false;
+    // Completion is a pacing hint, not proof of reception. A late callback
+    // has no packet identifier and cannot be treated as a new frame's ACK.
+    (void)xSemaphoreTake(sent,0);
     if(esp_now_send(broadcast,p,n)!=ESP_OK)return false;
-    pending=xSemaphoreTake(sent,pdMS_TO_TICKS(6))!=pdTRUE;
-    return !pending&&delivered;
+    if(xSemaphoreTake(sent,pdMS_TO_TICKS(6))!=pdTRUE)callback_timeouts++;
+    return true;
 }

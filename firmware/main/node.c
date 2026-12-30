@@ -70,6 +70,8 @@ static void receive(int id,uint8_t *p,int length,int ms){
 }
 static void transmit(int id,uint8_t *p,int n){REQUIRE(uart_write_bytes(id,p,n)==n);}
 static void check_link(void){
+    // Extra guard for a live host. SOF alone cannot detect a charge-only cable.
+    REQUIRE(!service_conflict(cfg,usb_serial_jtag_is_connected()));
     REQUIRE(link_valid(master,child,gpio_get_level(ROOT),!gpio_get_level(CHILD_N),!gpio_get_level(KEY_N)));
 }
 static void drdy(void *ctx){
@@ -91,14 +93,13 @@ static void sample_task(void *ctx){
 }
 typedef struct{int n;uint8_t bytes[MAXFRAME];} packet_t;
 static QueueHandle_t outbound;
+static int backlog(void){return uxQueueMessagesWaiting(outbound);}
+static void pause_tick(void){vTaskDelay(1);}
 static void send_task(void *ctx){
     packet_t p;
     while(1){
         xQueueReceive(outbound,&p,portMAX_DELAY);
-        for(int attempt=0;!publish(p.bytes,p.n);attempt++){
-            if(!retryable(attempt,uxQueueMessagesWaiting(outbound))){radio_drops++;break;}
-            vTaskDelay(1);
-        }
+        if(!dispatch_batch(p.bytes,p.n,publish,backlog,pause_tick))radio_drops++;
     }
 }
 static void aggregate(void){

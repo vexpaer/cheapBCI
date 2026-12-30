@@ -15,6 +15,18 @@ static inline bool link_valid(bool root,bool child,bool up_open,bool down_presen
 static inline bool retryable(int attempt,int backlog){
     return attempt==0 && backlog<2;
 }
+static inline bool service_conflict(config_t c,bool usb_sof){
+    return c.mux==0 && c.radio!=BRIDGE && usb_sof;
+}
+// Application queue acceptance only. The radio callback cannot identify individual broadcasts.
+typedef bool (*publish_fn)(const uint8_t *,int);
+static inline bool dispatch_batch(const uint8_t *data,int n,publish_fn send,int (*depth)(void),void (*pause_tick)(void)){
+    for(int attempt=0;!send(data,n);++attempt){
+        if(!retryable(attempt,depth()))return false;
+        pause_tick();
+    }
+    return true;
+}
 static inline int gainbits(int gain){
     const int list[]={1,2,4,6,8,12,24};
     for(int i=0;i<7;i++) if(list[i]==gain)return i;
