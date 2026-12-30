@@ -1,8 +1,10 @@
 """Retrieve only package pad geometry to compare assembly rotations."""
 import urllib.request, json, re, time, sys
 from pathlib import Path
-out={}
-for code in sorted(set(re.findall(r'\bC\d{3,}\b',Path(sys.argv[1]).read_text()))):
+dest=Path(sys.argv[2]) if len(sys.argv)>2 else Path('lands.json')
+codes=set(re.findall(r'\bC\d{3,}\b',Path(sys.argv[1]).read_text()))
+out=json.loads(dest.read_text()) if dest.is_file() else {}
+for code in sorted(codes-out.keys()):
     try:
         url=f'https://easyeda.com/api/products/{code}/components?version=6.4.19.5'
         with urllib.request.urlopen(urllib.request.Request(url,headers={'Accept':'application/json','User-Agent':'cheapBCI CAD audit 2.0'}),timeout=12) as f:
@@ -12,6 +14,6 @@ for code in sorted(set(re.findall(r'\bC\d{3,}\b',Path(sys.argv[1]).read_text()))
         print(code,len(pads),flush=True)
     except Exception as exc:
         print(code,str(exc),flush=True)
-    Path('lands.json').write_text(json.dumps(out,indent=1))
-    time.sleep(.8)
-if not out: raise SystemExit("No usable CAD responses. Check against the visible JLCPCB package library.")
+    dest.write_text(json.dumps(out,indent=1))
+    time.sleep(5)
+if codes-out.keys():raise SystemExit('Missing CAD responses: '+str(sorted(codes-out.keys())))
