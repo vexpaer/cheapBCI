@@ -54,8 +54,8 @@ c(13,'1u',27,25.25,'VC2',angle=-90)
 # Four independent pull-downs per CBM table 6.1
 for k in range(4): r(22+k,'10k',27.75,17.0-k*1.55,'GP'+str(k+1))
 r(26,'10k',24.5,5.2,'ROOT',V)
-r(27,'100k',27.75,19,'START')
-r(28,'10k',27.75,20.6,'CS_N',V)
+r(27,'100k',27.75,20.6,'START')
+r(28,'10k',27.75,19,'CS_N',V)
 r(29,'10k',27.75,22.2,'RESET_N',V)
 # ESP32-S3-MINI-1U, pin 61 is the central nine-pad array
 io=list(range(22))+[26,47,33,34,48,35,36,37,38,39,40,41,42,43,44,45]
