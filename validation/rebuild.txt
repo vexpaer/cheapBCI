@@ -1,0 +1,16 @@
+KiCad rebuild from layout, router, local footprints and catalog.
+Compared polarity runs of Gerbonara primitives, excluding plot time and object order within runs.
+cheapBCI-B_Cu.gbl matched
+cheapBCI-B_Mask.gbs matched
+cheapBCI-B_Silkscreen.gbo matched
+cheapBCI-Edge_Cuts.gm1 matched
+cheapBCI-F_Cu.gtl matched
+cheapBCI-F_Mask.gts matched
+cheapBCI-F_Paste.gtp matched
+cheapBCI-F_Silkscreen.gto matched
+cheapBCI-In1_Cu.g1 matched
+cheapBCI-In2_Cu.g2 matched
+cheapBCI-NPTH.drl matched
+cheapBCI-PTH.drl matched
+cheapBCI-job.gbrjob matched
+30 schematic, symbol, model, CSV and audit files matched byte for byte.

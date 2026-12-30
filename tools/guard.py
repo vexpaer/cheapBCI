@@ -8,7 +8,7 @@ out=Path('.cache/guard')
 out.mkdir(parents=True,exist_ok=True)
 report=[]
 def export(name,n):
-    file=out/(name+('' if name=='base' else '-'+str(n))+'.stl')
+    file=out/(name+('' if name in ('base','sleeve') else '-'+str(n))+'.stl')
     run(['openscad','--export-format','binstl','-D','count='+str(n),'-D',f'part="{name}"','-o',str(file),'mechanical/interlock.scad'],check=True)
     raw=file.read_bytes()
     size=struct.unpack_from('<I',raw,80)[0]
@@ -97,7 +97,9 @@ report+=['12 mm clear, 13.6 mm pitch. Nominal 5.0 mm engagement, 1.0 mm shoulder
          'STL travel windows use port centres, +/-0.5 mm lateral play and three height slices. Test flex, bonded J1 sleeve and stops.',
          'Never attach humans. This fixture is a mechanical exclusion guard, not galvanic isolation.']
 with ZipFile('manufacturing/Interlock-STL.zip','w',ZIP_DEFLATED) as z:
-    for p in sorted(out.glob('*.stl')):z.write(p,p.name)
+    for name in ['base','sleeve']+[f'slider-{i}' for i in range(1,9)]:
+        p=out/(name+'.stl')
+        z.write(p,p.name)
     assert len(z.namelist())==10
 Path('validation/mechanical.txt').write_text('\n'.join(report)+'\n')
 print(*report,sep='\n')
