@@ -1,0 +1,31 @@
+One connected polygon each on In1 (GND) and In2 (V33). Adjacent-plane samples every <=0.05 mm.
+Exclude same-net vias/PTH within pad radius + 0.21 mm. Remaining misses are local voids, not a field solution.
+Net       length_mm   checks  misses  longest_miss_mm (one segment)
+VREF          2.407       50       0    0.000
+VC1           4.738       96       0    0.000
+VC2           6.925      141       0    0.000
+VC3           5.987      124       0    0.000
+VC4           3.156       65       0    0.000
+REF          26.687      466       0    0.000
+RIN          16.177      326       0    0.000
+BINV          4.049       83       0    0.000
+BIAS         19.937      401       0    0.000
+CLK          38.215      670       0    0.000
+CLK_IN       12.501      229       0    0.000
+FCLK         17.971      300       0    0.000
+START        46.357      779       0    0.000
+ST_IN        22.415      428       0    0.000
+FSTART       19.257      287       0    0.000
+USB_N        10.725      215       0    0.000
+USB_P         7.504      152       0    0.000
+DM            2.100       43       0    0.000
+DP            2.349       49       0    0.000
+SCLK         11.920      202       0    0.000
+CH1           2.321       47       0    0.000
+CH2           2.173       44       0    0.000
+CH3           1.907       39       0    0.000
+CH4           1.700       34       0    0.000
+CH5           1.907       39       0    0.000
+CH6           2.173       45       0    0.000
+CH7           2.673       55       0    0.000
+CH8           4.963      102       0    0.000

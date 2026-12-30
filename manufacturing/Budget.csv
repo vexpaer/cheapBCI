@@ -1,4 +1,5 @@
-﻿Boards,BOM incl J4 USD,BOM per board,Setup,Stencil,Extended loading,Joints proxy,X-ray proxy,Assembly + materials,Per assembled board,"Housings + contacts per stack (separate, no wires)"
-1,44.9995,44.9995,,,,,,,,0.3003
-2,89.9990,44.9995,8.18,1.53,52.19,1.1296,6.56,159.5886,79.7943,1.2106
-8,357.1912,44.6489,8.18,1.53,52.19,4.5184,13.12,436.7296,54.5912,6.6724
+﻿PCBs,SMT USD,Hand-fit J2 J3 J4 USD,All board parts USD,Per board USD,Quoted harness items USD,Quoted subtotal USD,Excluded
+1,44.9513,0.4400,45.3913,45.3913,0.3159,45.7072,"PCB, PCBA fees, attrition, unquoted accessories, receiver, tax and shipping"
+2,89.9026,0.8800,90.7826,45.3913,0.5697,91.3523,"PCB, PCBA fees, attrition, unquoted accessories, receiver, tax and shipping"
+4,179.8052,1.7600,181.5652,45.3913,1.0773,182.6425,"PCB, PCBA fees, attrition, unquoted accessories, receiver, tax and shipping"
+8,358.6648,3.5200,362.1848,45.2731,2.0925,364.2773,"PCB, PCBA fees, attrition, unquoted accessories, receiver, tax and shipping"

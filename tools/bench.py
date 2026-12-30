@@ -9,7 +9,7 @@ def ohm(ref):
     value=parts[ref]['value']
     return float(value[:-1])*dict(R=1,k=1000,M=1e6)[value[-1]]
 
-def shared_reference(n, cable_pf, stray_pf):
+def local_reference(stray_pf):
     # Single pole model for the closed-loop follower. Only common-mode
     # conversion is evaluated, not amplifier stability, CMRR or protection.
     r=ohm('R1')+ohm('R2')
@@ -19,7 +19,7 @@ Vcm cm 0 DC 0 AC 1
 Rplus cm plus {r}
 Cplus plus 0 20p
 Rold cm old {rr}
-Cold old 0 {160*n+(n-1)*cable_pf}p
+Cold old 0 160p
 Rnew cm follower {rr}
 Cin follower 0 {4+stray_pf}p
 Eunity src 0 follower 0 1
@@ -28,13 +28,11 @@ Cbw pole 0 {1/(2*pi*1e3*10e6)}
 Eout out 0 pole 0 1
 R38 out ref0 {ohm('R38')}
 """
-    for j in range(n):
-        deck+=f"Cnode{j} ref{j} 0 {160+(cable_pf if j else 0)}p\n"
-        if j: deck+=f"Rwire{j} ref{j-1} ref{j} 0.05\n"
+    deck+="Cnode ref0 0 160p\n"
     deck+=f""".control
 ac lin 3 50 60
 let before=mag(v(plus)-v(old))
-let after=mag(v(plus)-v(ref{n-1}))
+let after=mag(v(plus)-v(ref0))
 set wr_singlescale
 wrdata results before after
 quit
@@ -51,17 +49,17 @@ quit
     for f,before,after in rows:
         assert f in (50,55,60)
         def rc(res,pf):return 1/(1+2j*pi*f*res*pf*1e-12)
-        expected=abs(rc(r,20)-rc(rr,160*n+(n-1)*cable_pf))
+        expected=abs(rc(r,20)-rc(rr,160))
         assert abs(expected-before)<1e-7
-        print(f'{n:2d} {cable_pf:3d} {stray_pf:3d} {f:2.0f} {100*before:10.5f} {100*after:10.5f}')
+        print(f'{stray_pf:3d} {f:2.0f} {100*before:10.5f} {100*after:10.5f}')
 
 def power(n,cell,tx,slave):
-    # Constant-power DC chain, 60 milliohms round trip per link.
+    # Constant-power DC chain, 100 milliohms round trip per link.
     p=[3.3*(d+2)/900 + boost*a/800 for d,a in [(tx,8.5)]+[(slave,7.5)]*(n-1)]
     bus=[cell]*n
     for _ in range(40):
         currents=[w/u for w,u in zip(p,bus)]
-        drop=[.06*sum(currents[k:]) for k in range(1,n)]
+        drop=[.10*sum(currents[k:]) for k in range(1,n)]
         nb=[cell-sum(drop[:i]) for i in range(n)]
         change=max(abs(x-y) for x,y in zip(nb,bus))
         bus=nb
@@ -73,10 +71,11 @@ def power(n,cell,tx,slave):
 if __name__=='__main__':
     print('Engineering estimates only. No board or body involved.')
     print(next(s for s in subprocess.check_output(['ngspice','-v'],text=True).splitlines() if 'ngspice-' in s))
-    print('AC 1V common input. Boards / pF per cable / added RIN pF / Hz / passive % / buffered %')
-    for n in (1,2,4,8):
-        for cable,extra in ((0,0),(10,10),(30,25)):
-            shared_reference(n,cable,extra)
+    print('One local 8-channel REF, 1 V CM. Added RIN pF / Hz / passive % / buffered %')
+    for extra in (0,10,25):local_reference(extra)
+    print('MCP73831 nominal charge current (mA)',1000000/ohm('R50'))
+    print('Charger dissipation at 5.25 V input, 3.0 V cell (W)',(5.25-3)*1000/ohm('R50'))
+    print('100 mOhm link assumed including both contact sets, supply copper and return.')
     print('Uncorrelated input and reference series resistors, 300 K, 0.5-45 Hz, uVrms')
     print('thermal',round(sqrt(4*1.380649e-23*300*sum(map(ohm,['R1','R2','R17','R18','R38']))*44.5)*1e6,4))
     print('Current screen. Voltage across chain, both intact / one short, uA, resistors -1%')
@@ -93,10 +92,10 @@ if __name__=='__main__':
     for n in (1,2,4,8):
         for scenario in [(3.7,120,40),(3.0,355,80),(3.0,355,120)]:
             power(n,*scenario)
-    print('Boards / SPS / raw Mbit/s / framed Mbit/s / busiest link % / bridge % / serial delay us')
+    print('Boards / SPS / raw Mbit/s / framed Mbit/s / busiest link % / USB payload kB/s / serial delay us')
     for n in range(1,9):
         for rate in (250,500,1000):
             raw=n*24*8*rate
             air=(n*24*4+14)*rate//4
             links=[14+24*i for i in range(1,n)]
-            print(f'{n} {rate:4} {raw/1e6:.3f} {air*8/1e6:.3f} {max(links,default=0)*rate/4000:.2f} {air/3000:.2f} {sum(links)*2.5:.1f}')
+            print(f'{n} {rate:4} {raw/1e6:.3f} {air*8/1e6:.3f} {max(links,default=0)*rate/4000:.2f} {air/1000:.2f} {sum(links)*2.5:.1f}')

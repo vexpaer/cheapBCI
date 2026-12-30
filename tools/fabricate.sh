@@ -13,8 +13,10 @@ dir=$(mktemp -d .cache/plot.XXXXXXXX)
 kicad-cli pcb export gerbers --use-drill-file-origin --check-zones -l F.Cu,In1.Cu,In2.Cu,B.Cu,F.Mask,B.Mask,F.Silkscreen,B.Silkscreen,F.Paste,Edge.Cuts -o "$dir/" "$b"
 kicad-cli pcb export drill --drill-origin plot --excellon-separate-th -o "$dir/" "$b"
 /usr/bin/python3 tools/audit.py
+/usr/bin/python3 tools/return_paths.py
 python tools/assembly.py "$dir"
 /usr/bin/python3 tools/footprints.py
+python tools/procurement.py
 python - <<'PY'
 from zipfile import ZipFile,ZIP_DEFLATED
 with ZipFile('manufacturing/Gerber.zip') as z,ZipFile('manufacturing/Stencil-top.zip','w',ZIP_DEFLATED) as out:
