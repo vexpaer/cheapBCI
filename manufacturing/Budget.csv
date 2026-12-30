@@ -1,0 +1,4 @@
+﻿Boards,BOM incl J4 USD,BOM per board,Setup,Stencil,Extended loading,Joints proxy,X-ray proxy,Assembly + materials,Per assembled board,"Housings + contacts per stack (separate, no wires)"
+1,44.9995,44.9995,,,,,,,,0.3003
+2,89.9990,44.9995,8.18,1.53,52.19,1.1296,6.56,159.5886,79.7943,1.2106
+8,357.1912,44.6489,8.18,1.53,52.19,4.5184,13.12,436.7296,54.5912,6.6724

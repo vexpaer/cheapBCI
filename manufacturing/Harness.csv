@@ -1,0 +1,6 @@
+﻿Use,LCSC,JST model,Quote UTC,Stock,Unit USD,Qty per system of N boards,1 board,2 boards,8 boards,Catalog
+J1,C394370,SHR-10V-S-B,2026-12-30T09:10:55.294745+00:00,52002,0.0927,N,1,2,8,https://jlcpcb.com/partdetail/C394370
+J2 to J3,C265336,SHR-12V-S-B(LF)(SN),2026-12-30T09:10:59.617014+00:00,2141,0.1224,2*(N-1),0,2,14,https://jlcpcb.com/partdetail/C265336
+SH crimp,C263995,SSH-003T-P0.2-H,2026-12-30T09:10:55.294745+00:00,589835,0.0179,8*N+2+24*(N-1),10,42,234,https://jlcpcb.com/partdetail/C263995
+J4,C157955,PHR-2,2026-12-30T09:10:55.294745+00:00,105431,0.0142,1,1,1,1,https://jlcpcb.com/partdetail/C157955
+PH crimp,C111515,SPH-002T-P0.5S,2026-12-30T09:10:55.294745+00:00,2358357,0.0072,2,2,2,2,https://jlcpcb.com/partdetail/C111515
