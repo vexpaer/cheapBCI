@@ -37,6 +37,7 @@ for use,name,q in [
  ('Top fastener','M2 x 5 nylon pan head',4),
  ('Base fastener','M2 x 6 flush countersunk nylon',4),
  ('Retainer','M2 x 10 nylon, OD 6 washer, 3 OD x 2.2 ID x 2.75 mm shoulder sleeve, captive nut',4),
+ ('J1 cable stop','Print one sleeve.stl per J1 and bond rigidly to rear with insulating strain relief',counts),
  ('Guard','Print insulating base + matching N-board slider from Interlock-STL.zip',1),
  ('USB','USB 2.0 data cable, overmold <=12 x 7.2 mm, discharge-safe handling',1),
  ('Optional NOW bridge','One additional board + independent keyed battery, antenna, USB lead and guard if using ESP-NOW',1)

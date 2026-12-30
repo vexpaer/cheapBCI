@@ -38,6 +38,12 @@ module slider(){
     }
 }
 mirror([0,1,0]){
+    // Thread over the flat wire bundle before terminating J1. Bond rigidly
+    // against the cable end of the plug so wires alone cannot slip in the slot.
+    if(part=="sleeve")difference(){
+        cube([12.6,4.8,6]);
+        translate([.8,.8,-.1])cube([11,3.2,6.2]);
+    }
     if(part=="slider") slider();
     if(part=="base") base();
     if(part=="assembly"){

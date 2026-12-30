@@ -1,12 +1,12 @@
-1 boards | PCB envelope 1.6 mm | headers included 18.6 mm | STL 756 faces | 4 port rays pass
-2 boards | PCB envelope 15.2 mm | headers included 32.2 mm | STL 776 faces | 8 port rays pass
-3 boards | PCB envelope 28.8 mm | headers included 45.8 mm | STL 796 faces | 12 port rays pass
-4 boards | PCB envelope 42.4 mm | headers included 59.4 mm | STL 816 faces | 16 port rays pass
-5 boards | PCB envelope 56.0 mm | headers included 73.0 mm | STL 836 faces | 20 port rays pass
-6 boards | PCB envelope 69.6 mm | headers included 86.6 mm | STL 856 faces | 24 port rays pass
-7 boards | PCB envelope 83.2 mm | headers included 100.2 mm | STL 876 faces | 28 port rays pass
-8 boards | PCB envelope 96.8 mm | headers included 113.8 mm | STL 896 faces | 32 port rays pass
+1 boards | PCB envelope 1.6 mm | headers included 18.6 mm | STL 756 faces | 4 port rays pass | continuous centre-access gap 3.40 mm
+2 boards | PCB envelope 15.2 mm | headers included 32.2 mm | STL 776 faces | 8 port rays pass | continuous centre-access gap 3.40 mm
+3 boards | PCB envelope 28.8 mm | headers included 45.8 mm | STL 796 faces | 12 port rays pass | continuous centre-access gap 3.40 mm
+4 boards | PCB envelope 42.4 mm | headers included 59.4 mm | STL 816 faces | 16 port rays pass | continuous centre-access gap 3.40 mm
+5 boards | PCB envelope 56.0 mm | headers included 73.0 mm | STL 836 faces | 20 port rays pass | continuous centre-access gap 3.40 mm
+6 boards | PCB envelope 69.6 mm | headers included 86.6 mm | STL 856 faces | 24 port rays pass | continuous centre-access gap 3.40 mm
+7 boards | PCB envelope 83.2 mm | headers included 100.2 mm | STL 876 faces | 28 port rays pass | continuous centre-access gap 3.40 mm
+8 boards | PCB envelope 96.8 mm | headers included 113.8 mm | STL 896 faces | 32 port rays pass | continuous centre-access gap 3.40 mm
 12 mm clear, 13.6 mm pitch. Nominal 5.0 mm engagement, 1.0 mm shoulder gap.
 Assumed dimensional stress corners only. Confirm working depth and contact force on samples.
-Mesh checks cover endpoint aperture centres. Manually validate stiffness, plug envelopes and stops.
+STL travel windows use port centres, +/-0.5 mm lateral play and three height slices. Test flex, bonded J1 sleeve and stops.
 Never attach humans. This fixture is a mechanical exclusion guard, not galvanic isolation.
