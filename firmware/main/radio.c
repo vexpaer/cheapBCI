@@ -35,7 +35,7 @@ static void bridge_output(void *ctx){
     }
 }
 static uint16_t value_handle;
-static volatile uint16_t link=BLE_HS_CONN_HANDLE_NONE;
+static volatile uint16_t ble_connection=BLE_HS_CONN_HANDLE_NONE;
 static volatile bool notify;
 static uint8_t addr_type;
 static int read_info(uint16_t c,uint16_t h,struct ble_gatt_access_ctxt *ctxt,void *arg){
@@ -52,10 +52,10 @@ static int gap_event(struct ble_gap_event *ev,void *ctx){
     switch(ev->type){
     case BLE_GAP_EVENT_CONNECT:
         if(ev->connect.status)advertise();
-        else link=ev->connect.conn_handle;
+        else ble_connection=ev->connect.conn_handle;
         break;
     case BLE_GAP_EVENT_DISCONNECT:
-        notify=false;link=BLE_HS_CONN_HANDLE_NONE;advertise();break;
+        notify=false;ble_connection=BLE_HS_CONN_HANDLE_NONE;advertise();break;
     case BLE_GAP_EVENT_SUBSCRIBE:
         if(ev->subscribe.attr_handle==value_handle)notify=ev->subscribe.cur_notify;
         break;
@@ -114,7 +114,7 @@ void radio_init(int mode){
 }
 bool publish(const uint8_t *p,int n){
     if(transport==BLE){
-        uint16_t c=link;
+        uint16_t c=ble_connection;
         if(!notify||c==BLE_HS_CONN_HANDLE_NONE||ble_att_mtu(c)<n+3)return true;
         struct os_mbuf *buf=ble_hs_mbuf_from_flat(p,n);
         if(buf)ble_gatts_notify_custom(c,value_handle,buf);

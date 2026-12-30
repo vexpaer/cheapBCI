@@ -8,7 +8,7 @@ static int rank,nodes;
 typedef struct {uint32_t seq;uint8_t raw[24];} row_t;
 static QueueHandle_t samples;
 static TaskHandle_t sampler;
-static volatile int64_t edge;
+static volatile uint32_t edge;
 void fail(const char *msg){
     if(active){
         if(master)gpio_set_level(START,0);
@@ -65,11 +65,11 @@ static void drdy(void *ctx){
     if(wake)portYIELD_FROM_ISR();
 }
 static void sample_task(void *ctx){
-    int64_t before=0;
+    uint32_t before=0;
     for(uint32_t seq=0;;seq++){
         REQUIRE(ulTaskNotifyTake(pdTRUE,portMAX_DELAY)==1);
-        int64_t now=edge,period=1000000/cfg.sps;
-        if(before)REQUIRE(now-before<period*3/2&&now-before>period/2);
+        uint32_t now=edge,period=1000000/cfg.sps;
+        if(seq)REQUIRE(now-before<period*3/2&&now-before>period/2);
         before=now;
         row_t row={.seq=seq};afe_read(row.raw);
         REQUIRE(xQueueSend(samples,&row,0)==pdTRUE);
@@ -85,7 +85,7 @@ static void send_task(void *ctx){
     }
 }
 static void aggregate(void){
-    uint8_t down[MAXFRAME];packet_t pkt={0};int rows=0;
+    uint8_t down[MAXFRAME];packet_t pkt={0};int rows=0;bool started=false;
     int count=nodes-rank, batch=cfg.radio==BLE? (nodes==1?4:2):4;
     while(true){
         row_t row;
@@ -101,7 +101,8 @@ static void aggregate(void){
         if(!master){
             transmit(1,pkt.bytes,seal(pkt.bytes,SAMPLE,count,1,row.seq,cfg));continue;
         }
-        if(row.seq<4)continue;
+        if(!started&&row.seq<4)continue;
+        started=true;
         if(++rows==batch){
             pkt.n=seal(pkt.bytes,SAMPLE,count,rows,row.seq+1-rows,cfg);
             REQUIRE(xQueueSend(outbound,&pkt,0)==pdTRUE);rows=0;
@@ -129,7 +130,7 @@ void app_main(void){
         port(1,PTX,PRX,4000000);
         receive(1,msg,14,15000);
         REQUIRE(msg[2]==ARM);
-        rank=msg[3];REQUIRE(rank<8);
+        rank=msg[3];REQUIRE(rank<8&&msg[4]==0);
         cfg.sps=250*msg[5];cfg.gain=msg[6];cfg.mux=msg[7];
     }
     active=true;afe_init(cfg,master);nodes=rank+1;
@@ -137,7 +138,7 @@ void app_main(void){
         REQUIRE(nodes<8);
         transmit(2,msg,seal(msg,ARM,nodes,0,0,cfg));
         receive(2,msg,14,10000);
-        REQUIRE(msg[2]==READY&&msg[3]>nodes&&msg[5]==cfg.sps/250&&msg[6]==cfg.gain&&msg[7]==cfg.mux);
+        REQUIRE(msg[2]==READY&&msg[3]>nodes&&msg[4]==0&&msg[5]==cfg.sps/250&&msg[6]==cfg.gain&&msg[7]==cfg.mux);
         nodes=msg[3];
     }
     if(master){
