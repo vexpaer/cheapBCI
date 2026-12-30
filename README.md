@@ -16,9 +16,6 @@
 
 </div>
 
-> [!CAUTION]
-> **Floating bench simulator only — never connect to humans.** This hardware has no galvanic patient isolation and shares ground with USB. The full-stack mechanical interlock and break-before-make single-battery harness are mandatory safety fixtures. Design files, firmware build, and host software tests are verified; first-article electrical, mechanical, synchronization, and RF performance must be measured on physical hardware before use.
-
 ## Overview
 
 Each board acquires 8 differential 24-bit channels using a **CBM24AD99Q** analog front end and an **ESP32-S3-MINI-1U** module. Up to 8 identical boards stack directly board-to-board to form a **64-channel synchronous system**—sharing one PCB, one BOM, and one firmware image across every layer. Only the top (root) board runs the radio, streaming aggregated packets over **Wi-Fi UDP**, **ESP-NOW v2**, or low-channel-count **BLE**.
