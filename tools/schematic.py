@@ -12,33 +12,36 @@ def make():
     lib={};cache={};items=[]
     def text(x,y,t,size=2):
         items.append(f'(text "{t}" (exclude_from_sim no)(at {x} {y} 0){fx(size,"left")}(uuid {uid(t)}))')
-    text(15,17,'cheapBCI    /    02     +     8 CH SYNCHRONOUS NODE',4)
+    text(15,17,'cheapBCI    /    02.1   +     8 CH SYNCHRONOUS NODE',4)
     text(15,25,'CBM24AD99Q     |     ESP32-S3-MINI-1U     |     1S BATTERY     |     BENCH ONLY',2)
-    text(15,33,'01    ELECTRODES   /   2 x 120k per input   /   REF + BIAS only at root')
+    text(15,33,'01    ELECTRODES   /   2 x 120k per input   /   local REF, root BIAS')
     text(172,33,'02    ANALOG FRONT END   /   4.5 V reference')
     text(329,33,'03    CONTROLLER   /   3.3 V I/O')
-    text(455,33,'04    LINK   /   1:1 harness')
+    text(455,33,'04    LINK   /   180 degree stack')
     text(15,199,'05    LOCAL BYPASS   /   VCAP + VREF + AFE supplies')
     text(200,199,'06    DIGITAL   /   reset, biasing and termination')
-    text(414,199,'07    PROGRAMMING   /   isolated bench jig')
+    text(414,199,'07    PROGRAMMING   /   native USB-C')
     text(15,290,'08    POWER   /   protected cell at root   /   3.3 V buck-boost + 5 V filtered boost')
     text(421,290,'09    MECHANICAL')
     pos={'U1':(213,111),'U2':(368,111),'J1':(126,63),'J2':(500,61),'J3':(500,110),
          'U3':(500,160),'J4':(44,311),'U4':(135,317),'U5':(240,313),'U6':(345,313)}
     pos.update(U7=(126,168),R38=(430,371),C27=(477,371),R39=(524,371))
-    text(414,354,'10    ROOT REFERENCE   /   follower isolation + bypass + gate')
+    text(414,354,'10    LOCAL REFERENCE   /   follower isolation + bypass + gate')
     for i in range(20): pos['R'+str(i+1)]=(32+45*(i%2),46+14*(i//2))
     for i,k in enumerate(['R21','C1']): pos[k]=(126,120+i*17)
     for i in range(12): pos['C'+str(i+2)]=(33+i%4*43,215+i//4*19)
     for i,k in enumerate([f'R{j}' for j in range(22,35)]+['C14','C15','C16','C17']):
         pos[k]=(216+i%4*51,213+i//4*15)
-    for i in range(5):pos['TP'+str(i+1)]=(455,213+i*14)
+    pos.update(TP1=(415,225),TP2=(415,245),TP3=(415,265),H4=(562,309),U8=(557,160),U9=(544,219),J5=(477,239))
+    for i,k in enumerate([f'R{j}' for j in range(40,51)]+['C28','C29','C30']):
+        pos[k]=(33+40*(i%4),272) if i<4 else (38+40*(i-4),382)
+    pos.update(R50=(538,248),C28=(553,186),C29=(539,262),C30=(539,275))
     for i,k in enumerate(['L1','C18','C19','C20','R35','C21','L2','D1','R36','R37','C22','C23','C24','C25','C26']):
         pos[k]=(35+i%7*57,347+i//7*16)
     for j in range(3):
         pos['H'+str(j+1)]=(436+44*j,309)
         pos['FID'+str(j+1)]=(436+44*j,331)
-    text(16,393,'SPI MODE 1   /   27 BYTES PER NODE   /   CLKSEL = ROOT   /   IN1..8N = REF   /   NO CHARGER OR USB')
+    text(16,393,'SPI MODE 1   /   27 BYTES PER NODE   /   CLKSEL = ROOT   /   IN1..8N = REF   /   KEYED 1S SWITCH   /   RUN OR CHARGE')
     for ref,d in parts.items():
         x,y=pos[ref];x=round(x/1.27)*1.27;y=round(y/1.27)*1.27
         value,pins,nets,fp=d['value'],d['pins'],d['nets'],d['fp']
@@ -63,7 +66,7 @@ def make():
                 elif name in ['DOUT','DRDY_N','BIASOUT','1Y','2Y','SW']: kind='output'
                 elif name.startswith(('IN','IO','GPIO')) or name=='CLK':kind='bidirectional' if not name.startswith('IN') else 'input'
                 elif name in ['SHDN_N','CS_N','DIN','SCLK','PWDN_N','RESET_N','START','DAISY_IN','CLKSEL','RESV1','EN','1A','2A','FB','PS_SYNC']:kind='input'
-            if (ref,i) in [('J4',1),('J4',2),('D1',1),('R35',2)]:kind='power_out'
+            if (ref,i) in [('J5',2),('J4',1),('J4',2),('D1',1),('R35',2)]:kind='power_out'
             pinlist.append(f'(pin {kind} line (at {off} {dy} {ang})(length 2.54)(name "{name}" {fx(1.0)})(number "{i}" {fx(0.9)}))')
             xx=x+off; yy=y-dy
             u=uid('end'+ref+'.'+str(i))
@@ -95,7 +98,7 @@ def make():
         Path(kind+'-lib-table').write_text(f'({kind}_lib_table\n (version 7)\n (lib (name "CB") (type "KiCad") (uri "${{KIPRJMOD}}/CB.{end}") (options "") (descr "cheapBCI v2")))\n')
     Path('CB.kicad_sym').write_text('(kicad_symbol_lib(version 20250114)(generator "cheapBCI")\n'+'\n'.join(lib.values())+')')
     Path('cheapBCI.kicad_sch').write_text(f'''(kicad_sch(version 20250114)(generator "cheapBCI")(uuid {root})(paper "A2")
-    (title_block(title "cheapBCI / Eight-channel acquisition node")(rev "2.0")(company "Ximing Wang"))
+    (title_block(title "cheapBCI / Eight-channel acquisition node")(rev "2.1")(company "Ximing Wang"))
     (lib_symbols {' '.join(cache.values())})
     '''+'\n'.join(items)+'(sheet_instances(path "/"(page "1"))))')
 if __name__=='__main__':

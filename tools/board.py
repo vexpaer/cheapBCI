@@ -9,9 +9,12 @@ spec={'R0603':'Resistor_SMD/R_0603_1608Metric','C0603':'Capacitor_SMD/C_0603_160
       'MINI':'RF_Module/ESP32-S2-MINI-1U','TQFP64':'Package_QFP/TQFP-64_10x10mm_P0.5mm',
       'VSON':'Package_SON/Texas_DRC0010J','SOT5':'Package_TO_SOT_SMD/SOT-23-5','SOT6':'Package_TO_SOT_SMD/SOT-23-6',
       'SMA':'Diode_SMD/D_SMA','M4020':'Inductor_SMD/L_Wuerth_MAPI-4020','M4030':'Inductor_SMD/L_Wuerth_MAPI-4030',
-      'PH2':'Connector_JST/JST_PH_S2B-PH-K_1x02_P2.00mm_Horizontal','Probe':'TestPoint/TestPoint_Pad_D1.0mm',
+      'PH4':'Connector_JST/JST_PH_S4B-PH-K_1x04_P2.00mm_Horizontal','Probe':'TestPoint/TestPoint_Pad_D1.0mm',
       'Mount':'MountingHole/MountingHole_2.2mm_M2','Fid':'Fiducial/Fiducial_1mm_Mask2mm'}
-for n in (10,12):spec['SH'+str(n)]=f'Connector_JST/JST_SH_SM{n}B-SRSS-TB_1x{n}-1MP_P1.00mm_Horizontal'
+spec['USB']='Connector_USB/USB_C_Receptacle_HRO_TYPE-C-31-M-12'
+spec['DCU']='Package_SO/VSSOP-8_2.3x2mm_P0.5mm'
+spec['Up']=spec['Down']='Connector_PinHeader_2.54mm/PinHeader_2x06_P2.54mm_Vertical'
+for n in (10,):spec['SH'+str(n)]=f'Connector_JST/JST_SH_SM{n}B-SRSS-TB_1x{n}-1MP_P1.00mm_Horizontal'
 mm=p.FromMM
 def xy(x,y):return p.VECTOR2I(mm(x),mm(y))
 def library():
@@ -21,7 +24,29 @@ def library():
         obj.SetFPID(p.LIB_ID('CB',fp));obj.SetValue(fp);obj.Reference().SetVisible(False);obj.Models().clear()
         if fp not in ['Mount','Probe','Fid']:
             m=p.FP_3DMODEL();m.m_Filename='${KIPRJMOD}/models/'+fp+'.wrl';obj.Add3DModel(m)
-        for pad in obj.Pads():
+        if fp=='SH10':
+            for g in list(obj.GraphicalItems())+list(obj.Pads()):g.Move(xy(0,-.45))
+        if fp in ('USB','PH4'):
+            for g in list(obj.GraphicalItems()):
+                if g.GetLayer()==p.F_SilkS and g.GetBoundingBox().GetBottom()>mm(2.55 if fp=='USB' else 5.7):obj.Delete(g)
+        if fp=='DCU':
+            for pad in obj.Pads():pad.SetSize(xy(.9,.30))
+        if fp in ('Up','Down'):
+            obj.SetLibDescription('Keyed 2x6, 2.54mm pitch, hole 12 deleted. Fit '+('from underside' if fp=='Down' else 'from top'))
+            for g in list(obj.GraphicalItems()):obj.Delete(g)
+            for layer,x,y in [(p.B_CrtYd if fp=='Down' else p.F_CrtYd,7.9,2.85),(p.B_SilkS if fp=='Down' else p.F_SilkS,7.65,2.55)]:
+                for a,b,c,d in [(-x,-y,x,-y),(x,-y,x,y),(x,y,-x,y),(-x,y,-x,-y)]:
+                    g=p.PCB_SHAPE(obj);g.SetShape(p.SHAPE_T_SEGMENT);g.SetStart(xy(a,b));g.SetEnd(xy(c,d));g.SetWidth(mm(.05 if layer in (p.F_CrtYd,p.B_CrtYd) else .12));g.SetLayer(layer);obj.Add(g)
+        for pad in list(obj.Pads()):
+            if fp in ('Up','Down'):
+                i=int(pad.GetNumber())-1
+                if i==11:obj.Delete(pad);continue
+                pad.SetPosition(xy(round(6.35-2.54*(i//2),3),1.27 if i%2==0 else -1.27))
+            if fp=='USB' and pad.GetNumber():
+                n=pad.GetNumber()
+                if n in ('B1','B4','B9','B12'):obj.Delete(pad);continue
+                n={'A1':'A1B12','A4':'A4B9','A9':'B4A9','A12':'B1A12'}.get(n,n)
+                pad.SetNumber(str(usb_pads.index(n)+1))
             if pad.GetNumber()=='MP' or fp=='Fid':pad.SetNumber('')
         if fp=='Probe':
             for g in list(obj.GraphicalItems()):
@@ -58,17 +83,21 @@ def build():
     def label(string,x,y,sz=.8,angle=0,back=False):
         t=p.PCB_TEXT(b);t.SetText(string);t.SetLayer(p.B_SilkS if back else p.F_SilkS)
         t.SetMirrored(back);t.SetPosition(xy(x,y));t.SetTextSize(xy(sz,sz));t.SetTextThickness(mm(.15));t.SetTextAngleDegrees(angle);b.Add(t)
-    label('cheapBCI  2.0',15.3,2.4,1.1)
-    label('BENCH',7.8,5.4)
-    label('8..1 R B',4.1,26.3,.80)
-    label('UP',14.9,35.0);label('DOWN',26,35.1)
-    label('+',43.5,35.7,1.1);label('-',43.5,27.05,1.1)
-    label('cheapBCI    /    8 CHANNELS',23,5.5,1.2,0,True)
-    label('BATTERY ONLY    +    NO HUMAN USE',23,8.4,.85,0,True)
-    label('8 7 6 5 4 3 2 1 REF BIAS',3,17.75,.8,-90,True)
-    label('IN  /  FROM PARENT',13.5,40,.82,0,True)
-    label('OUT  /  TO CHILD',30,40,.82,0,True)
-    for i,t in enumerate(['TX','RX','G','IO0','EN']):label(t,41.6,19.6+i*1.6,.8)
+    label('cheapBCI',7.7,41.45,1.05)
+    label('Vexpaer',25,26,1.9,0,True)
+    label('UP',6.95,4.9);label('DOWN',34,41.7)
+    label('USB',47.4,19.6)
+    label('1',22.4,6.4,.8,0,True);label('1',27.6,42.6,.8,0,True)
+    for i,t in enumerate(['8','7','6','5','4','3','2','1','R','B']):
+        label(t,3.2,15.85+i,.8,0,True)
+    label('J1',3.2,13.5,.85,0,True)
+    label('REF = R    BIAS = B',9,29,.8,0,True)
+    for i,t in enumerate(['+','-','K','C']):label(t,15+2*i,45.3,.9,0,True)
+    label('RUN   G   KEY   CHG',18,47.6,.8,0,True)
+    for i,t in enumerate(['G','IO0','EN']):label(t,46.8,9+i*2,.8,0,True)
+    label('UP',16,7.4,.9,0,True);label('DOWN',34,41.6,.9,0,True)
+    label('BENCH ONLY',35,21,.85,0,True)
+    label('USB-C',46,27,1,90,True)
     dest=Path('../.cache');dest.mkdir(exist_ok=True)
     (dest/'pads').write_text(f'{W} {H}\n'+'\n'.join(' '.join(map(str,s)) for s in data))
     if 'route' in sys.argv:
@@ -81,9 +110,7 @@ def build():
             else:
                 t=p.PCB_TRACK(b);t.SetStart(xy(float(x),float(y)));t.SetEnd(xy(float(u),float(v)));t.SetWidth(mm(float(width)));t.SetLayer(p.F_Cu if layer=='F' else p.B_Cu)
             t.SetNet(net(n));b.Add(t)
-        for n,layer,pts in [(G,p.In1_Cu,[(0,0),(W,0),(W,H),(0,H)]),
-            (A,p.In2_Cu,[(0,0),(22.45,0),(22.45,18),(18.2,22),(18.2,27),(8,27),(8,H),(0,H)]),
-            (V,p.In2_Cu,[(22.85,0),(W,0),(W,H),(8.4,H),(8.4,27.4),(18.6,27.4),(18.6,22.3),(22.85,18.1)])]:
+        for n,layer,pts in [(rail,ly,[(0,0),(W,0),(W,H),(0,H)]) for rail,ly in [(G,p.In1_Cu),(V,p.In2_Cu)]]:
             z=p.ZONE(b);z.SetLayer(layer);z.SetNet(net(n));z.SetLocalClearance(mm(.2));z.SetMinThickness(mm(.2));z.SetPadConnection(p.ZONE_CONNECTION_FULL)
             z.Outline().NewOutline()
             for x,y in pts:z.Outline().Append(mm(x),mm(y))

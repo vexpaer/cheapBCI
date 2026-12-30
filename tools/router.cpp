@@ -1,8 +1,8 @@
-// Two outside routing layers, unbroken In1 return, split low-impedance In2.
+// Two outside routing layers, unbroken In1 return, unbroken In2 3V3.
 // All distances on a 0.1 mm grid. DRC in KiCad is the acceptance test.
 #include <bits/stdc++.h>
 using namespace std;
-constexpr int X=500,Y=450,N=X*Y,T=2*N;
+constexpr int X=520,Y=510,N=X*Y,T=2*N;
 int W,H;
 struct Pad {string net,ref;double x,y,w,h;bool hole;int q;};
 vector<Pad> pads;
@@ -43,14 +43,7 @@ void setup(const string& n,double width){
   block(xof(q),yof(q),0,0,k==n,r==2.75,q/N,r==2.75,true,r);
  }
 }
-bool plane(int p){
- double x=xof(p)*.1,y=yof(p)*.1;
- if(nameOf=="GND")return true;
- double border=y<18?22.65:y<22.3?40.65-y:y<27.2?18.4:8.2;
- if(nameOf=="AV5")return x<border-.9 && (y<26.5||x<7.35);
- if(nameOf=="V33")return x>border+.9 && (y>27.95||x>19.25);
- return false;
-}
+bool plane(int p){return nameOf=="GND"||nameOf=="V33";}
 struct Step{int score,c,p,dir;bool operator<(const Step& o)const{return score!=o.score?score>o.score:c<o.c;}};
 void output(int a,int b,bool via=false){
  cout<<nameOf<<' '<<(via?'V':a<N?'F':'B')<<' '<<xof(a)*.1<<' '<<yof(a)*.1<<' '<<xof(b)*.1<<' '<<yof(b)*.1<<' '<<tr/10<<'\n';
@@ -69,13 +62,14 @@ bool route(int start,bool power){
   if(seen[p]==stamp)continue;
   seen[p]=stamp;
   if(term[p]==stamp){goal=p;newVia=false;break;}
-  if(power&&!novia[p]&&plane(p)&&c+145<best){
+  if(power&&!novia[p%N]&&plane(p)&&c+145<best){
      goal=p;best=c+145;newVia=true;
   }
   for(int j=0;j<(power?8:9);++j){
    int q=j==8?(p<N?p+N:p-N):p+d[j];int x=xof(q),y=yof(q);
    if(min({x,y,W-x,H-y})<max(8.,tr*.5+5.1)||ban[q]||seen[q]==stamp)continue;
    if(j==8&&novia[p%N])continue;
+   if(x<224 && y>=92 && y<=303 && (nameOf=="SCLK"||nameOf=="CLK"||nameOf=="FCLK"||nameOf=="MISO"||nameOf=="MOSI"||nameOf=="PTX"||nameOf=="PR_IN"||nameOf=="ST_IN"||nameOf=="START"||nameOf=="CTX"||nameOf=="CR_IN"))continue;
    int nc=c+(j==8?435:(j>=4?14:10))+(dir>=0&&dir!=j&&dir!=8&&j!=8?33:0);
    if(j!=8&&q>=N) nc+=2;
    if(last[q]==stamp&&nc>=costs[q])continue;
@@ -106,10 +100,10 @@ void run(string n,double width=.16,bool power=false){
     if(dist<best){best=dist;idx=i;}
    }
    auto pad=pads[todo[idx]];todo.erase(todo.begin()+idx);
-   if(power&&pad.hole){tree.push_back(pad.q);continue;}
+   if((n=="VBAT"&&pad.ref=="U4:5")||((power||n=="VBAT")&&pad.hole)){tree.push_back(pad.q);continue;}
    bool ok=false;
    for(double w:{width,.24,.16}){
-    if(w>width)continue;
+    if(w>width || (n=="VBAT"&&w<.32))continue;
     setup(n,w);
     if(route(pad.q,power)){ok=true;break;}
     if(w==.16)break;
@@ -126,34 +120,80 @@ int main(int argc,char**argv){
  }
  set<string> done;
  auto go=[&](string n,double w=.16,bool power=false){if(done.insert(n).second)run(n,w,power);};
- go("L1",.28);go("L2",.28);go("SW",.45);go("VA",.2);go("FB");
+ // Explicit paths in 0.1 mm. Load before optional escapes.
+ auto fix=[&](string n,double width,initializer_list<pair<int,int>> pts,bool back=false){
+    nameOf=n;tr=width*10;int p=-1;
+    for(auto [x,y]:pts){
+        int q=x+y*X+(back?N:0);
+        if(p>=0){
+            output(p,q);int dx=x-xof(p),dy=y-yof(p);
+            assert(!dx||!dy||abs(dx)==abs(dy));
+            int delta=(dx>0)-(dx<0)+X*((dy>0)-(dy<0));
+            for(;p!=q;p+=delta){wires[n].push_back({p,tr/2});trees[n].push_back(p);}
+        }
+        p=q;
+    }
+    wires[n].push_back({p,tr/2});trees[n].push_back(p);
+ };
+ auto via=[&](string n,int x,int y){
+    nameOf=n;int q=y*X+x;output(q,q,true);
+    wires[n].push_back({q,2.75});trees[n].push_back(q);trees[n].push_back(q+N);
+ };
+ // VSON EP, pin 3 and control ground. No open holes in solder paste.
+ fix("GND",.55,{{327,358},{369,358}});
+ for(int x:{327,369})via("GND",x,358);
+ fix("GND",.28,{{348,344},{348,358}});
+ fix("GND",.24,{{353,372},{353,358}});
+ for(int x:{359,375,391})fix("GND",.44,{{x,117},{x,150}});
+ for(int y:{117,150}){
+    fix("GND",.44,{{348,y},{402,y}});
+    via("GND",348,y);via("GND",402,y);
+ }
+ fix("GND",.44,{{359,134},{391,134}});
+ fix("L1",.32,{{343,344},{343,336},{336,329}});
+ fix("L2",.32,{{353,344},{353,336},{360,329}});
+ fix("SW",.55,{{111,346},{131,346},{131,314}});
+ fix("FB",.22,{{134,365},{137,365},{147,375},{147,403},{163,403}});
+ fix("V33",.34,{{358,344},{367,344},{370,347},{400,347}});
+ fix("VBAT",.94,{{224,20},{224,46},{237,59},{399,59},{419,79},{419,373},{386,406},{277,406},{277,470}},true);
+ fix("VBAT",.94,{{150,429},{150,406},{272,406},{277,411}},true);
+ fix("VBAT",.62,{{303,347},{303,406}},true);
+ fix("VBAT",.62,{{303,347},{329,347},{332,344}});
+ fix("VBAT",.34,{{332,344},{338,344}});
+ via("VBAT",303,347);via("VBAT",312,335);
+ fix("VBAT",.5,{{312,335},{312,347}});
+ fix("VBAT",.5,{{312,335},{312,347},{303,347}},true);
+ fix("VBAT",.48,{{156,365},{156,346},{178,346},{190,346}});
+ fix("VBAT",.55,{{190,346},{190,406}},true);via("VBAT",190,346);
+ // Type C crossovers. Pair stays on top over In1.
+ fix("USB_P",.2,{{390,241},{390,247},{404,261},{432,261}});
+ fix("USB_P",.2,{{419,261},{419,268},{422,271},{432,271}});
+ fix("USB_N",.2,{{375,241},{375,244},{407,276},{444,276},{444,266},{432,266}});
+ for(string n:{"L1","L2","SW","FB","USB_P","USB_N"})done.insert(n);
+ via("GND",172,236);
+ fix("GND",.18,{{172,236},{172,251}});
+ via("V33",380,336);via("V33",390,336);
+ fix("V33",.5,{{380,347},{380,336},{390,336},{390,347}});
+ fix("CLK",.16,{{294,38},{283,38}});via("CLK",283,38);
+ fix("CLK",.16,{{283,38},{240,38},{238,40}},true);via("CLK",238,40);fix("CLK",.16,{{238,40},{247,40}});
+ go("CLK_IN");go("ST_IN");go("DM",.2);go("DP",.2);go("VA",.2);
+ go("CC1");go("CC2");go("VBUS",.33);go("PROG");go("CHARGE",.32);
  for(int i=1;i<=8;i++){go("LIM"+to_string(i));go("E"+to_string(i));go("CH"+to_string(i));}
  for(auto s:{"LIM_REF","LIM_BIAS","E_REF","E_BIAS","BINV","BIAS","VC1","VC2","VC3","VC4","VREF","BYP"})go(s,.18);
- go("BOOST",.3);go("BUF");go("RIN");
- // Wide, direct VBAT trunk on the connector side.
- nameOf="VBAT";tr=6;
- auto pt=[](int x,int y){return y*X+x;};
- auto fixed=[&](int a,int b){
-   output(a,b);int ds=(b>a?1:-1)*(xof(a)==xof(b)?X:1);
-   for(int i=a;;i+=ds){trees[nameOf].push_back(i);wires[nameOf].push_back({i,tr/2});if(i==b)break;}
- };
- fixed(pt(180,367),pt(180,387));fixed(pt(180,387),pt(335,387));fixed(pt(335,387),pt(335,367));
- go("VBAT",.48);
- for(auto n:{"PTX","PRX","ROOT"}){
-   int x=n==string("PTX")?140:n==string("PRX")?130:150;
-   nameOf=n;tr=1.6;int q=pt(x,379);
-   fixed(pt(x,367),q);output(q,q,true);wires[n].push_back({q,2.75});trees[n].push_back(q+N);
- }
-
- vector<string> order={"GP2","GP3","GP1","GP4","GND","V33","AV5","DRDY_N","RESET_N","MISO","SCLK","ROOT","REF","MOSI","CLK","START","CS_N","FCLK","FSTART","PTX","PRX","CTX","CRX","CHILD_N","TXD","RXD","BOOT","EN"};
- int seed=argc>1?atoi(argv[1]):26;
+ go("BOOST",.3);go("BUF");go("RIN");go("REF",.18);
+ go("VBAT",.34);
+ go("GP1");go("GP2");go("GP3");go("GP4");
+ go("AV5",.22);fix("V33",.18,{{358,372},{362,372},{368,378},{387,378},{390,375},{390,347}});
+ go("V33",.28,true);
+ vector<string> order={"GP2","GP3","GP1","GP4","GND","V33","AV5","DRDY_N","RESET_N","MISO","SCLK","ROOT","MOSI","CLK","START","CS_N","FCLK","FSTART","PTX","PRX","CTX","CRX","CHILD_N","PR_IN","CR_IN","CLK_IN","ST_IN","KEY_N","BOOT","EN","REFEN"};
+ int seed=argc>1?atoi(argv[1]):16;
  if(seed){
    mt19937 rng(seed);
-   shuffle(order.begin()+7,order.begin()+17,rng);
-   shuffle(order.begin()+17,order.begin()+24,rng);
+   shuffle(order.begin()+7,order.begin()+16,rng);
+   shuffle(order.begin()+16,order.begin()+27,rng);
  }
  for(auto s:order){
-  if(s=="GND")go(s,.23,true);else if(s=="V33")go(s,.26,true);else if(s=="AV5")go(s,.22,true);else go(s);
+  if(s=="GND")go(s,.23,true);else go(s);
  }
  for(auto &[n,v]:nodes)if(v.size()>1 && n!="block")go(n);
  cerr<<fails<<" failed connections\n";
