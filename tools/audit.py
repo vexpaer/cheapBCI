@@ -48,7 +48,7 @@ for r,f in pcbs.items():
         pins[r,num]=net
         if num=='1':pad1[r]=[x,y]
     assert {i for ref,i in pins if ref==r}=={str(k+1) for k in range(len(d['nets']))}
-assert nodes==pins and len(smd)==94
+assert nodes==pins and len(smd)==107
 for t in b.GetTracks():
     if isinstance(t,p.PCB_VIA):
         x,y=xy(t.GetPosition());drill=mm(t.GetDrillValue())
@@ -64,15 +64,15 @@ for i in range(1,9):
     assert row('J1')[8-i]=='E'+str(i)
     assert row('R'+str(2*i-1))+row('R'+str(2*i))==[n+str(i) for n in ['E','LIM','LIM','CH']]
     assert all(parts['R'+str(2*i-j)]['value']=='120k' for j in [0,1])
-assert row('J4')==['VBAT','GND','KEY_N','CHARGE']
+assert row('J4')==['CELL','BATN']
 assert row('U1')[32:41]==['GND','MOSI','V33','RESET_N','CLK','START','CS_N','SCLK','GND']
 assert row('U1')[51]=='ROOT' and row('U1')[62]=='BIAS'
 assert row('U2')[7:20]=='DRDY_N MISO SCLK CS_N START RESET_N MOSI ROOT CHILD_N PTX PRX CTX CRX'.split()
-assert row('U2')[20]=='KEY_N' and row('U2')[22:24]==['DM','DP'] and row('U2')[44]=='EN'
+assert row('U2')[20]=='PGOOD_N' and row('U2')[22:24]==['DM','DP'] and row('U2')[44]=='EN'
 assert row('U3')=='PR_IN GND CR_IN CRX V33 PRX'.split()
 assert row('U4')=='V33 L2 GND L1 VBAT VBAT VBAT VA GND V33 GND'.split()
 assert row('U5')=='SW GND FB VBAT VBAT'.split() and row('U6')=='BOOST GND BOOST BYP AV5'.split()
-assert list(zip(row('J3'),row('J2')))==list(zip('VBAT VBAT GND GND FCLK FSTART GND GND CTX CR_IN CHILD_N'.split(),'VBAT VBAT GND GND CLK_IN ST_IN GND ROOT PR_IN PTX GND'.split()))
+assert list(zip(row('J3'),row('J2')))==list(zip('VBAT VBAT GND GND FCLK FSTART GND GND CTX CR_IN CHILD_N'.split(),'VBAT VBAT GND GND CLK_IN ST_IN TOP ROOT PR_IN PTX GND'.split()))
 assert 'BIAS' not in row('J2')+row('J3')
 assert row('U7')=='BUF GND RIN BUF REFEN AV5'.split() and row('U2')[5]=='REFEN'
 assert row('R38')==['BUF','REF'] and row('R39')==['REFEN','GND']
@@ -80,17 +80,22 @@ assert row('R17')+row('R18')==['E_REF','LIM_REF','LIM_REF','RIN']
 assert row('R19')+row('R20')==['E_BIAS','LIM_BIAS','LIM_BIAS','BIAS']
 assert all(parts[r]['value']=='499k' for r in ('R19','R20'))
 assert all(parts[r]['value']=='120k' for r in ('R17','R18'))
-assert len(vias)>0 and len(holes)==len(vias)+32 and len(slots)==4
+assert len(vias)>0 and len(holes)==len(vias)+30 and len(slots)==4
 assert row('U8')=='ROOT CLK_IN START GND ST_IN CLK ROOT V33'.split()
-assert row('U9')[1:]==['GND','CHARGE','VBUS','PROG']
+assert [v.split('unconnected')[0] or '-' for v in row('U9')]=='TS CELL CELL GND VBUS HOLD PGOOD_N GND - LOCAL LOCAL ILIM VBUS TMR - ISET GND'.split()
+assert row('U10')[:3]==['LOCAL','GND','VBAT'] and row('U10')[4:]==['GND','VBAT']
+for i,n in enumerate(['GATE GND BATN','CELL BATN REV','REV GND GATE','TOP GND HOLD'],1):
+    assert row('Q'+str(i))==n.split()
+for i,n in enumerate(['ILIM GND','TMR GND','TS GND','REV GND','CELL GATE','TOP VBUS','HOLD VBUS'],51):
+    assert row('R'+str(i))==n.split()
 assert row('J5')[:5]==['GND','VBUS','CC1','USB_P','USB_N']
 assert row('J5')[6:11]==['VBUS','GND','CC2','USB_P','USB_N']
 assert row('J5')[-1]=='GND'
-for i,n in enumerate(['DM USB_N','DP USB_P','CC2 GND','CC1 GND','PROG GND'],46):
-    assert row(f'R{i}')==n.split() and parts[f'R{i}']['value']==('22R' if i<=47 else '5k1')
+for i,n in enumerate(['DM USB_N','DP USB_P','CC2 GND','CC1 GND','ISET GND'],46):
+    assert row(f'R{i}')==n.split() and parts[f'R{i}']['value']==('22R' if i<=47 else '5k1' if i<50 else '3k3')
 for r,n in [(29,'RESET_N'),(40,'CLK'),(41,'CLK_IN'),(42,'ST_IN'),(44,'PR_IN'),(45,'CR_IN')]:
     assert row(f'R{r}')==[n,'GND']
-for n,owners in [('VBUS',{'J5','U9','C29'}),('CHARGE',{'J4','U9','C30'})]:
+for n,owners in [('VBUS',{'J5','U9','C29','R56','R57'}),('CELL',{'J4','U9','C30','Q2','R55'}),('LOCAL',{'U9','U10','C31'})]:
     assert {r for (r,i),v in pins.items() if v==n}==owners
 assert {z.GetLayer():z.GetNetname() for z in b.Zones()}=={p.In1_Cu:'/GND',p.In2_Cu:'/V33'}
 def point(ref,i):
@@ -107,7 +112,7 @@ for x,y in [(32.7,35.8),(36.9,35.8),(34.8,11.7),(34.8,15),(40.2,11.7),(40.2,15)]
 lengths={}
 for t in b.GetTracks():
     net=t.GetNetname().lstrip('/')
-    if net in ['L1','L2','SW','FB','VREF','BINV','RIN','USB_P','USB_N','DP','DM','VBUS']:
+    if net in ['L1','L2','SW','FB','VREF','BINV','RIN','USB_P','USB_N','DP','DM']:
         assert t.GetLayer()==p.F_Cu and not isinstance(t,p.PCB_VIA),net
     if not isinstance(t,p.PCB_VIA):
         a=xy(t.GetStart());q=xy(t.GetEnd())
@@ -125,7 +130,7 @@ Four layers, top assembly {len(smd)}, manual J2/J3/J4, no bottom paste
 All references, values, footprint IDs, LCSC fields, signal pad numbers and nets matched.
 Position and orientation vs KiCad POS checked for {len(smd)+3} purchased components.
 Pin checks passed for local AFE bus, distributed link, supply pinouts and channel ladders.
-Through vias {len(vias)}, 0.30 / 0.55 mm, PTH pins 26, plated slots 4, NPTH 6
+Through vias {len(vias)}, 0.30 / 0.55 mm, PTH pins 24, plated slots 4, NPTH 6
 Net lengths mm (sum of branches) { {n: round(lengths[n],2) for n in ("L1","L2","SW","FB","VREF","BINV","SCLK","CLK","START","USB_P","USB_N")} }
 Minimum via drill edge to top pad bounding box {minimum:.3f} mm, no drill in pad.
 """

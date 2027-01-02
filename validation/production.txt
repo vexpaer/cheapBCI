@@ -1,22 +1,22 @@
-Catalog snapshot UTC 2026-12-30T14:00:48.612364+00:00
-BOM / CPL / top paste / schematic = 94 SMT references, hand-fit J2/J3/J4 excluded.
-32 in-stock part numbers. Standalone component subtotals in USD without wastage or fees.
-1 nodes   45.3913 USD   45.3913 per board   SMT only 44.9513
-2 nodes   90.7826 USD   45.3913 per board   SMT only 89.9026
-8 nodes   362.1848 USD   45.2731 per board   SMT only 358.6648
-cheapBCI-B_Cu.gbl    objects 292
-cheapBCI-B_Mask.gbs    objects 36
-cheapBCI-B_Silkscreen.gbo    objects 651
+Catalog snapshot UTC 2027-01-02T08:57:11.527094+00:00
+BOM / CPL / top paste / schematic = 107 SMT references, hand-fit J2/J3/J4 excluded.
+39 in-stock part numbers. Standalone component subtotals in USD without wastage or fees.
+1 nodes   47.3174 USD   47.3174 per board   SMT only 46.9057
+2 nodes   94.6348 USD   47.3174 per board   SMT only 93.8114
+8 nodes   377.6848 USD   47.2106 per board   SMT only 374.3912
+cheapBCI-B_Cu.gbl    objects 347
+cheapBCI-B_Mask.gbs    objects 34
+cheapBCI-B_Silkscreen.gbo    objects 597
 cheapBCI-Edge_Cuts.gm1    objects 4
-cheapBCI-F_Cu.gtl    objects 1148
-cheapBCI-F_Mask.gts    objects 415
-cheapBCI-F_Paste.gtp    objects 378
-cheapBCI-F_Silkscreen.gto    objects 541
-cheapBCI-In1_Cu.g1    objects 179
-cheapBCI-In2_Cu.g2    objects 179
+cheapBCI-F_Cu.gtl    objects 1307
+cheapBCI-F_Mask.gts    objects 459
+cheapBCI-F_Paste.gtp    objects 427
+cheapBCI-F_Silkscreen.gto    objects 612
+cheapBCI-In1_Cu.g1    objects 202
+cheapBCI-In2_Cu.g2    objects 202
 Gerbonara parser note cheapBCI-NPTH.drl G90 header statement found after end of header
 Gerbonara parser note cheapBCI-PTH.drl G90 header statement found after end of header
-All 180 round holes and four plated slots agree with PCB. M48, metric decimal, G90 absolute.
-All 378 top paste flash centers and references agree with the PCB. No bottom paste.
+All 203 round holes and four plated slots agree with PCB. M48, metric decimal, G90 absolute.
+All 427 top paste flash centers and references agree with the PCB. No bottom paste.
 CAM origin (0,0) is bottom left. Edge center lines give 50 x 49 mm.
 No vendor order, proprietary DFM, RF test, or physical inspection performed.

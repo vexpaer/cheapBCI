@@ -85,7 +85,7 @@ def compare(f):
     if ref=='U2':assert len(pins)==73 and err[angle]<.01
 failures=[]
 for f in sorted(b.GetFootprints(),key=lambda f:f.GetReference()):compare(f)
-assert len(report)==98 and {r.split(',')[1] for r in report[1:]}==set(geometry)
+assert len(report)==111 and {r.split(',')[1] for r in report[1:]}==set(geometry)
 Path('validation/land-audit.csv').write_text('\n'.join(report)+'\n')
 assert not failures,failures
-print('97 placements, 32 public part geometries matched (relative geometry + absolute CPL origin audit)')
+print('110 placements, 39 public part geometries matched (relative geometry + absolute CPL origin audit)')

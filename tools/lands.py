@@ -7,7 +7,7 @@ out=json.loads(dest.read_text()) if dest.is_file() else {}
 for code in sorted(codes-out.keys()):
     try:
         url=f'https://easyeda.com/api/products/{code}/components?version=6.4.19.5'
-        with urllib.request.urlopen(urllib.request.Request(url,headers={'Accept':'application/json','User-Agent':'cheapBCI CAD audit 2.2'}),timeout=12) as f:
+        with urllib.request.urlopen(urllib.request.Request(url,headers={'Accept':'application/json','User-Agent':'cheapBCI CAD audit 2.3'}),timeout=12) as f:
             package=json.load(f)['result']['packageDetail']['dataStr']
         pads=[s.split('~') for s in package['shape'] if s.startswith('PAD~')]
         out[code]=[[x[8],float(x[2]),float(x[3]),float(x[4]),float(x[5]),x[11]] for x in pads]

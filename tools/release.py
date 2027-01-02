@@ -10,7 +10,7 @@ m=Path('manufacturing')
 v=Path('validation')
 d=Path('dist')
 firmware=d/'cheapBCI-S3.bin'
-dest=d/'cheapBCI-v2.2-JLC.zip'
+dest=d/'cheapBCI-v2.3-JLC.zip'
 
 def digest(raw):return sha256(raw).hexdigest()
 def rows(name):
@@ -26,7 +26,7 @@ def preflight():
     for item in ['DRC violations','unconnected pads','Footprint errors']:
         assert f'Found 0 {item}' in (v/'drc.rpt').read_text()
     db=json.loads((v/'catalog.json').read_text())['parts']
-    assert len(db)==len(rows('Cost.csv'))==32
+    assert len(db)==len(rows('Cost.csv'))==39
     materials=rows('BOM.csv')+rows('Manual.csv')
     assert set(db)=={item['LCSC Part #'] for item in materials}
     for item in materials:
@@ -34,13 +34,13 @@ def preflight():
         assert item['Comment']==record['componentModelEn']
         assert record['stockCount']>=8*len(item['Designator'].split(','))
     refs=[r for group in rows('BOM.csv') for r in group['Designator'].split(',')]
-    assert len(refs)==len(set(refs))==94
+    assert len(refs)==len(set(refs))==107
     cpl=rows('CPL.csv')
     assert sorted(refs)==sorted(r['Designator'] for r in cpl)
     assert all(r['Layer']=='Top' for r in cpl)
     assert [r['Designator'] for r in rows('Manual.csv')]==['J2','J3','J4']
     audit_lines=(v/'land-audit.csv').read_text().splitlines()
-    assert len(audit_lines)==98 and 'CPL_vs_PadBBox_dX_mm' in audit_lines[0]
+    assert len(audit_lines)==111 and 'CPL_vs_PadBBox_dX_mm' in audit_lines[0]
     checks=(v/'returns.txt').read_text().splitlines()[3:]
     assert len(checks)==28 and all(int(r.split()[3])==0 for r in checks)
     assert (v/'rebuild.txt').read_text().count(' matched\n')==13
@@ -51,7 +51,7 @@ def preflight():
         assert (v/'transport.log').read_text().count(f'"{field}": 0')==2
     hashes=(v/'firmware.txt').read_text()
     entries=re.findall(r'^([a-f0-9]{64})  (firmware/\S+)$',hashes,re.M)
-    assert len(entries)==8 and 'Project 2.2-' in hashes
+    assert len(entries)==8 and 'Project 2.3' in hashes
     for key,src in entries:assert digest(Path(src).read_bytes())==key
     expected=digest(firmware.read_bytes())+'  '+firmware.name
     assert expected==(d/'SHA256SUMS').read_text().strip() and expected in hashes

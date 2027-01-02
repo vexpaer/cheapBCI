@@ -1,33 +1,40 @@
-﻿Code,Brand,MPN,Value,Footprint,Catalog package,Assembly,Library,References,Qty,Stock at 2026-12-30T14:00:48.612364+00:00,Unit USD,One node USD,Two nodes USD,Eight nodes USD,URL
-C160409,JST,SM10B-SRSS-TB(LF)(SN),SM10B-SRSS-TB,JST-SH-10_RA,"SMD,P=1mm,Surface Mount，Right Angle",smtWeld,expand,J1,1,57280,0.4336,0.4336,0.8672,3.4688,https://jlcpcb.com/partdetail/C160409
-C25808,UNI-ROYAL(Uniroyal Elec),0603WAF1203T5E,120k,R0603,0603,smtWeld,base,"R1,R2,R3,R4,R5,R6,R7,R8,R9,R10,R11,R12,R13,R14,R15,R16,R17,R18,R36",19,1011242,0.0015,0.0285,0.0570,0.2280,https://jlcpcb.com/partdetail/C25808
-C26751,UNI-ROYAL(Uniroyal Elec),0603WAF4993T5E,499k,R0603,0603,smtWeld,expand,"R19,R20",2,182782,0.0017,0.0034,0.0068,0.0272,https://jlcpcb.com/partdetail/C26751
-C2058350,Texas Instruments,TLV9061SIDBVR,TLV9061SIDBVR,SOT-23-6,SOT-23-6,smtWeld,expand,U7,1,272,0.5056,0.5056,1.0112,4.0448,https://jlcpcb.com/partdetail/C2058350
-C22775,UNI-ROYAL(Uniroyal Elec),0603WAF1000T5E,100R,R0603,0603,smtWeld,base,"R35,R38",2,13334553,0.0014,0.0028,0.0056,0.0224,https://jlcpcb.com/partdetail/C22775
-C14663,YAGEO,CC0603KRX7R9BB104,100n,C0603,0603,smtWeld,base,"C5,C15,C17,C21,C27,C28",6,51999682,0.0042,0.0252,0.0504,0.2016,https://jlcpcb.com/partdetail/C14663
-C25804,UNI-ROYAL(Uniroyal Elec),0603WAF1002T5E,10k,R0603,0603,smtWeld,base,"R22,R23,R24,R25,R26,R27,R28,R29,R30,R31,R32,R39,R40,R41,R42,R43,R44,R45",18,49849199,0.0014,0.0252,0.0504,0.2016,https://jlcpcb.com/partdetail/C25804
-C23376608,Corebai Microelectronics,CBM24AD99Q,CBM24AD99Q,TQFP-64_10x10_P0.5,TQFP-64(10x10),smtWeld,expand,U1,1,21,29.2738,29.2738,58.5476,234.1904,https://jlcpcb.com/partdetail/C23376608
-C22935,UNI-ROYAL(Uniroyal Elec),0603WAF1004T5E,1M,R0603,0603,smtWeld,base,R21,1,5054129,0.0016,0.0016,0.0032,0.0128,https://jlcpcb.com/partdetail/C22935
-C107039,YAGEO,CC0603JRNPO9BN152,1n5,C0603,0603,smtWeld,expand,C1,1,8762,0.012,0.0120,0.0240,0.0960,https://jlcpcb.com/partdetail/C107039
-C106858,YAGEO,CC0603KRX7R8BB105,1u,C0603,0603,smtWeld,expand,"C2,C3,C4,C6,C7,C8,C9,C11,C13,C16",10,134254,0.0169,0.1690,0.3380,1.3520,https://jlcpcb.com/partdetail/C106858
-C23742,Samsung Electro-Mechanics,CL32A107MPVNNNE,100u,C1210,1210,smtWeld,expand,"C10,C12",2,73988,0.2592,0.5184,1.0368,3.2016,https://jlcpcb.com/partdetail/C23742
-C2980299,Espressif Systems,ESP32-S3-MINI-1U-N8,ESP32-S3-MINI-1U-N8,ESP32-S3-MINI-1U,VFQFN-56-EP,smtWeld,expand,U2,1,741,4.7364,4.7364,9.4728,37.8912,https://jlcpcb.com/partdetail/C2980299
-C380347,CCTC,TCC0805X7R106K160FT,10u,C0805,0805,smtWeld,expand,"C14,C18,C19,C20,C23,C24,C26,C29,C30",9,408949,0.0308,0.2772,0.5544,2.2176,https://jlcpcb.com/partdetail/C380347
-C2897407,HCTL,PM254-2-06-Z-8.5,PM254-2-06-Z-8.5,2x6-P2.54-H8.5,"Plugin,P=2.54mm",manualWeld,expand,J2,1,9313,0.2581,0.2581,0.5162,2.0648,https://jlcpcb.com/partdetail/C2897407
-C124388,Ckmtw(Shenzhen Cankemeng),B-2100S12P-B110,B-2100S12P-B110,2x6-P2.54-H2.5,"Plugin,P=2.54mm",manualWeld,expand,J3,1,2645,0.1133,0.1133,0.2266,0.9064,https://jlcpcb.com/partdetail/C124388
-C10429,Texas Instruments,SN74LVC2G17DBVR,SN74LVC2G17DBVR,SOT-23-6,SOT-23-6,smtWeld,expand,U3,1,35881,0.161,0.1610,0.3220,1.2880,https://jlcpcb.com/partdetail/C10429
-C21404,Texas Instruments,SN74LVC2G125DCUR,SN74LVC2G125DCUR,VSSOP-8_P0.5,VSSOP-8,smtWeld,expand,U8,1,9497,0.3518,0.3518,0.7036,2.8144,https://jlcpcb.com/partdetail/C21404
-C23345,UNI-ROYAL(Uniroyal Elec),0603WAF220JT5E,22R,R0603,0603,smtWeld,base,"R33,R34,R46,R47",4,5298052,0.0014,0.0056,0.0112,0.0448,https://jlcpcb.com/partdetail/C23345
-C157926,JST,S4B-PH-K-S(LF)(SN),S4B-PH-K-S(LF)(SN),JST-PH-4_RA,"Push-Pull,P=2mm",manualWeld,expand,J4,1,18516,0.0686,0.0686,0.1372,0.5488,https://jlcpcb.com/partdetail/C157926
-C28060,Texas Instruments,TPS63001DRCR,TPS63001DRCR,VSON-10-EP_3x3,VSON-10-EP(3x3),smtWeld,expand,U4,1,7719,1.5788,1.5788,3.1576,12.6304,https://jlcpcb.com/partdetail/C28060
-C5521727,Wurth Elektronik,74438356022,2u2,WE-MAPI-4020,"SMD,4.1x4.1mm",smtWeld,expand,L1,1,127,2.0369,2.0369,4.0738,16.2952,https://jlcpcb.com/partdetail/C5521727
-C7722,Texas Instruments,TPS61040DBVR,TPS61040DBVR,SOT-23-5,SOT-23-5,smtWeld,expand,U5,1,74886,0.6528,0.6528,1.3056,5.2224,https://jlcpcb.com/partdetail/C7722
-C2651175,Wurth Elektronik,74438357100,10uH,WE-MAPI-4030,"SMD,4.1x4.1mm",smtWeld,expand,L2,1,422,2.886,2.8860,5.7720,23.0880,https://jlcpcb.com/partdetail/C2651175
-C2480,MDD(Microdiode Semiconductor),SS14,SS14,SMA,SMA(DO-214AC),smtWeld,base,D1,1,2337488,0.019,0.0190,0.0380,0.1520,https://jlcpcb.com/partdetail/C2480
-C4216,UNI-ROYAL(Uniroyal Elec),0603WAF3302T5E,33k,R0603,0603,smtWeld,base,R37,1,1641743,0.0018,0.0018,0.0036,0.0144,https://jlcpcb.com/partdetail/C4216
-C27675,Samsung Electro-Mechanics,CL10C221JB8NNNC,220p,C0603,0603,smtWeld,expand,C22,1,150591,0.0063,0.0063,0.0126,0.0504,https://jlcpcb.com/partdetail/C27675
-C74511,Texas Instruments,LP2985-50DBVR,LP2985-50DBVR,SOT-23-5,SOT-23-5,smtWeld,expand,U6,1,7788,0.3165,0.3165,0.6330,2.5320,https://jlcpcb.com/partdetail/C74511
-C57112,FH (Guangdong Fenghua Advanced Tech),0603B103K500NT,10n,C0603,0603,smtWeld,base,C25,1,6408453,0.0045,0.0045,0.0090,0.0360,https://jlcpcb.com/partdetail/C57112
-C165948,Korean Hroparts Elec,TYPE-C-31-M-12,TYPE-C-31-M-12,TYPE-C-31-M-12,SMD,smtWeld,expand,J5,1,148204,0.1869,0.1869,0.3738,1.4952,https://jlcpcb.com/partdetail/C165948
-C23186,UNI-ROYAL(Uniroyal Elec),0603WAF5101T5E,5k1,R0603,0603,smtWeld,base,"R48,R49,R50",3,11238061,0.0014,0.0042,0.0084,0.0336,https://jlcpcb.com/partdetail/C23186
-C424093,Microchip Tech,MCP73831T-2ACI/OT,MCP73831T-2ACI/OT,SOT-23-5,SOT-23-5,smtWeld,expand,U9,1,15650,0.7265,0.7265,1.4530,5.8120,https://jlcpcb.com/partdetail/C424093
+﻿Code,Brand,MPN,Value,Footprint,Catalog package,Assembly,Library,References,Qty,Stock at 2027-01-02T08:57:11.527094+00:00,Unit USD,One node USD,Two nodes USD,Eight nodes USD,URL
+C160409,JST,SM10B-SRSS-TB(LF)(SN),SM10B-SRSS-TB,JST-SH-10_RA,"SMD,P=1mm,Surface Mount，Right Angle",smtWeld,expand,J1,1,56575,0.4341,0.4341,0.8682,3.4728,https://jlcpcb.com/partdetail/C160409
+C25808,UNI-ROYAL(Uniroyal Elec),0603WAF1203T5E,120k,R0603,0603,smtWeld,base,"R1,R2,R3,R4,R5,R6,R7,R8,R9,R10,R11,R12,R13,R14,R15,R16,R17,R18,R36",19,978877,0.0017,0.0323,0.0646,0.2584,https://jlcpcb.com/partdetail/C25808
+C26751,UNI-ROYAL(Uniroyal Elec),0603WAF4993T5E,499k,R0603,0603,smtWeld,expand,"R19,R20",2,167316,0.0017,0.0034,0.0068,0.0272,https://jlcpcb.com/partdetail/C26751
+C2058350,Texas Instruments,TLV9061SIDBVR,TLV9061SIDBVR,SOT-23-6,SOT-23-6,smtWeld,expand,U7,1,262,0.5062,0.5062,1.0124,4.0496,https://jlcpcb.com/partdetail/C2058350
+C22775,UNI-ROYAL(Uniroyal Elec),0603WAF1000T5E,100R,R0603,0603,smtWeld,base,"R35,R38",2,12539347,0.0014,0.0028,0.0056,0.0224,https://jlcpcb.com/partdetail/C22775
+C14663,YAGEO,CC0603KRX7R9BB104,100n,C0603,0603,smtWeld,base,"C5,C15,C17,C21,C27,C28",6,34750950,0.0039,0.0234,0.0468,0.1872,https://jlcpcb.com/partdetail/C14663
+C25804,UNI-ROYAL(Uniroyal Elec),0603WAF1002T5E,10k,R0603,0603,smtWeld,base,"R22,R23,R24,R25,R26,R27,R28,R29,R30,R31,R32,R39,R40,R41,R42,R43,R44,R45,R53,R56,R57",21,46286437,0.0014,0.0294,0.0588,0.2352,https://jlcpcb.com/partdetail/C25804
+C23376608,Corebai Microelectronics,CBM24AD99Q,CBM24AD99Q,TQFP-64_10x10_P0.5,TQFP-64(10x10),smtWeld,expand,U1,1,19,29.3095,29.3095,58.6190,234.4760,https://jlcpcb.com/partdetail/C23376608
+C22935,UNI-ROYAL(Uniroyal Elec),0603WAF1004T5E,1M,R0603,0603,smtWeld,base,R21,1,4960288,0.0016,0.0016,0.0032,0.0128,https://jlcpcb.com/partdetail/C22935
+C107039,YAGEO,CC0603JRNPO9BN152,1n5,C0603,0603,smtWeld,expand,C1,1,10087,0.0124,0.0124,0.0248,0.0992,https://jlcpcb.com/partdetail/C107039
+C106858,YAGEO,CC0603KRX7R8BB105,1u,C0603,0603,smtWeld,expand,"C2,C3,C4,C6,C7,C8,C9,C11,C13,C16,C29",11,128800,0.0169,0.1859,0.3718,1.4872,https://jlcpcb.com/partdetail/C106858
+C23742,Samsung Electro-Mechanics,CL32A107MPVNNNE,100u,C1210,1210,smtWeld,expand,"C10,C12",2,71891,0.2474,0.4948,0.9896,3.1040,https://jlcpcb.com/partdetail/C23742
+C2980299,Espressif Systems,ESP32-S3-MINI-1U-N8,ESP32-S3-MINI-1U-N8,ESP32-S3-MINI-1U,VFQFN-56-EP,smtWeld,expand,U2,1,1904,4.7405,4.7405,9.4810,37.9240,https://jlcpcb.com/partdetail/C2980299
+C380347,CCTC,TCC0805X7R106K160FT,10u,C0805,0805,smtWeld,expand,"C14,C18,C19,C20,C23,C24,C26,C30,C31",9,407345,0.0308,0.2772,0.5544,2.2176,https://jlcpcb.com/partdetail/C380347
+C2897407,HCTL,PM254-2-06-Z-8.5,PM254-2-06-Z-8.5,2x6-P2.54-H8.5,"Plugin,P=2.54mm",manualWeld,expand,J2,1,9094,0.2584,0.2584,0.5168,2.0672,https://jlcpcb.com/partdetail/C2897407
+C124388,Ckmtw(Shenzhen Cankemeng),B-2100S12P-B110,B-2100S12P-B110,2x6-P2.54-H2.5,"Plugin,P=2.54mm",manualWeld,expand,J3,1,2641,0.1134,0.1134,0.2268,0.9072,https://jlcpcb.com/partdetail/C124388
+C10429,Texas Instruments,SN74LVC2G17DBVR,SN74LVC2G17DBVR,SOT-23-6,SOT-23-6,smtWeld,expand,U3,1,29851,0.1563,0.1563,0.3126,1.2504,https://jlcpcb.com/partdetail/C10429
+C21404,Texas Instruments,SN74LVC2G125DCUR,SN74LVC2G125DCUR,VSSOP-8_P0.5,VSSOP-8,smtWeld,expand,U8,1,15183,0.349,0.3490,0.6980,2.7920,https://jlcpcb.com/partdetail/C21404
+C23345,UNI-ROYAL(Uniroyal Elec),0603WAF220JT5E,22R,R0603,0603,smtWeld,base,"R33,R34,R46,R47",4,4015427,0.0014,0.0056,0.0112,0.0448,https://jlcpcb.com/partdetail/C23345
+C173752,JST,S2B-PH-K-S(LF)(SN),S2B-PH-K-S(LF)(SN),JST-PH-2_RA,"Push-Pull,P=2mm",manualWeld,expand,J4,1,101156,0.0399,0.0399,0.0798,0.3192,https://jlcpcb.com/partdetail/C173752
+C28060,Texas Instruments,TPS63001DRCR,TPS63001DRCR,VSON-10-EP_3x3,VSON-10-EP(3x3),smtWeld,expand,U4,1,7725,1.5808,1.5808,3.1616,12.6464,https://jlcpcb.com/partdetail/C28060
+C5521727,Wurth Elektronik,74438356022,2u2,WE-MAPI-4020,"SMD,4.1x4.1mm",smtWeld,expand,L1,1,115,2.0394,2.0394,4.0788,16.3152,https://jlcpcb.com/partdetail/C5521727
+C7722,Texas Instruments,TPS61040DBVR,TPS61040DBVR,SOT-23-5,SOT-23-5,smtWeld,expand,U5,1,72778,0.6536,0.6536,1.3072,5.2288,https://jlcpcb.com/partdetail/C7722
+C2651175,Wurth Elektronik,74438357100,10uH,WE-MAPI-4030,"SMD,4.1x4.1mm",smtWeld,expand,L2,1,420,2.9059,2.9059,5.8118,23.2472,https://jlcpcb.com/partdetail/C2651175
+C2480,MDD(Microdiode Semiconductor),SS14,SS14,SMA,SMA(DO-214AC),smtWeld,base,D1,1,2315180,0.0191,0.0191,0.0382,0.1528,https://jlcpcb.com/partdetail/C2480
+C4216,UNI-ROYAL(Uniroyal Elec),0603WAF3302T5E,33k,R0603,0603,smtWeld,base,R37,1,1619946,0.0018,0.0018,0.0036,0.0144,https://jlcpcb.com/partdetail/C4216
+C27675,Samsung Electro-Mechanics,CL10C221JB8NNNC,220p,C0603,0603,smtWeld,expand,C22,1,143607,0.0062,0.0062,0.0124,0.0496,https://jlcpcb.com/partdetail/C27675
+C74511,Texas Instruments,LP2985-50DBVR,LP2985-50DBVR,SOT-23-5,SOT-23-5,smtWeld,expand,U6,1,7172,0.3168,0.3168,0.6336,2.5344,https://jlcpcb.com/partdetail/C74511
+C57112,FH (Guangdong Fenghua Advanced Tech),0603B103K500NT,10n,C0603,0603,smtWeld,base,C25,1,4731347,0.0045,0.0045,0.0090,0.0360,https://jlcpcb.com/partdetail/C57112
+C165948,Korean Hroparts Elec,TYPE-C-31-M-12,TYPE-C-31-M-12,TYPE-C-31-M-12,SMD,smtWeld,expand,J5,1,137227,0.1871,0.1871,0.3742,1.4968,https://jlcpcb.com/partdetail/C165948
+C23186,UNI-ROYAL(Uniroyal Elec),0603WAF5101T5E,5k1,R0603,0603,smtWeld,base,"R48,R49",2,11069474,0.0014,0.0028,0.0056,0.0224,https://jlcpcb.com/partdetail/C23186
+C54313,Texas Instruments,BQ24074RGTR,BQ24074RGTR,RGT,QFN-16-EP(3x3),smtWeld,expand,U9,1,3361,2.1115,2.1115,4.2230,16.8920,https://jlcpcb.com/partdetail/C54313
+C2869734,Texas Instruments,LM66100DCKR,LM66100DCKR,SC70,SC-70-6,smtWeld,expand,U10,1,23911,0.1891,0.1891,0.3782,1.5128,https://jlcpcb.com/partdetail/C2869734
+C22978,UNI-ROYAL(Uniroyal Elec),0603WAF3301T5E,3k3,R0603,0603,smtWeld,base,R50,1,3676230,0.0019,0.0019,0.0038,0.0152,https://jlcpcb.com/partdetail/C22978
+C22843,UNI-ROYAL(Uniroyal Elec),0603WAF1501T5E,1k5,R0603,0603,smtWeld,base,R51,1,2591222,0.0016,0.0016,0.0032,0.0128,https://jlcpcb.com/partdetail/C22843
+C23231,UNI-ROYAL(Uniroyal Elec),0603WAF6802T5E,68k,R0603,0603,smtWeld,base,R52,1,752777,0.0016,0.0016,0.0032,0.0128,https://jlcpcb.com/partdetail/C23231
+C20917,Alpha & Omega Semicon,AO3400A,AO3400A,SOT3,SOT-23,smtWeld,base,"Q1,Q3,Q4",3,1080107,0.0785,0.2355,0.4710,1.8840,https://jlcpcb.com/partdetail/C20917
+C15127,Alpha & Omega Semicon,AO3401A,AO3401A,SOT3,SOT-23,smtWeld,base,Q2,1,1363805,0.0793,0.0793,0.1586,0.6344,https://jlcpcb.com/partdetail/C15127
+C25803,UNI-ROYAL(Uniroyal Elec),0603WAF1003T5E,100k,R0603,0603,smtWeld,base,"R54,R55",2,13742536,0.0014,0.0028,0.0056,0.0224,https://jlcpcb.com/partdetail/C25803

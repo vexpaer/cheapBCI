@@ -13,4 +13,4 @@ cheapBCI-In2_Cu.g2 matched
 cheapBCI-NPTH.drl matched
 cheapBCI-PTH.drl matched
 cheapBCI-job.gbrjob matched
-30 schematic, symbol, model, CSV and audit files matched byte for byte.
+33 schematic, symbol, model, CSV and audit files matched byte for byte.
