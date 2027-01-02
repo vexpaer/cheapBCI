@@ -1,29 +1,13 @@
-ESP-IDF v5.4.2
+ESP-IDF 5.4.2, Project 2.3, merged at 0x0. Image app descriptor checked at 0x10030.
+https://github.com/vexpaer/cheapBCI/actions/runs/53275492958
+Artifact 18455819214 SHA-256 94e400f1241de76e0a2a84da1448c7178fe29d8f2031761d4654301589e9b55b
+022804d19c8fe566dc00dca4721c1eadf6ed71164d647a2e77493ac87c4fe3a6  firmware/version.txt
 962fa99e92663127814d51cfb9aa4b8f4363e417fbbe465de7a8fc043d633c33  firmware/sdkconfig.defaults
 6a07642c5547c4d2e560aa9be7a78e700511de86343823dff637cf4320676b27  firmware/CMakeLists.txt
 b39668592a4c87b9b31c12ac52bef40c51dc061b7170d02761e80fb28a86a39e  firmware/main/CMakeLists.txt
 539ee5b1f05510c1f39086d1153ae9539cc98740470f761951425b16c83013ff  firmware/main/afe.c
-2f4df3b14abb2c747b8c1fafe2b3afcc97f90e1b792502a5371e8c69b0935008  firmware/main/node.c
+481d099ee5494827d6b335dded8834e81366756d33087279b592f5f36e556da0  firmware/main/node.c
 c0f96e7f62d2b6e28523f84ce0440f80b9e989e5054438e9295030cc47b20b8c  firmware/main/radio.c
-79a32112b28df9baf44032f2403c7ed530817a33c058c9e4df35687e29ce4840  firmware/main/frame.h
-8d935ce4244ed0472044c49b5d466888437e30295c4a2f72064d01102822bbf4  firmware/main/node.h
-Project 2.2-5618aa5b8bc1
-esptool.py v4.9.0
-Bootloader binary size 0x3520 bytes. 0x4ae0 bytes (58%) free.
-esptool.py v4.9.0
-cheapBCI.bin binary size 0xf6ab0 bytes. Smallest app partition is 0x177000 bytes. 0x80550 bytes (34%) free.
-Project build complete. To flash, run:
-esptool.py v4.9.0
-Wrote 0x106ab0 bytes to file cheapBCI-S3.bin, ready to flash to offset 0x0
-esptool.py v4.9.0
-File size: 13600 (bytes)
-Checksum: c2 (valid)
-Validation Hash: 8e42fb838e4ef1eab4e3cc8e3cd81218f867c068373f10c91f8f4fe22780ccff (valid)
-esptool.py v4.9.0
-File size: 1010352 (bytes)
-Checksum: 36 (valid)
-Validation Hash: 40afbe68a73fa44d5d6815244ad20b36b6a799b56f5a0e0e3455c9c6f7c55d5c (valid)
-verified 0x00000 bootloader/bootloader.bin 13600 bytes
-verified 0x08000 partition_table/partition-table.bin 3072 bytes
-verified 0x10000 cheapBCI.bin 1010352 bytes
-d953acbfaf7c31aaeb0ad6bd9afeec6918e91ad5d1845ff03059201c1a87cbdf  cheapBCI-S3.bin
+73aad8cc156df0eaeee89b4e000eb2e5993056286d6f74abd0745dadfe4cddbf  firmware/main/frame.h
+93b349b46f3fb0e3dc8c19fed4c7d77f2996b4582887ba76fa28efaa234951d5  firmware/main/node.h
+91ccf71fcdc8f2f4a4b26a6af66181f023d6bfa94d4c8f1107000b7b3d461341  cheapBCI-S3.bin

@@ -1,5 +1,5 @@
 Engineering estimates only. No board or body involved.
-** ngspice-42 : Circuit level simulation program
+** ngspice-44.2 : Circuit level simulation program
 One local 8-channel REF, 1 V CM. Added RIN pF / Hz / passive % / buffered %
   0 50    1.05550    0.11963
   0 55    1.16103    0.13160
@@ -10,9 +10,14 @@ One local 8-channel REF, 1 V CM. Added RIN pF / Hz / passive % / buffered %
  25 50    1.05550    0.06886
  25 55    1.16103    0.07575
  25 60    1.26656    0.08263
-MCP73831 nominal charge current (mA) 196.07843137254903
-Charger dissipation at 5.25 V input, 3.0 V cell (W) 0.4411764705882353
-100 mOhm link assumed including both contact sets, supply copper and return.
+CC A min/typ/max 0.23912391239123912 0.2696969696969697 0.29843893480257117 default termination A nominal 0.026969696969696973
+ILIM A min/typ/max 0.9900990099009901 1.0733333333333333 1.1582491582491583
+Fast timer hours min/typ/max 6.732 9.066666666666666 11.446666666666667
+VIN 5 BAT 3.7 OUT 4.4 SYS 0.200 CC 0.270 U9 W 0.471, Tj at 40 C and 44.5 K/W 60.9 C
+VIN 5.25 BAT 2.9 OUT 4.3 SYS 0.860 CC 0.298 U9 W 1.518, Tj at 40 C and 44.5 K/W 107.6 C
+VIN 5.25 BAT 0 OUT 4.3 SYS 1.158 CC 0.000 U9 W 1.100, Tj at 40 C and 44.5 K/W 89.0 C
+LM66100 1.5A, assumed 125mOhm loss W 0.28125
+Link 100 mOhm, source path BAT 300 / USB 150 mOhm. OUT for >1.5A BAT, >min ILIM USB or last <2.5V.
 Uncorrelated input and reference series resistors, 300 K, 0.5-45 Hz, uVrms
 thermal 0.5949
 Current screen. Voltage across chain, both intact / one short, uA, resistors -1%
@@ -26,19 +31,31 @@ Current screen. Voltage across chain, both intact / one short, uA, resistors -1%
 6.1 R17 25.673 51.347
 6.1 R19 6.174 12.348
 BOOST ideal 5.7166 V, static sensitivity 5.3925..6.0462 V, no ripple
-Boards / cell V / root MCU mA / slave MCU mA / cell A / input W / first link A / last V / h for 2Ah x 85%
- 1 3.7  120  40 0.1373  0.508 0.0000 3.700 12.38
- 1 3.0  355  80 0.4566  1.370 0.0000 3.000 -
- 1 3.0  355 120 0.4566  1.370 0.0000 3.000 -
- 2 3.7  120  40 0.1935  0.716 0.0562 3.694 8.79
- 2 3.0  355  80 0.5751  1.725 0.1186 2.988 -
- 2 3.0  355 120 0.6245  1.873 0.1679 2.983 -
- 4 3.7  120  40 0.3068  1.135 0.1695 3.666 5.54
- 4 3.0  355  80 0.8176  2.453 0.3610 2.928 -
- 4 3.0  355 120 0.9713  2.914 0.5147 2.897 -
- 8 3.7  120  40 0.5429  2.009 0.4056 3.537 3.13
- 8 3.0  355  80 1.3635  4.090 0.9069 2.631 -
- 8 3.0  355 120 1.8055  5.417 1.3490 2.446 -
+Source boards source_V root_mA slave_mA total_A last_V result
+BAT  1 3.7  120  40 0.1389 3.658 screen
+BAT  1 3.4  355  80 0.4183 3.275 screen
+BAT  1 3.0  355  80 0.4796 2.856 screen
+BAT  1 3.0  355 120 0.4796 2.856 screen
+USB  1 4.3  120  40 0.1186 4.282 screen
+USB  1 4.3  355  80 0.3222 4.252 screen
+BAT  2 3.7  120  40 0.1966 3.635 screen
+BAT  2 3.4  355  80 0.5324 3.229 screen
+BAT  2 3.0  355  80 0.6127 2.804 screen
+BAT  2 3.0  355 120 0.6695 2.781 screen
+USB  2 4.3  120  40 0.1675 4.270 screen
+USB  2 4.3  355  80 0.4069 4.231 screen
+BAT  4 3.7  120  40 0.3150 3.571 screen
+BAT  4 3.4  355  80 0.7736 3.100 screen
+BAT  4 3.0  355  80 0.9001 2.650 screen
+BAT  4 3.0  355 120 1.0951 2.555 screen
+USB  4 4.3  120  40 0.2662 4.231 screen
+USB  4 4.3  355  80 0.5798 4.162 screen
+BAT  8 3.7  120  40 0.5707 3.357 screen
+BAT  8 3.4  355  80 1.3691 2.619 screen
+BAT  8 3.0  355  80 1.7073 2.012 OUT
+BAT  8 3.0  355 120 outside model
+USB  8 4.3  120  40 0.4722 4.088 screen
+USB  8 4.3  355  80 0.9531 3.906 screen
 Boards / SPS / raw Mbit/s / framed Mbit/s / busiest link % / USB payload kB/s / serial delay us
 1  250 0.048 0.055 0.00 6.88 0.0
 1  500 0.096 0.110 0.00 13.75 0.0

@@ -57,29 +57,45 @@ quit
         assert abs(expected-before)<1e-7
         print(f'{stray_pf:3d} {f:2.0f} {100*before:10.5f} {100*after:10.5f}')
 
-def power(n,cell,tx,slave):
-    # Constant-power DC chain, 100 milliohms round trip per link.
+def power(n,cell,tx,slave,usb=False):
+    # Constant power screen only. Aggregate series R assumed, not measured.
     p=[3.3*(d+2)/900 + boost*a/800 for d,a in [(tx,8.5)]+[(slave,7.5)]*(n-1)]
     bus=[cell]*n
-    for _ in range(40):
+    for _ in range(80):
+        if min(bus)<1.8:break
         currents=[w/u for w,u in zip(p,bus)]
         drop=[.10*sum(currents[k:]) for k in range(1,n)]
-        nb=[cell-sum(drop[:i]) for i in range(n)]
+        nb=[cell-(.15 if usb else .30)*sum(currents)-sum(drop[:i]) for i in range(n)]
         change=max(abs(x-y) for x,y in zip(nb,bus))
         bus=nb
-    assert change<1e-8 and min(bus)>1.8
+        if change<1e-8:break
+    prefix=f'{"USB" if usb else "BAT"} {n:2} {cell:.1f} {tx:4} {slave:3}'
+    if change>=1e-8 or min(bus)<1.8:
+        print(prefix,'outside model');return
     amps=sum(currents)
-    hours=f'{2*.85/amps:.2f}' if tx==120 else '-'
-    print(f'{n:2} {cell:.1f} {tx:4} {slave:3} {amps:.4f} {amps*cell:6.3f} {sum(currents[1:]):.4f} {min(bus):.3f} {hours}')
+    limit=1500/(ohm('R51')*1.01) if usb else 1.5
+    status='OUT' if amps>limit or min(bus)<2.5 else 'screen'
+    print(prefix,f'{amps:.4f} {min(bus):.3f} {status}')
+
+def charger():
+    low,nom,hi=[k/(ohm('R50')*m) for k,m in [(797,1.01),(890,1),(975,.99)]]
+    imax=1720/(ohm('R51')*.99)
+    print('CC A min/typ/max',low,nom,hi,'default termination A nominal',nom*.1)
+    print('ILIM A min/typ/max',1500/(ohm('R51')*1.01),1610/ohm('R51'),imax)
+    print('Fast timer hours min/typ/max',*[10*ohm('R52')/1000*k*m/3600 for k,m in [(36,.99),(48,1),(60,1.01)]])
+    for vin,vbat,vout,load,cc in [(5,3.7,4.4,.2,nom),(5.25,2.9,4.3,imax-hi,hi),(5.25,0,4.3,imax,0)]:
+        loss=(vin-vbat)*cc+(vin-vout)*load
+        print(f'VIN {vin} BAT {vbat} OUT {vout} SYS {load:.3f} CC {cc:.3f} U9 W {loss:.3f}, Tj at 40 C and 44.5 K/W {40+44.5*loss:.1f} C')
+    print('LM66100 1.5A, assumed 125mOhm loss W',1.5**2*.125)
+    assert hi<.30 and imax<1.5
 
 if __name__=='__main__':
     print('Engineering estimates only. No board or body involved.')
     print(next(s for s in subprocess.check_output(['ngspice','-v'],text=True).splitlines() if 'ngspice-' in s))
     print('One local 8-channel REF, 1 V CM. Added RIN pF / Hz / passive % / buffered %')
     for extra in (0,10,25):local_reference(extra)
-    print('MCP73831 nominal charge current (mA)',1000000/ohm('R50'))
-    print('Charger dissipation at 5.25 V input, 3.0 V cell (W)',(5.25-3)*1000/ohm('R50'))
-    print('100 mOhm link assumed including both contact sets, supply copper and return.')
+    charger()
+    print('Link 100 mOhm, source path BAT 300 / USB 150 mOhm. OUT for >1.5A BAT, >min ILIM USB or last <2.5V.')
     print('Uncorrelated input and reference series resistors, 300 K, 0.5-45 Hz, uVrms')
     print('thermal',round(sqrt(4*1.380649e-23*300*sum(map(ohm,['R1','R2','R17','R18','R38']))*44.5)*1e6,4))
     print('Current screen. Voltage across chain, both intact / one short, uA, resistors -1%')
@@ -92,9 +108,9 @@ if __name__=='__main__':
     lo=1.208*(1+.99*top/(1.01*bot))-1e-6*1.01*top
     hi=1.258*(1+1.01*top/(.99*bot))+1e-6*1.01*top
     print(f'BOOST ideal {boost:.4f} V, static sensitivity {lo:.4f}..{hi:.4f} V, no ripple')
-    print('Boards / cell V / root MCU mA / slave MCU mA / cell A / input W / first link A / last V / h for 2Ah x 85%')
+    print('Source boards source_V root_mA slave_mA total_A last_V result')
     for n in (1,2,4,8):
-        for scenario in [(3.7,120,40),(3.0,355,80),(3.0,355,120)]:
+        for scenario in [(3.7,120,40),(3.4,355,80),(3.0,355,80),(3.0,355,120),(4.3,120,40,True),(4.3,355,80,True)]:
             power(n,*scenario)
     print('Boards / SPS / raw Mbit/s / framed Mbit/s / busiest link % / USB payload kB/s / serial delay us')
     for n in range(1,9):

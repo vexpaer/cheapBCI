@@ -5,9 +5,9 @@ set -euo pipefail
 mkdir -p .cache validation dist
 stage=$(mktemp -d "$PWD/.cache/idf.XXXXXXXX")
 log="$stage/idf.log"
-sha256sum firmware/{sdkconfig.defaults,CMakeLists.txt,main/CMakeLists.txt,main/*.c,main/*.h} > "$stage/source"
+sha256sum firmware/{version.txt,sdkconfig.defaults,CMakeLists.txt,main/CMakeLists.txt,main/*.c,main/*.h} > "$stage/source"
 rev=$(sha256sum "$stage/source" | cut -c1-12)
-cp -R firmware/{main,CMakeLists.txt,sdkconfig.defaults} "$stage/"
+cp -R firmware/{version.txt,main,CMakeLists.txt,sdkconfig.defaults} "$stage/"
 (
     cd "$stage"
     idf.py -DIDF_TARGET=esp32s3 -DPROJECT_VER="2.3-$rev" build
