@@ -83,9 +83,9 @@ static void receive_ctrl(int id,uint8_t *p,int want_type,int ms){
 }
 static void transmit(int id,uint8_t *p,int n){REQUIRE(uart_write_bytes(id,p,n)==n);}
 static void check_link(void){
-    // Extra guard for a live host. SOF alone cannot detect a charge-only cable.
-    REQUIRE(!service_conflict(cfg,usb_serial_jtag_is_connected()));
-    REQUIRE(link_valid(master,child,gpio_get_level(ROOT),!gpio_get_level(CHILD_N),!gpio_get_level(KEY_N)));
+    // PGOOD also covers valid charge-only inputs. Mechanical exclusion remains mandatory.
+    REQUIRE(!service_conflict(cfg,usb_serial_jtag_is_connected() || !gpio_get_level(PGOOD_N)));
+    REQUIRE(link_valid(master,child,gpio_get_level(ROOT),!gpio_get_level(CHILD_N)));
 }
 static void drdy(void *ctx){
     BaseType_t wake=pdFALSE;edge=esp_timer_get_time();
@@ -146,7 +146,7 @@ void app_main(void){
         ESP_ERROR_CHECK(gpio_set_level(idle[i],i>=3));
         ESP_ERROR_CHECK(gpio_set_direction(idle[i],GPIO_MODE_OUTPUT));
     }
-    gpio_set_direction(KEY_N,GPIO_MODE_INPUT);gpio_set_pull_mode(KEY_N,GPIO_PULLUP_ONLY);
+    gpio_set_direction(PGOOD_N,GPIO_MODE_INPUT);gpio_set_pull_mode(PGOOD_N,GPIO_PULLUP_ONLY);
     gpio_set_direction(START,GPIO_MODE_INPUT);
     ESP_ERROR_CHECK(nvs_flash_init());
     gpio_set_direction(ROOT,GPIO_MODE_INPUT);gpio_set_pull_mode(ROOT,GPIO_PULLUP_ONLY);

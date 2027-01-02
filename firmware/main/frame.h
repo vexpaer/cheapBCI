@@ -8,11 +8,10 @@
 enum {NOW,UDP,BLE,BRIDGE};
 enum {ARM=1,READY,SAMPLE};
 typedef struct { uint16_t sps; uint8_t gain,mux,radio,expected; } config_t;
-// A removable battery key is the second, independent root vote.
-static inline bool link_valid(bool root,bool child,bool up_open,bool down_present,bool key_present){
-    return root==up_open && root==key_present && child==down_present;
+static inline bool link_valid(bool root,bool child,bool up_open,bool down_present){
+    return root==up_open && child==down_present;
 }
-// Standalone bridge mode never drives the AFE or stack bus, so an unkeyed board
+// Standalone bridge mode never drives the AFE or stack bus, so a single board
 // or generic ESP32-S3 devkit may act as USB receiver when not attached to a stack.
 static inline bool bridge_link_valid(bool root,bool child,bool up_open,bool down_present){
     return root && !child && up_open && !down_present;

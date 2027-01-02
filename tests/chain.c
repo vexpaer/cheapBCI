@@ -18,9 +18,9 @@ int main(int argc,char **argv){
     for(int i=0;i<=9;i++)assert(root_ready(ext,i)==(i==n));
     ext.radio=BLE;assert(root_ready(ext,n)==(c.sps*n<=500));
     ext.radio=BRIDGE;assert(!root_ready(ext,n));
-    for(int bits=0;bits<32;bits++){
-        bool root=bits&1, child=bits&2, up=bits&4, down=bits&8, key=bits&16;
-        assert(link_valid(root,child,up,down,key)==(root==key&&key==up&&child==down));
+    for(int bits=0;bits<16;bits++){
+        bool root=bits&1, child=bits&2, up=bits&4, down=bits&8;
+        assert(link_valid(root,child,up,down)==(root==up&&child==down));
     }
     assert(retryable(0,0)&&!retryable(1,0)&&!retryable(0,2));
     int fd=-1;
