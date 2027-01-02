@@ -1,0 +1,3 @@
+510 USB masks across 1..8 boards match root-only input with intact contacts
+Open TOP on a plugged follower defeats suspend. Mechanical exclusion required.
+Logic only. No test of analog startup, hot-plug, isolation, reverse current, or battery safety.

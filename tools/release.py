@@ -25,6 +25,7 @@ def preflight():
     assert 'ERC messages: 0  Errors 0  Warnings 0' in (v/'erc.rpt').read_text()
     for item in ['DRC violations','unconnected pads','Footprint errors']:
         assert f'Found 0 {item}' in (v/'drc.rpt').read_text()
+    assert (v/"power-states.txt").read_text().startswith("510 USB masks")
     db=json.loads((v/'catalog.json').read_text())['parts']
     assert len(db)==len(rows('Cost.csv'))==39
     materials=rows('BOM.csv')+rows('Manual.csv')
@@ -51,7 +52,7 @@ def preflight():
         assert (v/'transport.log').read_text().count(f'"{field}": 0')==2
     hashes=(v/'firmware.txt').read_text()
     entries=re.findall(r'^([a-f0-9]{64})  (firmware/\S+)$',hashes,re.M)
-    assert len(entries)==8 and 'Project 2.3' in hashes
+    assert len(entries)==9 and 'Project 2.3' in hashes
     for key,src in entries:assert digest(Path(src).read_bytes())==key
     expected=digest(firmware.read_bytes())+'  '+firmware.name
     assert expected==(d/'SHA256SUMS').read_text().strip() and expected in hashes
