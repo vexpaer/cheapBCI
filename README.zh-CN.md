@@ -1,14 +1,14 @@
 <div align="center">
 
-# cheapBCI v2.3
+# cheapBCI v2.3.1
 
 **可堆叠 8–64 通道、24 位同步生物电采集台架系统**
 
 [English](README.md) | **中文**
 
-[下载首件交付包](https://github.com/vexpaer/cheapBCI/releases/download/v2.3.0/cheapBCI-v2.3-JLC.zip) · [SHA-256](https://github.com/vexpaer/cheapBCI/releases/download/v2.3.0/cheapBCI-v2.3-JLC.zip.sha256) · [下单、装配与烧录](manufacturing/ORDER.zh-CN.md) · [设计依据](docs/design.md) · [协议与接口](docs/protocol.md) · [验证记录](docs/validation.md)
+[下载首件交付包](https://github.com/vexpaer/cheapBCI/releases/download/v2.3.1/cheapBCI-v2.3.1-JLC.zip) · [SHA-256](https://github.com/vexpaer/cheapBCI/releases/download/v2.3.1/cheapBCI-v2.3.1-JLC.zip.sha256) · [下单、装配与烧录](manufacturing/ORDER.zh-CN.md) · [设计依据](docs/design.md) · [协议与接口](docs/protocol.md) · [验证记录](docs/validation.md)
 
-**工程预发布，仅限浮地模拟器，禁止接人体。** 无电池可用根板 USB-C 冷启动。选 5 V、至少 1.5 A 的数据口。八板低电量大负载会超限，先看[电源范围](docs/design.md)。已下单的 [v2.2](https://github.com/vexpaer/cheapBCI/tree/39ff49a1e4d57aff734c6f9e10e5e3688335525c) 使用原配文件，禁止混堆、混刷。
+**工程预发布，仅限浮地模拟器，禁止接人体。** 无电池可用根板 USB-C 冷启动。选 5 V、至少 1.5 A 的数据口。低电量可能无法冷启动，先看[电源范围](docs/design.md)。已下单的 [v2.2](https://github.com/vexpaer/cheapBCI/tree/39ff49a1e4d57aff734c6f9e10e5e3688335525c) 使用原配文件，禁止混堆、混刷。
 
 <br>
 
@@ -31,7 +31,7 @@
 | **主控与无线** | ESP32-S3-MINI-1U-N8（外接 2.4 GHz 天线）；支持 Wi-Fi UDP、ESP-NOW v2（24 Mbit/s）、BLE（≤500 ch·SPS） |
 | **ESP-NOW 接收端** | 支持任意 ≥8 MB Flash、带原生 USB-C 的通用 ESP32-S3 开发板作 `bridge` 接收器（无需跳线或额外 AFE），亦兼容同款单板 |
 | **板间互联** | 2×6 2.54 mm 板对板直插（`J3` 向下插 `J2`，第 12 位机械防反呆，相邻板水平转 180°），硬件 `CLK` / `START` + 4 Mbaud 逐跳串口 |
-| **板卡与工艺** | 50 × 49 × 1.6 mm，四层 FR-4，107 个顶面 SMT 位号 + 3 个手焊通孔连接器（`J2`、`J3`、`J4`） |
+| **板卡与工艺** | 50 × 49 × 1.6 mm，四层 FR-4，111 个顶面 SMT 位号 + 3 个手焊通孔连接器（`J2`、`J3`、`J4`） |
 | **供电与充电** | 根板 J4 直插带保护 1S 锂电池，JST PH 2.0 mm，1 正 2 负。USB-C 独立供电、烧录、调试，有电池时自动充电，标称 270 mA |
 | **上位机工具** | Python 命令行与异步 API，支持实时波形、CSV、BDF+、LSL 输出、速率/丢帧测量与跨板相位校验 |
 
@@ -50,16 +50,16 @@
 ### 架构亮点
 
 - **零板间线束堆叠**：上板 `J3` 朝下直插下板 `J2`，相邻板水平旋转 180°，四角配 12.00 mm M2 绝缘柱（层距 13.6 mm）；按立创商城 `C2897407` / `C124388` 实查规格，理论插深 5.04 mm、肩隙 0.96 mm，两端第 12 位去针封孔防反插。
-- **电源与互锁**　根板 BQ24074 将负载和充电分开。下层 USB 输入由硬件置于挂起态，LM66100 阻止主干向本地输出反灌。必装的整栈滑板只允许开放所有 J1 或根板 J5。
+- **电源与互锁**　根板 BQ24074 将负载和充电分开。下层 USB 输入由硬件置于挂起态，LM73100 提供反灌阻断、软启动及欠压关断，根板 LOCAL 典型启动 / 关断为 3.46 / 3.15 V。必装的整栈滑板只允许开放所有 J1 或根板 J5。
 - **硬件同步与故障保护**：根板经带 `Ioff` 隔离特性的缓冲器（`U8`、`U3`）逐级分发 `CLK` 与 `START`。冷启动阶段的 `ARM`/`READY` 控制帧采用带超时、CRC-16 和 256 B 丢弃上限的滑窗重同步以吸收上电毛刺，进入采样流后逐跳严格校验定长、配置、序号与 CRC。
 
 ## 快速上手
 
 ### 1. 打样与装配
 
-1. 解压[首件交付包](https://github.com/vexpaer/cheapBCI/releases/download/v2.3.0/cheapBCI-v2.3-JLC.zip)，在根目录执行 `sha256sum -c CHECKSUMS.sha256` 校验完整性。
+1. 解压[首件交付包](https://github.com/vexpaer/cheapBCI/releases/download/v2.3.1/cheapBCI-v2.3.1-JLC.zip)，在根目录执行 `sha256sum -c CHECKSUMS.sha256` 校验完整性。
 2. **PCB**：仅上传 [Gerber.zip](manufacturing/Gerber.zip)（四层 1.6 mm、绿油白字、**强烈建议沉金（ENIG）**，嘉立创标准贴片请勾选由板厂自动加 **≥5 mm 工艺边**）。
-3. **顶面贴片**：上传 [BOM.csv](manufacturing/BOM.csv) 与 [CPL.csv](manufacturing/CPL.csv)（共 107 个顶面位号）。付款前对照 [Assembly.pdf](manufacturing/Assembly.pdf) 核对 3D 预览：确认 **`U2` 为 15.4 mm 的 MINI-1U 模组**（非裸芯片 QFN）、复核 `J1`/`J5` 位置方向，并在**收货首次插 USB-C 线前检查并补焊 `J5` 四个金属化外壳槽**。
+3. **顶面贴片**：上传 [BOM.csv](manufacturing/BOM.csv) 与 [CPL.csv](manufacturing/CPL.csv)（共 111 个顶面位号）。付款前对照 [Assembly.pdf](manufacturing/Assembly.pdf) 核对 3D 预览：确认 **`U2` 为 15.4 mm 的 MINI-1U 模组**（非裸芯片 QFN）、复核 `J1`/`J5` 位置方向，并在**收货首次插 USB-C 线前检查并补焊 `J5` 四个金属化外壳槽**。
 4. **手焊与打印件**：另购[通孔件](manufacturing/Manual.csv)与[整栈配件](manufacturing/Harness.csv)，并打印 [Interlock-STL.zip](manufacturing/Interlock-STL.zip) 中的底座、对应层数滑板和尾套。
 
 ### 2. 烧录与采数
@@ -85,4 +85,4 @@ python software/measure.py --serial COM8 --boards 8 --sps 1000 --timeout 30 --se
 
 ## 成本与验证状态
 
-2027-01-02 嘉立创国际站快照含 39 个板上料号，单板净料约 US$47.32。见[采购明细](manufacturing/Cost.csv)。ERC、DRC、生产文件重建和固件构建通过。未上电实测，详见[验收表](docs/validation.md)。
+2027-01-02 嘉立创国际站快照含 40 个板上料号，单板净料约 US$48.18。见[采购明细](manufacturing/Cost.csv)。ERC、DRC、生产文件重建和固件构建通过。未上电实测，详见[验收表](docs/validation.md)。
