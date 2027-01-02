@@ -12,9 +12,12 @@ static void wait_tick(void){ticks++;}
 int main(void){
     config_t cfg={1000,12,0,NOW,8};
     uint8_t b[MAXFRAME]={0};
-    assert(service_conflict(cfg,true)&&!service_conflict(cfg,false));
-    cfg.radio=BRIDGE;assert(!service_conflict(cfg,true));
-    cfg.radio=NOW;cfg.mux=1;assert(!service_conflict(cfg,true));
+    for(int i=0;i<16;i++){
+        bool sof=i&1, good=i&2;
+        cfg.radio=(i&4)?BRIDGE:NOW; cfg.mux=(i&8)?1:0;
+        assert(service_conflict(cfg,sof,good)==(i>0 && i<4));
+    }
+    cfg.radio=NOW;cfg.mux=1;
     int n=seal(b,SAMPLE,8,4,0,cfg);
     fails=1;
     assert(dispatch_batch(b,n,submit,depth,wait_tick)&&calls==2&&ticks==1);
@@ -24,7 +27,7 @@ int main(void){
     assert(!dispatch_batch(b,n,submit,depth,wait_tick)&&calls==5&&ticks==2);
     seal(b,SAMPLE,8,4,12,cfg);
     assert(dispatch_batch(b,n,submit,depth,wait_tick)&&calls==6&&sequence(b)==12);
-    puts("PASS 1 refusal -> retry, 2 -> drop, backlogged -> drop, next frame accepted. SOF guard truth table passed.");
+    puts("PASS 1 refusal -> retry, 2 -> drop, backlogged -> drop, next frame accepted. SOF + PGOOD guard truth table passed.");
     // Force a child out of phase by one sample and by one configuration field.
     uint8_t dst[192],local[24]={0};
     for(int nodes=2;nodes<=8;nodes++)for(int rate=250;rate<=1000;rate*=2){

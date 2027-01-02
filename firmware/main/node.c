@@ -84,7 +84,7 @@ static void receive_ctrl(int id,uint8_t *p,int want_type,int ms){
 static void transmit(int id,uint8_t *p,int n){REQUIRE(uart_write_bytes(id,p,n)==n);}
 static void check_link(void){
     // PGOOD also covers valid charge-only inputs. Mechanical exclusion remains mandatory.
-    REQUIRE(!service_conflict(cfg,usb_serial_jtag_is_connected() || !gpio_get_level(PGOOD_N)));
+    REQUIRE(!service_conflict(cfg,usb_serial_jtag_is_connected(),!gpio_get_level(PGOOD_N)));
     REQUIRE(link_valid(master,child,gpio_get_level(ROOT),!gpio_get_level(CHILD_N)));
 }
 static void drdy(void *ctx){

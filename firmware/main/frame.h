@@ -19,8 +19,8 @@ static inline bool bridge_link_valid(bool root,bool child,bool up_open,bool down
 static inline bool retryable(int attempt,int backlog){
     return attempt==0 && backlog<2;
 }
-static inline bool service_conflict(config_t c,bool usb_sof){
-    return c.mux==0 && c.radio!=BRIDGE && usb_sof;
+static inline bool service_conflict(config_t c,bool usb_sof,bool power_good){
+    return c.mux==0 && c.radio!=BRIDGE && (usb_sof || power_good);
 }
 // Application queue acceptance only. The radio callback cannot identify individual broadcasts.
 typedef bool (*publish_fn)(const uint8_t *,int);
