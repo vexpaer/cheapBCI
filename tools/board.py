@@ -9,8 +9,11 @@ spec={'R0603':'Resistor_SMD/R_0603_1608Metric','C0603':'Capacitor_SMD/C_0603_160
       'MINI':'RF_Module/ESP32-S2-MINI-1U','TQFP64':'Package_QFP/TQFP-64_10x10mm_P0.5mm',
       'VSON':'Package_SON/Texas_DRC0010J','SOT5':'Package_TO_SOT_SMD/SOT-23-5','SOT6':'Package_TO_SOT_SMD/SOT-23-6',
       'SMA':'Diode_SMD/D_SMA','M4020':'Inductor_SMD/L_Wuerth_MAPI-4020','M4030':'Inductor_SMD/L_Wuerth_MAPI-4030',
-      'PH4':'Connector_JST/JST_PH_S4B-PH-K_1x04_P2.00mm_Horizontal','Probe':'TestPoint/TestPoint_Pad_D1.0mm',
+      'PH2':'Connector_JST/JST_PH_S2B-PH-K_1x02_P2.00mm_Horizontal','Probe':'TestPoint/TestPoint_Pad_D1.0mm',
       'Mount':'MountingHole/MountingHole_2.2mm_M2','Fid':'Fiducial/Fiducial_1mm_Mask2mm'}
+spec['RGT']='Package_DFN_QFN/VQFN-16-1EP_3x3mm_P0.5mm_EP1.68x1.68mm'
+spec['SC70']='Package_TO_SOT_SMD/SOT-363_SC-70-6'
+spec['SOT3']='Package_TO_SOT_SMD/SOT-23'
 spec['USB']='Connector_USB/USB_C_Receptacle_HRO_TYPE-C-31-M-12'
 spec['DCU']='Package_SO/VSSOP-8_2.3x2mm_P0.5mm'
 spec['Up']=spec['Down']='Connector_PinHeader_2.54mm/PinHeader_2x06_P2.54mm_Vertical'
@@ -19,6 +22,7 @@ mm=p.FromMM
 def xy(x,y):return p.VECTOR2I(mm(x),mm(y))
 def library():
     for fp,src in spec.items():
+        if (Path(libdir)/(fp+'.kicad_mod')).exists():continue
         cat,name=src.split('/')
         obj=p.FootprintLoad('/usr/share/kicad/footprints/'+cat+'.pretty',name)
         obj.SetFPID(p.LIB_ID('CB',fp));obj.SetValue(fp);obj.Reference().SetVisible(False);obj.Models().clear()
@@ -26,10 +30,10 @@ def library():
             m=p.FP_3DMODEL();m.m_Filename='${KIPRJMOD}/models/'+fp+'.wrl';obj.Add3DModel(m)
         if fp=='SH10':
             for g in list(obj.GraphicalItems())+list(obj.Pads()):g.Move(xy(0,-.45))
-        if fp in ('USB','PH4'):
+        if fp in ('USB','PH2'):
             for g in list(obj.GraphicalItems()):
                 if g.GetLayer()==p.F_SilkS and g.GetBoundingBox().GetBottom()>mm(2.55 if fp=='USB' else 5.7):obj.Delete(g)
-        if fp=='PH4':
+        if fp=='PH2':
             for pad in obj.Pads():
                 pad.SetDrillSize(xy(.88,.88))
                 pad.SetSize(xy(1.36,1.80))
@@ -97,8 +101,8 @@ def build():
         label(t,2.55+1.3*(i%2),15.85+i,.8,0,True)
     label('J1',3.2,13.5,.85,0,True)
     label('REF = R    BIAS = B',9,29,.8,0,True)
-    for i,t in enumerate(['+','-','K','C']):label(t,15+2*i,45.3,.9,0,True)
-    label('CHG   KEY   G   RUN',18,47.6,.8,0,True)
+    for i,t in enumerate(['+','-']):label(t,13.5+2*i,45.3,.9,0,True)
+    label('1S PH2',14.5,47.6,.8,0,True)
     for i,t in enumerate(['G','IO0','EN']):label(t,46.8,9+i*2,.8,0,True)
     label('UP',16,7.4,.9,0,True);label('DOWN',34,41.6,.9,0,True)
     label('BENCH ONLY',35,21,.85,0,True)

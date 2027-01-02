@@ -35,7 +35,7 @@ void block(double x,double y,double w,double h,bool same,bool hole,int z,bool vi
 void setup(const string& n,double width){
  nameOf=n;tr=width*10;memset(ban,0,sizeof(ban));memset(novia,0,sizeof(novia));
  for(auto &a:pads){
-  double ex=a.ref[0]=='H'?6:0;
+  double ex=a.ref[0]=='H'?6:(a.ref[0]=='F'?5:0);
   block(a.x,a.y,a.w+ex,a.h+ex,a.net==n,a.hole,0,false,false,0);
  }
  for(auto &[k,v]:wires) for(auto [q,r]:v){
@@ -157,7 +157,7 @@ int main(int argc,char**argv){
  fix("FB",.22,{{134,365},{137,365},{147,375},{147,403},{163,403}});
  fix("V33",.34,{{358,344},{367,344},{370,347},{400,347}});
  fix("VBAT",.94,{{224,20},{224,46},{237,59},{399,59},{419,79},{419,373},{386,406},{277,406},{277,470}},true);
- fix("VBAT",.94,{{150,429},{150,406},{272,406},{277,411}},true);
+ fix("VBAT",.94,{{190,406},{272,406},{277,411}},true);
  fix("VBAT",.62,{{303,347},{303,406}},true);
  fix("VBAT",.62,{{303,347},{329,347},{332,344}});
  fix("VBAT",.34,{{332,344},{338,344}});
@@ -172,8 +172,8 @@ int main(int argc,char**argv){
  fix("USB_N",.2,{{375,241},{375,244},{407,276},{444,276},{444,266},{432,266}});
  fix("VBUS",.33,{{432,293},{438,293},{449,282},{449,254},{439,244},{432,244}});
  fix("VBUS",.33,{{449,282},{462,295},{462,323},{480,341}});
- fix("VBUS",.33,{{475,336},{451,360}});
- for(string n:{"L1","L2","SW","FB","USB_P","USB_N","VBUS"})done.insert(n);
+
+ for(string n:{"L1","L2","SW","FB","USB_P","USB_N"})done.insert(n);
  via("GND",172,236);
  fix("GND",.18,{{172,236},{172,251}});
  via("V33",380,336);via("V33",390,336);
@@ -181,20 +181,32 @@ int main(int argc,char**argv){
  fix("CLK",.16,{{294,38},{283,38}});via("CLK",283,38);
  fix("CLK",.16,{{283,38},{240,38},{238,40}},true);via("CLK",238,40);fix("CLK",.16,{{238,40},{247,40}});
  go("CLK_IN");go("ST_IN");go("DM",.2);go("DP",.2);go("VA",.2);
- go("CC1");go("CC2");go("VBUS",.33);go("PROG");go("CHARGE",.32);
+ fix("GND",.24,{{436,365},{458,365},{458,372}});
+ fix("GND",.25,{{436,365},{433,365},{429,369}});via("GND",429,369);fix("GND",.25,{{458,372},{458,377},{461,380}});via("GND",461,380);
+ fix("CELL",.62,{{135,429},{135,423},{145,413},{260,413},{277,430},{290,430}});via("CELL",290,430);fix("CELL",.62,{{290,430},{406,430},{420,416}},true);via("CELL",420,416);fix("CELL",.62,{{420,416},{420,360}});
+ fix("CELL",.36,{{420,360},{436,360},{436,355}});
+ fix("LOCAL",.34,{{465,355},{465,360},{474,360},{474,394},{462,406},{453,406}});
+ fix("VBUS",.22,{{299,387},{299,422}});via("VBUS",299,422);
+ fix("VBUS",.22,{{299,422},{402,422},{438,386},{438,372}},true);via("VBUS",438,372);fix("VBUS",.23,{{438,372},{443,372}});
+ fix("VBUS",.33,{{470,331},{458,343}});via("VBUS",463,344);fix("VBUS",.22,{{458,343},{462,343},{463,344}});fix("VBUS",.22,{{463,344},{438,369},{438,372}},true);
+ fix("GND",.28,{{432,301},{432,311}});
+ fix("HOLD",.16,{{448,372},{448,377},{445,380},{428,380}});via("HOLD",428,380);fix("HOLD",.16,{{428,380},{392,416},{310,416}},true);via("HOLD",310,416);
+ fix("PGOOD_N",.16,{{453,387},{464,387},{469,382},{469,287},{452,270},{435,270}},true);
+ via("VBAT",395,401);fix("VBAT",.58,{{395,401},{393,399}},true);fix("VBAT",.56,{{395,401},{395,403},{417,425},{425,425},{437,413},{437,407}});
+ go("REV");go("GATE");go("CC1");go("CC2");go("ISET");go("TMR");go("TS");go("ILIM");fix("PGOOD_N",.16,{{453,372},{453,387}});via("PGOOD_N",453,387);go("HOLD");go("VBUS",.33);go("CELL",.48);go("LOCAL",.46);go("BATN",.6);
  for(int i=1;i<=8;i++){go("LIM"+to_string(i));go("E"+to_string(i));go("CH"+to_string(i));}
  for(auto s:{"LIM_REF","LIM_BIAS","E_REF","E_BIAS","BINV","BIAS","VC1","VC2","VC3","VC4","VREF","BYP"})go(s,.18);
  go("BOOST",.3);go("BUF");go("RIN");go("REF",.18);
  go("VBAT",.34);
  go("GP1");go("GP2");go("GP3");go("GP4");
- go("AV5",.22);fix("V33",.18,{{358,372},{362,372},{368,378},{387,378},{390,375},{390,347}});
- go("V33",.28,true);
- vector<string> order={"GP2","GP3","GP1","GP4","GND","V33","AV5","DRDY_N","RESET_N","MISO","SCLK","ROOT","MOSI","CLK","START","CS_N","FCLK","FSTART","PTX","PRX","CTX","CRX","CHILD_N","PR_IN","CR_IN","CLK_IN","ST_IN","KEY_N","BOOT","EN","REFEN"};
- int seed=argc>1?atoi(argv[1]):58;
+ fix("V33",.18,{{358,372},{362,372},{368,378},{387,378},{390,375},{390,347}});
+ go("AV5",.22);go("V33",.28,true);go("START");
+ vector<string> order={"GP2","GP3","GP1","GP4","GND","V33","AV5","DRDY_N","RESET_N","MISO","SCLK","ROOT","MOSI","CLK","START","CS_N","FCLK","FSTART","PTX","PRX","CTX","CRX","CHILD_N","PR_IN","CR_IN","CLK_IN","ST_IN","TOP","PGOOD_N","BOOT","EN","REFEN"};
+ int seed=argc>1?atoi(argv[1]):7;
  if(seed){
    mt19937 rng(seed);
    shuffle(order.begin()+7,order.begin()+16,rng);
-   shuffle(order.begin()+16,order.begin()+27,rng);
+   shuffle(order.begin()+16,order.begin()+29,rng);
  }
  for(auto s:order){
   if(s=="GND")go(s,.23,true);else go(s);

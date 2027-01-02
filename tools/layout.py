@@ -10,7 +10,7 @@ def put(ref,value,fp,x,y,angle,nets,pins='',code=''):
                     pins=pins or [str(i+1) for i in range(len(nets))],code=code)
 def r(num,val,x,y,n1,n2=G,angle=0):
     code={'120k':'C25808','499k':'C26751','1M':'C22935','10k':'C25804',
-          '5k1':'C23186','22R':'C23345','33k':'C4216','100R':'C22775'}[val]
+          '5k1':'C23186','22R':'C23345','33k':'C4216','100k':'C25803','68k':'C23231','3k3':'C22978','1k5':'C22843','100R':'C22775'}[val]
     put('R'+str(num),val,'R0603',x,y,angle,[n1,n2],code=code)
 def c(num,val,x,y,n1,n2=G,angle=0):
     fp,code={'100u':('1210','C23742'),'1u':('0603','C106858'),'100n':('0603','C14663'),
@@ -70,7 +70,7 @@ for k,y in [(27,31.9),(28,33.45),(29,35)]:parts[f'R{k}'].update(x=22.8,y=y)
 # ESP32-S3-MINI-1U, pin 61 is the central nine-pad array
 io=list(range(22))+[26,47,33,34,48,35,36,37,38,39,40,41,42,43,44,45]
 gpio={0:'BOOT',2:'REFEN',4:'DRDY_N',5:'MISO',6:'SCLK',7:'CS_N',8:'START',9:'RESET_N',10:'MOSI',
-      11:'ROOT',12:'CHILD_N',13:'PTX',14:'PRX',15:'CTX',16:'CRX',17:'KEY_N',19:'DM',20:'DP'}
+      11:'ROOT',12:'CHILD_N',13:'PTX',14:'PRX',15:'CTX',16:'CRX',17:'PGOOD_N',19:'DM',20:'DP'}
 mpins=['GND','GND','3V3']+['IO'+str(i) for i in io]+['GND','GND','IO46','EN']+['GND']*20
 mnets=[G,G,V]+[gpio.get(i,'-') for i in io]+[G,G,'-','EN']+[G]*20
 assert len(mnets)==65
@@ -84,7 +84,7 @@ r(32,'10k',31,22.75,'CHILD_N',V)
 # Pin 12 is a physical key. Remove both tails before fitting, block socket 12.
 # J3 is inserted from the back. Pin numbers use top-view coordinates.
 put('J2','PM254-2-06-Z-8.5','Up',16,3.3,0,
-    'VBAT VBAT GND GND CLK_IN ST_IN GND ROOT PR_IN PTX GND',code='C2897407')
+    'VBAT VBAT GND GND CLK_IN ST_IN TOP ROOT PR_IN PTX GND',code='C2897407')
 put('J3','B-2100S12P-B110','Down',W-16,H-3.3,180,
     'VBAT VBAT GND GND FCLK FSTART GND GND CTX CR_IN CHILD_N',code='C124388')
 # Ioff receivers on all four inter-board inputs. ROOT also disables U8.
@@ -98,11 +98,11 @@ r(34,'22R',31.05,28.6,'START','FSTART',-90)
 r(40,'10k',24.68,3.2,'CLK',angle=90)
 r(41,'10k',27.45,1.3,'CLK_IN')
 r(42,'10k',33.35,2.35,'ST_IN',angle=90)
-r(43,'10k',26.25,34.4,'KEY_N',V)
+r(43,'10k',26.25,34.4,'PGOOD_N',V)
 r(44,'10k',26.25,32.8,'PR_IN')
 r(45,'10k',29.5,31.1,'CR_IN')
-# Separated battery ports. Harness switch connects cell+ to RUN or CHG, never both.
-put('J4','S4B-PH-K-S(LF)(SN)','PH4',15,42.9,0,'VBAT GND KEY_N CHARGE',code='C157926')
+# Protected 1S. BATN floats during reversal.
+put('J4','S2B-PH-K-S(LF)(SN)','PH2',13.5,42.9,0,'CELL BATN',code='C173752')
 put('U4','TPS63001DRCR','VSON',34.8,35.8,-90,
     'V33 L2 GND L1 VBAT VBAT VBAT VA GND V33 GND',
     'VOUT L2 PGND L1 VIN EN PS_SYNC VINA GND FB EP','C28060')
@@ -130,14 +130,34 @@ r(46,'22R',37.45,23.3,'DM','USB_N',-90)
 r(47,'22R',39,23.3,'DP','USB_P',-90)
 r(48,'5k1',41.1,23,'CC2',angle=90)
 r(49,'5k1',41.1,30.3,'CC1',angle=-90)
-put('U9','MCP73831T-2ACI/OT','SOT5',44,35,0,'- GND CHARGE VBUS PROG','STAT VSS BAT VDD PROG','C424093')
-c(29,'10u',48,35,'VBUS',angle=-90)
-c(30,'10u',42.5,38.35,'CHARGE')
-r(50,'5k1',46,38.1,'PROG')
+# EN2 high. Q4 pulls EN1 low only when no upper board grounds J2.7.
+put('U9','BQ24074RGTR','RGT',45.05,35.75,0,
+    'TS CELL CELL GND VBUS HOLD PGOOD_N GND - LOCAL LOCAL ILIM VBUS TMR - ISET GND',
+    'TS BAT BAT CE_N EN2 EN1 PGOOD_N VSS CHG_N OUT OUT ILIM IN TMR ITERM ISET EP','C54313')
+put('U10','LM66100DCKR','SC70',44.5,40,180,
+    'LOCAL GND VBAT - GND VBAT','VIN GND CE_N NC ST OUT','C2869734')
+c(29,'1u',48.45,35,'VBUS',angle=-90)
+c(30,'10u',40.15,38.9,'CELL',angle=180)
+c(31,'10u',48.55,38.7,'LOCAL',angle=-90)
+r(50,'3k3',42.1,32.95,'ISET',angle=180)
+r(51,'1k5',48,41.9,'ILIM',angle=180)
+r(52,'68k',38.85,32.4,'TMR')
+r(53,'10k',38.85,30.6,'TS',angle=180)
+def fet(i,x,y,g,s,d,pm=False,angle=0):
+    put('Q'+str(i),'AO3401A' if pm else 'AO3400A','SOT3',x,y,angle,[g,s,d],'G S D','C15127' if pm else 'C20917')
+# Low-side isolator, pack-relative polarity detector and gate clamp.
+fet(1,20.1,43.1,'GATE',G,'BATN',angle=180)
+fet(2,20.1,47,'CELL','BATN','REV',True)
+fet(3,24,43.1,'REV',G,'GATE',angle=180)
+r(54,'100k',23.95,46,'REV')
+r(55,'100k',23.95,47.6,'CELL','GATE')
+fet(4,26.8,37.9,'TOP',G,'HOLD')
+r(56,'10k',23,37.9,'TOP','VBUS',-90)
+r(57,'10k',29.9,37.9,'HOLD','VBUS',-90)
 for i,n in enumerate(['GND','BOOT','EN']):
     put('TP'+str(i+1),n,'Probe',48.3,9+i*2,0,[n])
 for i,(x,y) in enumerate([(3,3),(W-3,3),(W-3,H-3),(3,H-3)]):
     put('H'+str(i+1),'M2','Mount',x,y,0,[])
-for i,(x,y) in enumerate([(6.8,2),(48,17),(43.7,43)]):
+for i,(x,y) in enumerate([(6.8,2),(48,17),(43.8,43.65)]):
     put('FID'+str(i+1),'1mm','Fid',x,y,0,[])
 manual={'J2','J3','J4'}
