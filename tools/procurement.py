@@ -24,7 +24,7 @@ def row(use,code,name,quantities):
 row('J1 per layer','C394370','SHR-10V-S-B',counts)
 row('8 signals + REF each, BIAS on root only','C263995','SSH-003T-P0.2-H',[9*n+1 for n in counts])
 for use,name,q in [
- ('Cell','Protected 1S 4.20 V Li-ion pack PH2.0 pin 1 positive, 800-1200 mAh, >=300 mA charging, >=2 A load',1),
+ ('Cell','Protected 1S 4.20 V Li-ion pack matched 24 AWG PH2.0 pin 1 positive, 800-1200 mAh, use fully charged for stack startup, >=300 mA charging, >=2 A load',1),
  ('Simulator loom','SH crimp-compatible insulated leads (set), strain relief, isolate unpopulated pin 10 on followers',1),
  ('Antenna','2.4 GHz 50 ohm I-PEX-compatible external antenna for S3-MINI-1U, verify mating series',1),
  ('J2 key','Insulating blind plug in position 12, flush fit',counts),

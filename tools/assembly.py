@@ -15,8 +15,8 @@ groups=collections.defaultdict(list)
 for r,d in parts.items():
     if d['code']:groups[d['code']].append(r)
 assert groups.keys()==data.keys()
-offset={'U1':270,'U3':270,'U5':270,'U6':180,'U7':180,'U8':270,'U9':0,'U10':270,'Q1':180,'Q2':180,'Q3':180,'Q4':180}
-names={'TQFP64':'TQFP-64_10x10_P0.5','MINI':'ESP32-S3-MINI-1U','SOT6':'SOT-23-6',
+offset={'U1':270,'U3':270,'U5':270,'U6':180,'U7':180,'U8':270,'U9':0,'U10':0,'Q1':180,'Q2':180,'Q3':180,'Q4':180}
+names={'RPW':'VQFN-HR-10_RPW_2x2','TQFP64':'TQFP-64_10x10_P0.5','MINI':'ESP32-S3-MINI-1U','SOT6':'SOT-23-6',
        'VSON':'VSON-10-EP_3x3','SOT5':'SOT-23-5','PH2':'JST-PH-2_RA','Up':'2x6-P2.54-H8.5','Down':'2x6-P2.54-H2.5','DCU':'VSSOP-8_P0.5','USB':'TYPE-C-31-M-12','SH10':'JST-SH-10_RA','SH12':'JST-SH-12_RA',
        'M4020':'WE-MAPI-4020','M4030':'WE-MAPI-4030'}
 bom=[['Comment','Designator','Footprint','LCSC Part #']]
@@ -53,7 +53,7 @@ def reread(name):
     with (dest/(name+'.csv')).open(encoding='utf-8-sig') as f:return list(csv.DictReader(f))
 a=[r for row in reread('BOM') for r in row['Designator'].split(',')]
 b=[row['Designator'] for row in reread('CPL')]
-assert sorted(a)==sorted(b)==evidence['refs'] and len(set(a))==107
+assert sorted(a)==sorted(b)==evidence['refs'] and len(set(a))==111
 for row in reread('CPL'):
     r=row['Designator'];d=parts[r]
     assert abs(float(row['Mid X'][:-2])-d['x'])<1e-5 and abs(float(row['Mid Y'][:-2])+d['y']-H)<1e-5
@@ -64,7 +64,7 @@ for row in reread('BOM')+reread('Manual'):
 
 plots=Path(sys.argv[1]);files=sorted(plots.iterdir())
 assert len(files)==13 and {p.suffix for p in files}==set('.gbrjob .drl .gtl .gbl .g1 .g2 .gbs .gts .gto .gbo .gtp .gm1'.split())
-logs=['Catalog snapshot UTC '+db['utc'],'BOM / CPL / top paste / schematic = 107 SMT references, hand-fit J2/J3/J4 excluded.',f'{len(groups)} in-stock part numbers. Standalone component subtotals in USD without wastage or fees.']
+logs=['Catalog snapshot UTC '+db['utc'],'BOM / CPL / top paste / schematic = 111 SMT references, hand-fit J2/J3/J4 excluded.',f'{len(groups)} in-stock part numbers. Standalone component subtotals in USD without wastage or fees.']
 for n in [1,2,8]:
     total=sum(price(code,n*len(refs)) for code,refs in groups.items())
     logs.append(f'{n} nodes   {total:.4f} USD   {total/n:.4f} per board   SMT only {total-sum(price(parts[r]["code"],n) for r in hand):.4f}')
@@ -107,14 +107,14 @@ print('\n'.join(logs[:7]))
 # Draw pin markers at the PCB pad positions, not inferred from CPL angles.
 pdf=Canvas(str(dest/'Assembly.pdf'),pagesize=(1220,880))
 navy='#163249';teal='#007971';red='#c43f21';muted='#496373'
-sizes={'RGT':(3,3),'SC70':(1.3,2.1),'SOT3':(1.4,3),'R0603':(2.48,1.02),'C0603':(2.48,1.04),'C0805':(3.13,1.46),'C1210':(4.05,2.58),'TQFP64':(10,10),'MINI':(15.4,15.4),'M4020':(4.1,4.1),'M4030':(4.1,4.1),'SOT5':(1.7,3),'SOT6':(1.7,3),'VSON':(3,3),'SMA':(4.5,2.7),'SH10':(12,4.3),'SH12':(14,4.3),'PH2':(5.9,7.6),'USB':(8.94,7.3),'DCU':(2.0,2),'Up':(15.24,5.08),'Down':(15.24,5.08),'Probe':(1,1),'Fid':(1,1),'Mount':(2.2,2.2)}
+sizes={'RGT':(3,3),'RPW':(2,2),'SOT3':(1.4,3),'R0603':(2.48,1.02),'C0603':(2.48,1.04),'C0805':(3.13,1.46),'C1210':(4.05,2.58),'TQFP64':(10,10),'MINI':(15.4,15.4),'M4020':(4.1,4.1),'M4030':(4.1,4.1),'SOT5':(1.7,3),'SOT6':(1.7,3),'VSON':(3,3),'SMA':(4.5,2.7),'SH10':(12,4.3),'SH12':(14,4.3),'PH2':(5.9,7.6),'USB':(8.94,7.3),'DCU':(2.0,2),'Up':(15.24,5.08),'Down':(15.24,5.08),'Probe':(1,1),'Fid':(1,1),'Mount':(2.2,2.2)}
 S=14.8;origin=(35,81)
 def label(x,y,text,size=11,col=navy,bold=False,center=False):
     pdf.setFont('Helvetica-Bold' if bold else 'Helvetica',size);pdf.setFillColor(hexcolor(col))
     (pdf.drawCentredString if center else pdf.drawString)(x,y,text)
 def xy(x,y):return origin[0]+x*S,origin[1]+(H-y)*S
 for page in [1,2]:
-    label(35,836,'cheapBCI    /    2.3',21,teal,True)
+    label(35,836,'cheapBCI    /    2.3.1',21,teal,True)
     label(270,836,'TOP ASSEMBLY' if page==1 else 'PIN 1   /   POLARITY',21,navy,True)
     label(840,837,'BENCH PROTOTYPE     /     50 x 49 mm     /     0'+str(page),13,muted,True)
     pdf.setStrokeColor(hexcolor(navy));pdf.setLineWidth(1.3);pdf.setFillColor(hexcolor('#f3f6f7'))

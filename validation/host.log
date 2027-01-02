@@ -7,14 +7,14 @@ test_loopback (__main__.Tests.test_loopback) ... 64 channels · 1000 SPS · gain
 rows=10000 missing=0 stale_frames=0
 ok
 test_lsl (__main__.Tests.test_lsl) ... 8 channels · 250 SPS · gain 12 · mux 1 · first 4
-2027-01-02 17:00:14.116 (   0.003s) [        334CA740]      netinterfaces.cpp:83     ERR| Couldn't enumerate network interfaces: 1
-2027-01-02 17:00:14.116 (   0.003s) [        334CA740]         api_config.cpp:301    ERR| No local network interface addresses found, resolving streams will likely only work for devices connected to the main network adapter
+2027-01-02 17:23:37.350 (   0.005s) [        D50BA740]      netinterfaces.cpp:83     ERR| Couldn't enumerate network interfaces: 1
+2027-01-02 17:23:37.351 (   0.005s) [        D50BA740]         api_config.cpp:301    ERR| No local network interface addresses found, resolving streams will likely only work for devices connected to the main network adapter
 
-2027-01-02 17:00:14.117 (   0.003s) [        334CA740]         api_config.cpp:128   INFO| Loaded default config
-2027-01-02 17:00:14.117 (   0.004s) [        334CA740]             common.cpp:154   INFO| git:a5a8101c77947da645b5dca01e972f1a0a4928db/branch:refs/tags/v1.18.0.b10/build:Release/compiler:GNU-11.4.0/link:SHARED
-2027-01-02 17:00:14.117 (   0.004s) [        334CA740] stream_outlet_impl.cpp:107   WARN| Couldn't create multicast responder for 224.0.0.1 (Could not join any multicast group)
-2027-01-02 17:00:14.117 (   0.004s) [        334CA740] stream_outlet_impl.cpp:107   WARN| Couldn't create multicast responder for 224.0.0.183 (Could not join any multicast group)
-2027-01-02 17:00:14.117 (   0.004s) [        334CA740] stream_outlet_impl.cpp:107   WARN| Couldn't create multicast responder for 239.255.172.215 (Could not join any multicast group)
+2027-01-02 17:23:37.351 (   0.005s) [        D50BA740]         api_config.cpp:128   INFO| Loaded default config
+2027-01-02 17:23:37.351 (   0.005s) [        D50BA740]             common.cpp:154   INFO| git:a5a8101c77947da645b5dca01e972f1a0a4928db/branch:refs/tags/v1.18.0.b10/build:Release/compiler:GNU-11.4.0/link:SHARED
+2027-01-02 17:23:37.352 (   0.006s) [        D50BA740] stream_outlet_impl.cpp:107   WARN| Couldn't create multicast responder for 224.0.0.1 (Could not join any multicast group)
+2027-01-02 17:23:37.352 (   0.006s) [        D50BA740] stream_outlet_impl.cpp:107   WARN| Couldn't create multicast responder for 224.0.0.183 (Could not join any multicast group)
+2027-01-02 17:23:37.352 (   0.006s) [        D50BA740] stream_outlet_impl.cpp:107   WARN| Couldn't create multicast responder for 239.255.172.215 (Could not join any multicast group)
 rows=8 missing=0 stale_frames=0
 ok
 test_phase (__main__.Tests.test_phase) ... ok
@@ -27,7 +27,7 @@ rows=3 missing=2 stale_frames=1
 ok
 
 ----------------------------------------------------------------------
-Ran 8 tests in 11.516s
+Ran 8 tests in 13.359s
 
 OK
 Local C -> UDP -> Python + CSV + BDF, 2500 x 782 bytes, 10000 rows, 10.003 s, 1.5635 Mbit/s

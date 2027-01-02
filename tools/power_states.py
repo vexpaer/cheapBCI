@@ -11,7 +11,7 @@ assert pins('J2')[:4]==pins('J3')[:4]==['VBAT','VBAT','GND','GND']
 assert not {'CELL','LOCAL','VBUS','BATN'}.intersection(pins('J2')+pins('J3'))
 assert pins('U9')[4:6]==['VBUS','HOLD'] and pins('U9')[12]=='VBUS'
 assert pins('U9')[1:3]==['CELL']*2 and pins('U9')[9:11]==['LOCAL']*2
-assert pins('U10')==['LOCAL','GND','VBAT','-','GND','VBAT']
+assert pins('U10')=='UV OV - - LOCAL VBAT SLEW GND GND -'.split()
 assert pins('Q4')==['TOP','GND','HOLD']
 assert pins('R56')==['TOP','VBUS'] and pins('R57')==['HOLD','VBUS']
 assert pins('Q1')==['GATE','GND','BATN'] and pins('Q2')==['CELL','BATN','REV']

@@ -48,7 +48,7 @@ for r,f in pcbs.items():
         pins[r,num]=net
         if num=='1':pad1[r]=[x,y]
     assert {i for ref,i in pins if ref==r}=={str(k+1) for k in range(len(d['nets']))}
-assert nodes==pins and len(smd)==107
+assert nodes==pins and len(smd)==111
 for t in b.GetTracks():
     if isinstance(t,p.PCB_VIA):
         x,y=xy(t.GetPosition());drill=mm(t.GetDrillValue())
@@ -83,7 +83,10 @@ assert all(parts[r]['value']=='120k' for r in ('R17','R18'))
 assert len(vias)>0 and len(holes)==len(vias)+30 and len(slots)==4
 assert row('U8')=='ROOT CLK_IN START GND ST_IN CLK ROOT V33'.split()
 assert [v.split('unconnected')[0] or '-' for v in row('U9')]=='TS CELL CELL GND VBUS HOLD PGOOD_N GND - LOCAL LOCAL ILIM VBUS TMR - ISET GND'.split()
-assert row('U10')[:3]==['LOCAL','GND','VBAT'] and row('U10')[4:]==['GND','VBAT']
+assert ['-' if n.startswith('unconnected') else n for n in row('U10')]=='UV OV - - LOCAL VBAT SLEW GND GND -'.split()
+for k,n,v in [('R58','LOCAL UV','33k'),('R59','UV OV','7k5'),('R60','OV GND','10k'),('C32','SLEW GND','10n')]:
+    assert row(k)==n.split() and parts[k]['value']==v
+
 for i,n in enumerate(['GATE GND BATN','CELL BATN REV','REV GND GATE','TOP GND HOLD'],1):
     assert row('Q'+str(i))==n.split()
 for i,n in enumerate(['ILIM GND','TMR GND','TS GND','REV GND','CELL GATE','TOP VBUS','HOLD VBUS'],51):
@@ -95,7 +98,7 @@ for i,n in enumerate(['DM USB_N','DP USB_P','CC2 GND','CC1 GND','ISET GND'],46):
     assert row(f'R{i}')==n.split() and parts[f'R{i}']['value']==('22R' if i<=47 else '5k1' if i<50 else '3k3')
 for r,n in [(29,'RESET_N'),(40,'CLK'),(41,'CLK_IN'),(42,'ST_IN'),(44,'PR_IN'),(45,'CR_IN')]:
     assert row(f'R{r}')==[n,'GND']
-for n,owners in [('VBUS',{'J5','U9','C29','R56','R57'}),('CELL',{'J4','U9','C30','Q2','R55'}),('LOCAL',{'U9','U10','C31'})]:
+for n,owners in [('VBUS',{'J5','U9','C29','R56','R57'}),('CELL',{'J4','U9','C30','Q2','R55'}),('LOCAL',{'U9','U10','C31','R58'})]:
     assert {r for (r,i),v in pins.items() if v==n}==owners
 assert {z.GetLayer():z.GetNetname() for z in b.Zones()}=={p.In1_Cu:'/GND',p.In2_Cu:'/V33'}
 def point(ref,i):

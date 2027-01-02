@@ -1,22 +1,22 @@
-Catalog snapshot UTC 2027-01-02T08:57:11.527094+00:00
-BOM / CPL / top paste / schematic = 107 SMT references, hand-fit J2/J3/J4 excluded.
-39 in-stock part numbers. Standalone component subtotals in USD without wastage or fees.
-1 nodes   47.3174 USD   47.3174 per board   SMT only 46.9057
-2 nodes   94.6348 USD   47.3174 per board   SMT only 93.8114
-8 nodes   377.6848 USD   47.2106 per board   SMT only 374.3912
-cheapBCI-B_Cu.gbl    objects 347
+Catalog snapshot UTC 2027-01-02T09:26:28.452899+00:00
+BOM / CPL / top paste / schematic = 111 SMT references, hand-fit J2/J3/J4 excluded.
+40 in-stock part numbers. Standalone component subtotals in USD without wastage or fees.
+1 nodes   48.1778 USD   48.1778 per board   SMT only 47.7661
+2 nodes   96.3556 USD   48.1778 per board   SMT only 95.5322
+8 nodes   384.5680 USD   48.0710 per board   SMT only 381.2744
+cheapBCI-B_Cu.gbl    objects 379
 cheapBCI-B_Mask.gbs    objects 34
 cheapBCI-B_Silkscreen.gbo    objects 597
 cheapBCI-Edge_Cuts.gm1    objects 4
-cheapBCI-F_Cu.gtl    objects 1307
-cheapBCI-F_Mask.gts    objects 459
-cheapBCI-F_Paste.gtp    objects 427
+cheapBCI-F_Cu.gtl    objects 1349
+cheapBCI-F_Mask.gts    objects 471
+cheapBCI-F_Paste.gtp    objects 439
 cheapBCI-F_Silkscreen.gto    objects 612
-cheapBCI-In1_Cu.g1    objects 202
-cheapBCI-In2_Cu.g2    objects 202
+cheapBCI-In1_Cu.g1    objects 210
+cheapBCI-In2_Cu.g2    objects 210
 Gerbonara parser note cheapBCI-NPTH.drl G90 header statement found after end of header
 Gerbonara parser note cheapBCI-PTH.drl G90 header statement found after end of header
-All 203 round holes and four plated slots agree with PCB. M48, metric decimal, G90 absolute.
-All 427 top paste flash centers and references agree with the PCB. No bottom paste.
+All 211 round holes and four plated slots agree with PCB. M48, metric decimal, G90 absolute.
+All 439 top paste flash centers and references agree with the PCB. No bottom paste.
 CAM origin (0,0) is bottom left. Edge center lines give 50 x 49 mm.
 No vendor order, proprietary DFM, RF test, or physical inspection performed.

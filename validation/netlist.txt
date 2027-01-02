@@ -1,9 +1,9 @@
 KiCad XML netlist vs PCB vs layout.py
-References 120, unique electrical pin keys 437, nets excluding NC 95
-Four layers, top assembly 107, manual J2/J3/J4, no bottom paste
+References 124, unique electrical pin keys 449, nets excluding NC 98
+Four layers, top assembly 111, manual J2/J3/J4, no bottom paste
 All references, values, footprint IDs, LCSC fields, signal pad numbers and nets matched.
-Position and orientation vs KiCad POS checked for 110 purchased components.
+Position and orientation vs KiCad POS checked for 114 purchased components.
 Pin checks passed for local AFE bus, distributed link, supply pinouts and channel ladders.
-Through vias 173, 0.30 / 0.55 mm, PTH pins 24, plated slots 4, NPTH 6
+Through vias 181, 0.30 / 0.55 mm, PTH pins 24, plated slots 4, NPTH 6
 Net lengths mm (sum of branches) {'L1': 1.79, 'L2': 1.79, 'SW': 5.2, 'FB': 6.11, 'VREF': 2.41, 'BINV': 4.05, 'SCLK': 9.24, 'CLK': 38.69, 'START': 42.82, 'USB_P': 7.5, 'USB_N': 10.73}
-Minimum via drill edge to top pad bounding box 0.175 mm, no drill in pad.
+Minimum via drill edge to top pad bounding box 0.165 mm, no drill in pad.

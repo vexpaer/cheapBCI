@@ -57,25 +57,47 @@ quit
         assert abs(expected-before)<1e-7
         print(f'{stray_pf:3d} {f:2.0f} {100*before:10.5f} {100*after:10.5f}')
 
-def power(n,cell,tx,slave,usb=False):
+def window():
+    from itertools import product
+    r=[ohm(k) for k in ('R58','R59','R60')]
+    corners=[]
+    for label,levels in [('UV rise',(1.183,1.2,1.223)),('UV fall',(1.076,1.09,1.116)),('OV rise',(1.183,1.2,1.223)),('OV fall',(1.076,1.09,1.116))]:
+        def threshold(t,a,b,c,i,j):
+            if label.startswith('UV'):
+                return t*(a+b+c)/(b+c)+a*(i+j*c/(b+c))
+            return t*(a+b+c)/c+i*a+j*(a+b)
+        vals=[threshold(t,r[0]*a,r[1]*b,r[2]*c,i,j) for t in levels for a,b,c in product((.99,1.01),repeat=3) for i,j in product((-1e-7,1e-7),repeat=2)]
+        corners.append((min(vals),threshold(levels[1],*r,0,0),max(vals)))
+        print(label,'LOCAL V min/typ/max',*(round(x,4) for x in corners[-1]))
+    assert corners[0][2]<3.7 and corners[1][0]>3 and corners[3][0]>4.5
+    return corners
+
+def power(n,cell,tx,slave,usb=False,link=.092):
     # Constant power screen only. Aggregate series R assumed, not measured.
     p=[3.3*(d+2)/900 + boost*a/800 for d,a in [(tx,8.5)]+[(slave,7.5)]*(n-1)]
     bus=[cell]*n
     for _ in range(80):
         if min(bus)<1.8:break
         currents=[w/u for w,u in zip(p,bus)]
-        drop=[.10*sum(currents[k:]) for k in range(1,n)]
-        nb=[cell-(.15 if usb else .30)*sum(currents)-sum(drop[:i]) for i in range(n)]
+        drop=[link*sum(currents[k:]) for k in range(1,n)]
+        nb=[cell-(.08 if usb else .30)*sum(currents)-sum(drop[:i]) for i in range(n)]
         change=max(abs(x-y) for x,y in zip(nb,bus))
         bus=nb
         if change<1e-8:break
-    prefix=f'{"USB" if usb else "BAT"} {n:2} {cell:.1f} {tx:4} {slave:3}'
+    prefix=f'{link*1000:3.0f} {"USB" if usb else "BAT"} {n:2} {cell:.1f} {tx:4} {slave:3}'
     if change>=1e-8 or min(bus)<1.8:
         print(prefix,'outside model');return
     amps=sum(currents)
-    limit=1500/(ohm('R51')*1.01) if usb else 1.5
-    status='OUT' if amps>limit or min(bus)<2.5 else 'screen'
-    print(prefix,f'{amps:.4f} {min(bus):.3f} {status}')
+    limit=1500/(ohm('R51')*1.01) if usb else 2.0
+    local=cell-(0 if usb else .24*amps)
+    status=[]
+    if cell<rise[2]:status.append('cold-start uncertain' if cell>=rise[0] else 'cold-start blocked')
+    if local<fall[2]:status.append('UV possible' if local>=fall[0] else 'UV stop')
+    if amps>limit:status.append('over budget')
+    if min(bus)<2.5:status.append('low rail')
+    if n==8 and tx==355 and slave==80 and cell in (3.7,4.3) and link==.092:
+        assert not status
+    print(prefix,f'{amps:.4f} {local:.3f} {min(bus):.3f}',', '.join(status) or 'screen')
 
 def charger():
     low,nom,hi=[k/(ohm('R50')*m) for k,m in [(797,1.01),(890,1),(975,.99)]]
@@ -86,7 +108,7 @@ def charger():
     for vin,vbat,vout,load,cc in [(5,3.7,4.4,.2,nom),(5.25,2.9,4.3,imax-hi,hi),(5.25,0,4.3,imax,0)]:
         loss=(vin-vbat)*cc+(vin-vout)*load
         print(f'VIN {vin} BAT {vbat} OUT {vout} SYS {load:.3f} CC {cc:.3f} U9 W {loss:.3f}, Tj at 40 C and 44.5 K/W {40+44.5*loss:.1f} C')
-    print('LM66100 1.5A, assumed 125mOhm loss W',1.5**2*.125)
+    print('LM73100 2 A, 44.85 mOhm loss W / rise K',4*.04485,4*.04485*74.5)
     assert hi<.30 and imax<1.5
 
 if __name__=='__main__':
@@ -95,7 +117,8 @@ if __name__=='__main__':
     print('One local 8-channel REF, 1 V CM. Added RIN pF / Hz / passive % / buffered %')
     for extra in (0,10,25):local_reference(extra)
     charger()
-    print('Link 100 mOhm, source path BAT 300 / USB 150 mOhm. OUT for >1.5A BAT, >min ILIM USB or last <2.5V.')
+    rise,fall,_,_=window()
+    print('BAT 240+60 / USB 0+80 mOhm. Forced-on DC solution even if inhibited. Cold start assumes unloaded LOCAL. Last rail screen 2.5 V.')
     print('Uncorrelated input and reference series resistors, 300 K, 0.5-45 Hz, uVrms')
     print('thermal',round(sqrt(4*1.380649e-23*300*sum(map(ohm,['R1','R2','R17','R18','R38']))*44.5)*1e6,4))
     print('Current screen. Voltage across chain, both intact / one short, uA, resistors -1%')
@@ -108,9 +131,9 @@ if __name__=='__main__':
     lo=1.208*(1+.99*top/(1.01*bot))-1e-6*1.01*top
     hi=1.258*(1+1.01*top/(.99*bot))+1e-6*1.01*top
     print(f'BOOST ideal {boost:.4f} V, static sensitivity {lo:.4f}..{hi:.4f} V, no ripple')
-    print('Source boards source_V root_mA slave_mA total_A last_V result')
+    print('link_mOhm Source boards source_V root_mA slave_mA total_A LOCAL_V last_V result')
     for n in (1,2,4,8):
-        for scenario in [(3.7,120,40),(3.4,355,80),(3.0,355,80),(3.0,355,120),(4.3,120,40,True),(4.3,355,80,True)]:
+        for scenario in [(3.7,120,40),(3.7,355,80),(3.4,355,80),(3.0,355,80),(3.0,355,120),(4.3,120,40,True),(4.3,355,80,True),(4.3,355,120,True),(3.7,355,120,False,.12)]:
             power(n,*scenario)
     print('Boards / SPS / raw Mbit/s / framed Mbit/s / busiest link % / USB payload kB/s / serial delay us')
     for n in range(1,9):
