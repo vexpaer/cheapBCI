@@ -12,7 +12,7 @@ spec={'R0603':'Resistor_SMD/R_0603_1608Metric','C0603':'Capacitor_SMD/C_0603_160
       'PH2':'Connector_JST/JST_PH_S2B-PH-K_1x02_P2.00mm_Horizontal','Probe':'TestPoint/TestPoint_Pad_D1.0mm',
       'Mount':'MountingHole/MountingHole_2.2mm_M2','Fid':'Fiducial/Fiducial_1mm_Mask2mm'}
 spec['RGT']='Package_DFN_QFN/VQFN-16-1EP_3x3mm_P0.5mm_EP1.68x1.68mm'
-spec['SC70']='Package_TO_SOT_SMD/SOT-363_SC-70-6'
+spec['RPW']='Package_TO_SOT_SMD/SOT-363_SC-70-6'
 spec['SOT3']='Package_TO_SOT_SMD/SOT-23'
 spec['USB']='Connector_USB/USB_C_Receptacle_HRO_TYPE-C-31-M-12'
 spec['DCU']='Package_SO/VSSOP-8_2.3x2mm_P0.5mm'
@@ -28,6 +28,20 @@ def library():
         obj.SetFPID(p.LIB_ID('CB',fp));obj.SetValue(fp);obj.Reference().SetVisible(False);obj.Models().clear()
         if fp not in ['Mount','Probe','Fid']:
             m=p.FP_3DMODEL();m.m_Filename='${KIPRJMOD}/models/'+fp+'.wrl';obj.Add3DModel(m)
+        if fp=='RPW':
+            # JLC C3210761 land pattern. Pins 5 and 6 are long inner power lands.
+            for g in list(obj.GraphicalItems())+list(obj.Pads()):obj.Delete(g)
+            obj.SetLibDescription('Texas Instruments RPW0010A 2x2 mm, C3210761')
+            obj.SetKeywords('LM73100 VQFN-HR')
+            for i,(x,y,w,h) in enumerate([(-.9,-.9,.6,.6),(-.9,-.225,.6,.25),(-.9,.225,.6,.25),(-.9,.9,.6,.6),(-.25,0,.3,2.4),(.25,0,.3,2.4),(.9,.9,.6,.6),(.9,.225,.6,.25),(.9,-.225,.6,.25),(.9,-.9,.6,.6)],1):
+                pad=p.PAD(obj);pad.SetNumber(str(i));pad.SetAttribute(p.PAD_ATTRIB_SMD)
+                pad.SetLayerSet(p.PAD.SMDMask());pad.SetShape(p.PAD_SHAPE_ROUNDRECT)
+                pad.SetSize(xy(w,h));pad.SetRoundRectRadiusRatio(.05/min(w,h))
+                pad.SetPosition(xy(x,y));obj.Add(pad)
+            for ly,w in [(p.F_CrtYd,1.46),(p.F_Fab,1)]:
+                for a,b,c,d in [(-w,-w,w,-w),(w,-w,w,w),(w,w,-w,w),(-w,w,-w,-w)]:
+                    g=p.PCB_SHAPE(obj);g.SetShape(p.SHAPE_T_SEGMENT);g.SetStart(xy(a,b));g.SetEnd(xy(c,d));g.SetLayer(ly);g.SetWidth(mm(.05));obj.Add(g)
+            g=p.PCB_SHAPE(obj);g.SetShape(p.SHAPE_T_CIRCLE);g.SetCenter(xy(-1.5,-1.45));g.SetEnd(xy(-1.42,-1.45));g.SetWidth(mm(.13));g.SetLayer(p.F_SilkS);obj.Add(g)
         if fp=='SH10':
             for g in list(obj.GraphicalItems())+list(obj.Pads()):g.Move(xy(0,-.45))
         if fp in ('USB','PH2'):

@@ -23,7 +23,7 @@ def box(x,y,z,w,d,h,color,cut=0):
 def disc(x,y,z,r,h,col,n=20):
     prism([(x+r*math.cos(2*math.pi*i/n),y+r*math.sin(2*math.pi*i/n)) for i in range(n)],z,h,col)
 def make(fp):
-    if fp!='RGT' and fp.startswith(('C','R')):
+    if fp not in ('RGT','RPW') and fp.startswith(('C','R')):
         w,d,h={'0603':(1.6,.8,.8),'0805':(2,1.25,1.25),'1210':(3.2,2.5,2.5)}[fp[1:]]
         if fp[0]=='R':h=.43
         box(0,0,.05,w*.76,d-.02,h-.04,dark if fp[0]=='R' else 'ac815b')
@@ -46,8 +46,8 @@ def make(fp):
         box(-5.3,-5.62,.83,2.74,2.66,.35,white)
         disc(-5.3,-5.62,1.18,1.02,1.02,pin);disc(-5.3,-5.62,2.20,.82,.02,'37393b')
         disc(-5.3,-5.62,2.22,.26,.03,pin);disc(-6.48,-3.1,2.41,.23,.015,gray)
-    elif fp in ['RGT','SC70','SOT3']:
-        w,h={'RGT':(3,3),'SC70':(1.3,2.1),'SOT3':(1.4,3)}[fp]
+    elif fp in ['RGT','RPW','SOT3']:
+        w,h={'RGT':(3,3),'RPW':(2,2),'SOT3':(1.4,3)}[fp]
         box(0,0,.05,w,h,.95,dark,.1)
         disc(-w/2+.3,-h/2+.32,1,.12,.02,'aaaaaa')
     elif fp in ['SOT6','SOT5','VSON']:

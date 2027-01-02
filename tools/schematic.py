@@ -12,7 +12,7 @@ def make():
     lib={};cache={};items=[]
     def text(x,y,t,size=2):
         items.append(f'(text "{t}" (exclude_from_sim no)(at {x} {y} 0){fx(size,"left")}(uuid {uid(t)}))')
-    text(15,17,'cheapBCI    /    02.3   +     8 CH SYNCHRONOUS NODE',4)
+    text(15,17,'cheapBCI    /    02.3.1   +     8 CH SYNCHRONOUS NODE',4)
     text(15,25,'CBM24AD99Q     |     ESP32-S3-MINI-1U     |     1S BATTERY     |     BENCH ONLY',2)
     text(15,33,'01    ELECTRODES   /   2 x 120k per input   /   local REF, root BIAS')
     text(172,33,'02    ANALOG FRONT END   /   4.5 V reference')
@@ -45,6 +45,7 @@ def make():
     pos.update(U10=(423,457),Q1=(85,456),Q2=(148,456),Q3=(211,456),Q4=(274,456),U9=(352,462))
     for i in range(7):pos['R'+str(i+51)]=(40+62*i,430)
     pos['C31']=(480,430)
+    pos.update(R58=(481,451),R59=(481,467),R60=(481,483),C32=(538,451))
     for ref,d in parts.items():
         x,y=pos[ref];x=round(x/1.27)*1.27;y=round(y/1.27)*1.27
         value,pins,nets,fp=d['value'],d['pins'],d['nets'],d['fp']
@@ -101,7 +102,7 @@ def make():
         Path(kind+'-lib-table').write_text(f'({kind}_lib_table\n (version 7)\n (lib (name "CB") (type "KiCad") (uri "${{KIPRJMOD}}/CB.{end}") (options "") (descr "cheapBCI v2")))\n')
     Path('CB.kicad_sym').write_text('(kicad_symbol_lib(version 20250114)(generator "cheapBCI")\n'+'\n'.join(lib.values())+')')
     Path('cheapBCI.kicad_sch').write_text(f'''(kicad_sch(version 20250114)(generator "cheapBCI")(uuid {root})(paper "A1")
-    (title_block(title "cheapBCI / Eight-channel acquisition node")(rev "2.3")(company "Ximing Wang"))
+    (title_block(title "cheapBCI / Eight-channel acquisition node")(rev "2.3.1")(company "Ximing Wang"))
     (lib_symbols {' '.join(cache.values())})
     '''+'\n'.join(items)+'(sheet_instances(path "/"(page "1"))))')
 if __name__=='__main__':

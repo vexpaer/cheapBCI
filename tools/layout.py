@@ -10,7 +10,7 @@ def put(ref,value,fp,x,y,angle,nets,pins='',code=''):
                     pins=pins or [str(i+1) for i in range(len(nets))],code=code)
 def r(num,val,x,y,n1,n2=G,angle=0):
     code={'120k':'C25808','499k':'C26751','1M':'C22935','10k':'C25804',
-          '5k1':'C23186','22R':'C23345','33k':'C4216','100k':'C25803','68k':'C23231','3k3':'C22978','1k5':'C22843','100R':'C22775'}[val]
+          '7k5':'C23234','5k1':'C23186','22R':'C23345','33k':'C4216','100k':'C25803','68k':'C23231','3k3':'C22978','1k5':'C22843','100R':'C22775'}[val]
     put('R'+str(num),val,'R0603',x,y,angle,[n1,n2],code=code)
 def c(num,val,x,y,n1,n2=G,angle=0):
     fp,code={'100u':('1210','C23742'),'1u':('0603','C106858'),'100n':('0603','C14663'),
@@ -134,13 +134,18 @@ r(49,'5k1',41.1,30.3,'CC1',angle=-90)
 put('U9','BQ24074RGTR','RGT',45.05,35.75,0,
     'TS CELL CELL GND VBUS HOLD PGOOD_N GND - LOCAL LOCAL ILIM VBUS TMR - ISET GND',
     'TS BAT BAT CE_N EN2 EN1 PGOOD_N VSS CHG_N OUT OUT ILIM IN TMR ITERM ISET EP','C54313')
-put('U10','LM66100DCKR','SC70',44.5,40,180,
-    'LOCAL GND VBAT - GND VBAT','VIN GND CE_N NC ST OUT','C2869734')
+put('U10','LM73100RPWR','RPW',44.65,40.55,90,
+    'UV OV - - LOCAL VBAT SLEW GND GND -','EN_UVLO OVLO PG PGTH IN OUT DVDT GND IMON DNC','C3210761')
+# Sense the actual input of the ideal diode, including pack, protection and U9 drop.
+r(58,'33k',44,43.25,'LOCAL','UV',180)
+r(59,'7k5',42.25,46,'UV','OV',-90)
+r(60,'10k',43.8,46,'OV',angle=90)
+c(32,'10n',48,41.29,'SLEW')
 c(29,'1u',48.45,35,'VBUS',angle=-90)
 c(30,'10u',40.15,38.9,'CELL',angle=180)
 c(31,'10u',48.55,38.7,'LOCAL',angle=-90)
 r(50,'3k3',42.1,32.95,'ISET',angle=180)
-r(51,'1k5',48,41.9,'ILIM',angle=180)
+r(51,'1k5',48,42.78,'ILIM',angle=180)
 r(52,'68k',38.85,32.4,'TMR')
 r(53,'10k',38.85,30.6,'TS',angle=180)
 def fet(i,x,y,g,s,d,pm=False,angle=0):
@@ -158,6 +163,6 @@ for i,n in enumerate(['GND','BOOT','EN']):
     put('TP'+str(i+1),n,'Probe',48.3,9+i*2,0,[n])
 for i,(x,y) in enumerate([(3,3),(W-3,3),(W-3,H-3),(3,H-3)]):
     put('H'+str(i+1),'M2','Mount',x,y,0,[])
-for i,(x,y) in enumerate([(6.8,2),(48,17),(43.8,43.65)]):
+for i,(x,y) in enumerate([(6.8,2),(48,17),(8.3,46.2)]):
     put('FID'+str(i+1),'1mm','Fid',x,y,0,[])
 manual={'J2','J3','J4'}
